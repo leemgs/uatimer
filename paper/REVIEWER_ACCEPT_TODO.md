@@ -26,7 +26,7 @@ P0를 모두 닫고 P1의 절반 이상을 확보하면 Major Revision 진입, P
 | # | 사유 | 현재 원고의 상태 | 없애는 방법 |
 |---|---|---|---|
 | D1 | **결과 수치의 신뢰성** — 편집자가 표를 보고 "측정값이 맞나" 의심 | per-run 파일의 셀 평균이 목표값과 정확히 일치(`DATA_PROVENANCE_REVIEW.md`) | 실측 로그로 교체(P0-1). 교체 전에는 투고 금지 |
-| D2 | **범위(scope) 불일치** — "Heterogeneous IoT Systems"를 표방하나 실측은 모바일 1대+MCU 1대, 라디오·네트워크 실험 없음 | 이번 패스에서 제목을 `A Bounded Context-Aware Adaptive Timeout Policy for Energy–Latency Trade-offs in Mobile and IoT Devices`로 바꿔 과장을 제거했고 초록·§VII-D에 범위를 명시 | 제목 변경으로 절반 해소. 남은 절반은 P1-4(다중 MCU·라디오) |
+| D2 | **범위(scope) 불일치** (v7: 제목에서 "Context-Aware"도 제거 — ablation 전까지 미입증) — "Heterogeneous IoT Systems"를 표방하나 실측은 모바일 1대+MCU 1대, 라디오·네트워크 실험 없음 | 이번 패스에서 제목을 `A Bounded Context-Aware Adaptive Timeout Policy for Energy–Latency Trade-offs in Mobile and IoT Devices`로 바꿔 과장을 제거했고 초록·§VII-D에 범위를 명시 | 제목 변경으로 절반 해소. 남은 절반은 P1-4(다중 MCU·라디오) |
 | D3 | **선행 4쪽 논문과의 관계 미공개** | 체크리스트에만 있음, 원고·cover letter는 미정 | P0-5 |
 | D4 | **재현 불가** — 코드는 있으나 측정 하니스·트레이스 없음, 하니스는 전력을 모델링하지 않음 | 원고에 명시됨, 트레이스는 `\authorcheck` | P1-7 (트레이스 + Zenodo DOI) |
 | D5 | **AI 사용 고지** — IEEE 규정: 시스템·영향 범위·수준 | 감사 절에 ChatGPT/Claude 명시. 이번 패스 도구는 미기재 | P2-4 |

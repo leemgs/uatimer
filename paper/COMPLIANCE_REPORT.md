@@ -37,6 +37,23 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
    altered, or fabricated by AI. **Pass.**
 10. **Graphical abstract.** Optional; if submitted it is peer reviewed. Not included.
 
+## What changed in the 2026-12-17 v7 pass (re-audit; title and verification)
+
+- **Title** → `UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy--Latency Trade-offs on Mobile
+  and IoT Devices`. "Context-Aware" is dropped from the title because no ablation yet isolates the
+  context modes (`REVIEWER_ACCEPT_TODO.md` M1/P0-4); the context mechanism stays described in the body
+  and keywords. Restore it only after the ablation supports it.
+- **Re-compiled** with pdfLaTeX (3 passes): 8 pages, 0 overfull boxes, no float-too-large warnings.
+- **Width check.** Text, tables, TikZ figures, and plots were measured in the PDF (pdfplumber):
+  every object lies within x = 49-563 pt on a 612 pt page, i.e. inside the IEEEtran margins.
+- **References.** All 28 entries re-checked: 24 DOIs re-resolved against Crossref (title, year,
+  volume, pages agree); 4 non-DOI entries unchanged from `REFERENCE_VERIFICATION.md`. No errors found.
+- **Not changed (needs the author).** The data-provenance finding, all `\authorcheck` items, and the
+  ablation are unresolved; no result, table value, or claim was altered or added. The manuscript is
+  format-compliant but **not submittable** until those are closed.
+- The venue is IEEE IoT-J; the ACL-style reviewer request was applied as a strict-reviewer stance, not
+  ACL formatting.
+
 ## What changed in the 2026-12-17 v6 pass (title and reviewer-facing argument)
 
 - **Title.** `UATimer: A Bounded Context-Aware Adaptive Timeout Policy for Energy--Latency Trade-offs

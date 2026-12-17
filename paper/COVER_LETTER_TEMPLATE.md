@@ -2,7 +2,7 @@
 
 Dear Editor-in-Chief,
 
-Please consider our manuscript, **"UATimer: A Bounded Context-Aware Adaptive Timeout Policy for Energy--Latency Trade-offs in Mobile and IoT Devices,"** for publication in the IEEE Internet of Things Journal.
+Please consider our manuscript, **"UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy--Latency Trade-offs on Mobile and IoT Devices,"** for publication in the IEEE Internet of Things Journal.
 
 The manuscript presents a portable, user-space policy layer for mobile and microcontroller IoT endpoints. UATimer adapts the idle threshold from observed inter-event behavior while separating timeout smoothing from context-dependent energy-delay policy weights, bounding the threshold below by the platform break-even time. The implementation requires fewer than 500 lines of code and less than 1 KB of policy state and does not require kernel modification on Linux or Android. The evaluation reports energy, event latency, and AR/VR rendering-quality indicators for interactive and sensing workloads on a smartphone and a Cortex-M4 sensor node, and states explicitly which conclusions the data do and do not support.
 

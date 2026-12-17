@@ -2,7 +2,7 @@
 
 Primary manuscript: `main.tex` / `main.pdf`
 
-Title: **UATimer: A Bounded Context-Aware Adaptive Timeout Policy for Energy--Latency Trade-offs in
+Title: **UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy--Latency Trade-offs on
 Mobile and IoT Devices**
 
 v6 (2026-12-17, second pass) changes the title and tightens the review-facing argument; the measured

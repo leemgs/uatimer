@@ -16,8 +16,8 @@ action. Read `DATA_PROVENANCE_REVIEW.md` first: it gates everything below.
 ## Manuscript compliance already addressed
 
 - [x] IEEE two-column journal class (`IEEEtran`, journal mode); compiles with pdfLaTeX.
-- [x] **Title (v6).** `UATimer: A Bounded Context-Aware Adaptive Timeout Policy for Energy--Latency
-      Trade-offs in Mobile and IoT Devices`. The previous title claimed "Power Management" (broader
+- [x] **Title (v7).** `UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy--Latency
+      Trade-offs on Mobile and IoT Devices` ("Context-Aware" dropped: no ablation isolates the context modes yet). The previous title claimed "Power Management" (broader
       mechanism) and "Heterogeneous IoT Systems" (breadth the evaluation does not have). See
       `REVIEWER_ACCEPT_TODO.md` D2.
 - [x] Abstract: one paragraph, 244 words, no citations, no displayed equations (IoT-J: 150-250).
