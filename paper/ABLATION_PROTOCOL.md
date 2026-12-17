@@ -1,5 +1,12 @@
 # Ablation 실행 가이드 (P0-4)
 
+> **2026-12-17 2차 패스: 모델 수준 ablation은 이미 실행되어 원고 Table IV로 들어갔다.**
+> `src/simulate.c`가 아래 A0–A3 + `fixed_tbe` 조건을 같은 트레이스에서 실행하고,
+> `tools/sim_campaign.py`가 `results/sim_ablation.csv`·`results/table_ablation.tex`를 만든다.
+> 결과 요약(20 트레이스 평균, 에너지): AR/VR에서 A1−A0 = −25.7 %(바닥의 값), sensing에서
+> A2−A1 = −29.7 %(모드 스케일의 값), AR/VR에서 A3−A2 = +122.7 %(inhibit는 에너지를 쓰고 지연 0을 산다).
+> web에서는 세 조건이 동일(음성 결과). 이 문서의 아래 부분은 **실기** 캠페인용 절차로 남긴다.
+
 이 문서는 `REVIEWER_ACCEPT_TODO.md` §5 프로토콜을 실행 가능한 스크립트로 옮긴 것이다.
 **스크립트는 에너지·지연 값을 생성하지 않는다.** 값은 저자의 실측 명령이 출력한 것만 기록된다.
 

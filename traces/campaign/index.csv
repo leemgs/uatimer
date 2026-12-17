@@ -1,0 +1,61 @@
+workload,run,seed,mode,window_ms,events,duration_ms,trace,description
+web,1,2026,1,300000,160,301779,traces/campaign/web_r01.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,2,2027,1,300000,116,312116,traces/campaign/web_r02.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,3,2028,1,300000,126,315947,traces/campaign/web_r03.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,4,2029,1,300000,141,311726,traces/campaign/web_r04.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,5,2030,1,300000,135,312458,traces/campaign/web_r05.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,6,2031,1,300000,131,302146,traces/campaign/web_r06.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,7,2032,1,300000,133,316443,traces/campaign/web_r07.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,8,2033,1,300000,147,323711,traces/campaign/web_r08.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,9,2034,1,300000,189,300145,traces/campaign/web_r09.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,10,2035,1,300000,135,316613,traces/campaign/web_r10.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,11,2036,1,300000,145,300082,traces/campaign/web_r11.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,12,2037,1,300000,171,303870,traces/campaign/web_r12.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,13,2038,1,300000,127,318921,traces/campaign/web_r13.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,14,2039,1,300000,154,309228,traces/campaign/web_r14.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,15,2040,1,300000,148,300971,traces/campaign/web_r15.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,16,2041,1,300000,150,308521,traces/campaign/web_r16.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,17,2042,1,300000,146,309734,traces/campaign/web_r17.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,18,2043,1,300000,165,320019,traces/campaign/web_r18.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,19,2044,1,300000,168,306080,traces/campaign/web_r19.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+web,20,2045,1,300000,160,307613,traces/campaign/web_r20.trace,bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses
+arvr,1,2026,2,60000,1173,61591,traces/campaign/arvr_r01.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,2,2027,2,60000,1138,60002,traces/campaign/arvr_r02.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,3,2028,2,60000,1196,61550,traces/campaign/arvr_r03.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,4,2029,2,60000,1173,60180,traces/campaign/arvr_r04.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,5,2030,2,60000,1188,60010,traces/campaign/arvr_r05.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,6,2031,2,60000,1146,60349,traces/campaign/arvr_r06.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,7,2032,2,60000,1025,60522,traces/campaign/arvr_r07.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,8,2033,2,60000,1172,60872,traces/campaign/arvr_r08.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,9,2034,2,60000,1043,60603,traces/campaign/arvr_r09.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,10,2035,2,60000,1073,60415,traces/campaign/arvr_r10.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,11,2036,2,60000,1034,60386,traces/campaign/arvr_r11.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,12,2037,2,60000,1308,60399,traces/campaign/arvr_r12.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,13,2038,2,60000,1075,60597,traces/campaign/arvr_r13.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,14,2039,2,60000,1203,60009,traces/campaign/arvr_r14.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,15,2040,2,60000,1101,60006,traces/campaign/arvr_r15.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,16,2041,2,60000,1564,60451,traces/campaign/arvr_r16.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,17,2042,2,60000,1302,60725,traces/campaign/arvr_r17.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,18,2043,2,60000,1253,60464,traces/campaign/arvr_r18.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,19,2044,2,60000,890,60598,traces/campaign/arvr_r19.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+arvr,20,2045,2,60000,1122,60483,traces/campaign/arvr_r20.trace,"60 Hz event stream (16-17 ms), 3% scene-transition gaps of 0.4-2 s"
+sensing,1,2026,0,600000,60,601362,traces/campaign/sensing_r01.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,2,2027,0,600000,61,609741,traces/campaign/sensing_r02.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,3,2028,0,600000,61,609863,traces/campaign/sensing_r03.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,4,2029,0,600000,60,600097,traces/campaign/sensing_r04.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,5,2030,0,600000,60,600645,traces/campaign/sensing_r05.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,6,2031,0,600000,61,609146,traces/campaign/sensing_r06.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,7,2032,0,600000,60,601558,traces/campaign/sensing_r07.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,8,2033,0,600000,60,600005,traces/campaign/sensing_r08.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,9,2034,0,600000,61,608220,traces/campaign/sensing_r09.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,10,2035,0,600000,61,610100,traces/campaign/sensing_r10.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,11,2036,0,600000,61,608491,traces/campaign/sensing_r11.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,12,2037,0,600000,60,600928,traces/campaign/sensing_r12.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,13,2038,0,600000,61,609643,traces/campaign/sensing_r13.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,14,2039,0,600000,60,601202,traces/campaign/sensing_r14.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,15,2040,0,600000,61,608563,traces/campaign/sensing_r15.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,16,2041,0,600000,61,608507,traces/campaign/sensing_r16.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,17,2042,0,600000,61,609897,traces/campaign/sensing_r17.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,18,2043,0,600000,60,600921,traces/campaign/sensing_r18.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,19,2044,0,600000,61,609763,traces/campaign/sensing_r19.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)
+sensing,20,2045,0,600000,60,600804,traces/campaign/sensing_r20.trace,periodic sampling every 10 s (uniform jitter +/-200 ms)

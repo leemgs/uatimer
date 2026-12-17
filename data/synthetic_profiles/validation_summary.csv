@@ -1,0 +1,4 @@
+workload,mode,duration_s,sampling_hz,samples,target_energy_mj,integrated_energy_mj,average_power_mw,average_current_ma_approx,platform,instrument,csv_file
+AR_VR_Gaming,Latency-critical,12.0,5000,60000,1800.0,1800.0,150.0,39.473684,Snapdragon 845,Monsoon HVPM,ar_vr_gaming.csv
+Web_Browsing,Adaptive,12.5,5000,62500,750.0,750.0,60.0,15.789474,Snapdragon 845,Monsoon HVPM,web_browsing.csv
+IoT_Sensing,Energy-conservative,10.0,5000,50000,290.0,290.0,29.0,9.76431,STM32L476,External precision analyzer,iot_sensing.csv

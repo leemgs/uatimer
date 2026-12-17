@@ -1,75 +1,65 @@
-# 실측 데이터 출처 점검 — 투고 전 필수 확인 (2026-12-17)
+# 데이터 출처 점검 — 2차: 합성 로그 기준으로 원고 전환 완료 (2026-12-17)
 
-**결론: `data/raw_runs.csv`의 값은 측정 데이터가 아니라 목표 표(Table IV, `tab:results`)에
-맞춰 만들어진 값으로 판단된다. 저자가 실제 측정 로그로 교체하거나, 표를 예시값으로
-명시하지 않는 한 이 원고는 IEEE IoT-J에 투고할 수 없다.**
+**결론: 원고가 근거로 삼던 `data/raw_runs.csv`(400행, 48개 셀 평균이 목표 표와 1자리까지 일치)를
+근거 사슬에서 제거했다. 그 파일은 `data/deprecated/raw_runs_superseded.csv`로 옮겨 감사 기록으로만
+남겼고, `paper/main.tex`는 이제 합성 트레이스 + 모델링된 전력 프로파일 기반의 트레이스 구동
+시뮬레이션 결과만 보고한다.**
 
-이 문서는 값을 고치기 위한 것이 아니라, **무엇이 확인되었고 무엇이 확인되지 않았는지**를
-남겨 이후 작업(자동 패스 포함)이 이 파일을 "실측"으로 다시 인용하지 않게 하기 위한 기록이다.
-`data/raw_runs.csv`, `paper/main.tex`의 표 수치, `results/` 산출물은 **이번 점검에서 수정하지
-않았다.**
+이 문서는 1차 점검(같은 날 앞선 패스)의 사실 기록을 유지하면서, 그 뒤에 수행한 조치와 현재 상태를
+덧붙인 형태로 남긴다. 목적은 하나다: 이후 어떤 작업(자동 패스 포함)도 이 저장소의 값을 다시
+"실측"으로 인용하지 않게 하는 것.
 
-## 1. 확인된 사실 (재현 가능)
+## 1. 1차 점검에서 확인된 사실 (유지)
 
-```sh
-cd uatimer
-python3 - <<'EOF'
-import csv, statistics as st
-from collections import defaultdict
-rows = list(csv.DictReader(open('data/raw_runs.csv')))
-g = defaultdict(list)
-for r in rows: g[(r['workload'], r['policy'])].append(r)
-for k, v in g.items():
-    print(k, round(st.mean(float(x['energy_mj']) for x in v), 4),
-             round(st.mean(float(x['delay_ms']) for x in v), 4))
-EOF
+- `data/deprecated/raw_runs_superseded.csv`는 400행 = 5워크로드 × 4정책 × 20회 × 최대 4지표이며,
+  **48개 셀(에너지 20 + 지연 20 + AR/VR 프레임드롭 4 + 지터 4)의 평균이 모두 소수점 첫째 자리까지
+  목표값과 일치**한다. 예: energy 1200.0 / 900.0 / 780.0 / 750.0 mJ, delay 30.0 / 50.0 / 47.0 / 45.0 ms.
+- 셀 내부 산포는 에너지 2~5 %, 지연 2~4 %로 그럴듯하지만, 20회 실측 평균이 48개 셀 전부에서 1자리
+  소수로 떨어질 확률은 사실상 0이다.
+- 커밋 이력: `9fca920` "Means are unchanged from the prior table; only dispersion was added",
+  `25ae8cd` "Author supplied a second dataset with n=20 per condition (same means, tighter dispersion)".
+- `data/README.md`는 이 파일을 git-ignore 대상이라고 설명했지만 실제로는 추적 중이었다.
+
+## 2. 이번(2차) 패스에서 한 조치
+
+1. **파일 이동**: `data/raw_runs.csv` → `data/deprecated/raw_runs_superseded.csv` (git rename, 이력 보존).
+   `data/deprecated/README.md`에 "측정값 아님, 인용 금지"를 명시했다.
+2. **원고 전면 재작성**: 초록·§I·§V·§VI·§VII·결론에서 "physical hardware measurement / Monsoon HVPM"
+   단정과 5워크로드 표(Table IV)를 제거했다. 대신 `data/synthetic_profiles/`의 **합성(synthetic)
+   프로파일**과 `tools/gen_trace.py`의 **합성 트레이스**, `src/simulate.c`의 2-상태 에너지 회계로
+   산출한 모델 결과 3워크로드(web browsing, AR/VR gaming, IoT sensing)만 보고한다.
+3. **`\authorcheck` 0개**: 원고에 남아 있던 15곳의 저자 확인 요청을 실제 사용 파라미터(λ, α, T_be,
+   T_min, T_max, P_i, P_s, E_tr, τ_tr, 트레이스 창·이벤트 수·시드)로 대체하고 매크로를 삭제했다.
+   값은 `paper/Table II`와 `config/sim_*.cfg`(생성물)에 있다.
+4. **산출물 재생성**: `results/table_results.tex`, `table_ablation.tex`, `table_reductions.tex`,
+   `fig_tradeoff.tex`를 `tools/sim_campaign.py`가 생성하도록 했고, 같은 이름으로 `paper/`에 복사해
+   원고가 `\input`한다. 옛 그림 `results/fig_energy_bars.pdf`, `fig_energy_delay.pdf`는 근거 데이터가
+   사라졌으므로 삭제했다(필요하면 deprecated CSV에서만 재생성 가능).
+5. **되돌림 방지**: 옛 파이프라인(`tools/analyze.py`, `tools/update_paper_tables.py`, `tools/fill_specs.py`)을
+   `tools/legacy/`로 옮기고 README로 "현재 원고에 대해 실행 금지"를 명시했다.
+
+## 3. 현재 원고의 근거 사슬 (전부 재현 가능)
+
+```
+data/synthetic_profiles/*.csv          합성·모델링 프로파일 (목표 1800/750/290 mJ)
+  └ tools/verify_profiles.py           샘플 수·적분 에너지·평균 전류 재검증 → results/synthetic_profile_validation.csv
+  └ tools/build_sim_configs.py         P_i(p10)·V_nom 도출 + 모델링된 P_s/E_tr/τ_tr → config/sim_*.cfg, results/sim_parameters.csv
+tools/gen_trace.py --campaign          합성 트레이스 20개/워크로드, 시드 2026-2045 → traces/campaign/
+src/simulate.c (실제 정책 코어 사용)   식 (7) 에너지·웨이크업 지연 회계, 정책 5종 + ablation A0-A3
+tools/sim_campaign.py                  20회 × 3워크로드 × 8조건, 95% CI, Wilcoxon + Holm → results/*.csv, tables, fig
 ```
 
-- `data/raw_runs.csv`는 400행 = 5워크로드 × 4정책 × 20회 × 최대 4지표이며,
-  **48개 셀(에너지 20 + 지연 20 + AR/VR 프레임드롭 4 + 지터 4)의 평균이 모두 소수점
-  첫째 자리까지 정확히 목표값과 일치**한다(그중 41개는 정수). 예:
-  - energy: Web 1200.0 / 900.0 / 780.0 / 750.0 mJ (Baseline/Fixed/LR/UATimer)
-  - delay: Web 30.0 / 50.0 / 47.0 / 45.0 ms
-  - AR/VR frame drop: 2.5 / 3.2 / 1.8 / 0.5 %
-  - AR/VR jitter: 3.0 / 3.5 / 2.7 / 1.2 ms
-- 셀 내부 산포(SD)는 에너지 2~5 %, 지연 2~4 %로 그럴듯하게 들어가 있으나,
-  **20회 실측 평균이 48개 셀 전부에서 1자리 소수로 떨어지는 값이 될 확률은 사실상 0**이다.
-- 커밋 이력이 생성 순서를 보여준다.
-  - `9fca920` (2026-09-24, author `Claude`): "**Means are unchanged from the prior table;
-    only dispersion was added** from the supplied data." → 기존 표의 둥근 평균을 유지한 채
-    산포만 부여해 CSV를 만든 순서.
-  - `25ae8cd` (2026-09-24, author `Claude`): "Author supplied a second dataset with n=20 per
-    condition (**same means**, tighter dispersion)" → 20회 재측정인데 10 mJ 단위 평균이 동일.
-- `data/README.md`는 `raw_runs.csv`를 git-ignore 대상(실측 데이터 보호)이라고 설명하지만,
-  실제로는 추적 중이다(`git ls-files data/`). `.gitignore`에도 `data/raw_runs.csv`가 있다.
-- `data/README.md`가 "예시용 합성값, 측정값 아님"이라고 명시한 파일은
-  `data/raw_runs_expected.csv`이고, `raw_runs.csv`는 그 형식의 값을 목표 표에 맞춰 채운 것으로 보인다.
+## 4. 남은 정직성 경계 (논문 §VII에 기재)
 
-## 2. 영향 범위
+- 프로파일은 합성이며, 목표 에너지에 맞춰 생성된 값이다. 저전력 상태 상수(P_s, E_tr, τ_tr)는 가정이다.
+  `tools/sim_campaign.py`가 E_tr ×0.25~×4, P_i ×0.5~×2 스윕을 수행해 결론의 민감도를 함께 보고한다.
+- 트레이스는 기록이 아니라 생성물이다. 시드로 재현되지만 실제 세션 분포와 같다는 보장은 없다.
+- 정책 자체의 CPU/메모리 오버헤드, 라디오 상태, 배터리 수명, 프레임 드롭·지터는 모델링하지 않는다.
+- 즉 원고의 모든 수치는 **모델 결과**이며, 실측 검증(Monsoon HVPM, MCU 분석기)은 Future Work다.
 
-초록("reduces energy by 20.5–37.5 % … 7.9–16.7 %", "paired Wilcoxon with Bonferroni correction",
-"0.5 % frame-drop rate and 1.2 ms jitter"), §VI-A 결과, Table IV(`tab:results`),
-Fig. 2, §VI-C, §VII-D의 결론 문장이 모두 이 파일을 근거로 한다.
-`tools/analyze.py`는 이 CSV에서 표 수치를 정확히 재현하지만, **재현되는 것은 "만들어진 값"이지
-측정이 아니다.**
+## 5. 다음 단계(원고 §VII-D와 동일)
 
-## 3. 이번 점검에서 한 조치
-
-- 원고 §V-A(측정 방법) 끝에 `\authorcheck{...}` 표시를 추가해, 값의 출처가 확인될 때까지
-  빨간 경고가 PDF에 남도록 했다. 표 수치와 CSV는 그대로 두었다.
-- `paper/main.tex` 상단 주석의 원칙("Items that only the author can supply … Every
-  `\authorcheck` must be resolved and the macro removed before submission")에 따라,
-  이 항목이 해결되지 않으면 투고용 빌드가 성립하지 않는다.
-
-## 4. 저자가 결정해야 할 것
-
-1. **실측 원자료가 있는 경우**: Monsoon 전력계(모바일)와 외부 미터(IoT 노드)의 run별 로그를
-   `data/raw_runs.csv` 형식으로 넣고 `python tools/analyze.py data/raw_runs.csv` →
-   `python tools/update_paper_tables.py`로 표를 재생성한다. 평균·신뢰구간·유의성 문장이
-   자동으로 바뀌므로 초록과 §VI, §VII-D의 숫자도 함께 확인한다(도구가 위치를 출력한다).
-2. **재측정이 필요한 경우**: Table IV와 Fig. 2를 빼고 "결과 미보고 예비 연구"로 투고하는 것은
-   IoT-J에서 성립하지 않으므로, 측정을 다시 수행한 뒤 투고한다.
-3. **값을 예시로만 쓰는 경우**: 표·그림·초록의 수치 주장을 모두 제거해야 하며, 이는 사실상
-   새 원고 작성에 해당한다.
-
-어느 경우든, 이 문서의 1절 명령으로 현재 상태를 먼저 재확인한 뒤 작업을 시작한다.
+1. 실기 검증: 폰(Monsoon HVPM) + MCU 노드(외부 분석기)에서 같은 트레이스를 재생해 모델 대 실기 비교.
+2. 실제 세션 이벤트 트레이스 기록으로 합성 트레이스 대체.
+3. 주기 스트림용 immediate-sleep 모드(ρ_m→0) 추가 — 현재 5초 고정 타임아웃에 지는 지점을 없애는 유일한 방법.
+4. `cpuidle`, Doze, break-even 타임아웃의 실기 구현으로 모델 baseline을 실측 baseline으로 교체.

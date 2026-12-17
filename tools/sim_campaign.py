@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""Run the MODELED trace-driven campaign behind the paper's tables.
+
+Pipeline
+  traces/campaign/<workload>_rNN.trace  (synthetic, tools/gen_trace.py)
+        x config/sim_<workload>.cfg      (modeled profiles + modeled platform)
+        -> build/uatimer_simulate        (real policy core, src/uatimer.c)
+        -> results/sim_runs.csv          one row per (workload, run, condition)
+        -> results/sim_summary.csv       means, 95% CI, paired tests
+        -> results/sim_ablation.csv      ablation contrasts A1-A0, A2-A1, A3-A2, ...
+        -> results/sim_sensitivity.csv   sweep over the modeled E_tr / P_idle
+        -> results/table_results.tex, table_ablation.tex, table_reductions.tex
+
+Every number produced here is a MODELED simulation output. No device was
+measured: the traces are synthetic and the power levels come from the synthetic
+profiles in data/synthetic_profiles/ plus the modeled low-power-state constants
+in tools/build_sim_configs.py.
+
+SPDX-License-Identifier: Apache-2.0
+"""
+import argparse
+import csv
+import math
+import os
+import shutil
+import statistics as st
+import subprocess
+import sys
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+RES = os.path.join(ROOT, "results")
+TRACES = os.path.join(ROOT, "traces", "campaign")
+EXE = os.path.join(ROOT, "build", "uatimer_simulate")
+
+WORKLOADS = ["web", "arvr", "sensing"]
+LABEL = {"web": "Web browsing", "arvr": "AR/VR gaming", "sensing": "IoT sensing"}
+COND_LABEL = {
+    "baseline": "Baseline", "fixed": "Fixed timeout", "lr": "LR predictor",
+    "uatimer": "UATimer", "fixed_tbe": r"Fixed $T_{be}$",
+    "fixed_oracle": "Tuned fixed", "A0_ewma": "A0 EWMA only",
+    "A1_floor": "A1 +floor", "A2_mode": "A2 +mode", "A3_full": "A3 full (+inhibit)",
+}
+MAIN_CONDS = ["baseline", "fixed", "lr", "uatimer"]
+ABL_CONDS = ["A0_ewma", "A1_floor", "A2_mode", "fixed_tbe"]
+METRICS = ["energy_mj", "mean_delay_ms"]
+PAIRS = [("fixed", "baseline"), ("lr", "baseline"), ("uatimer", "baseline"),
+         ("uatimer", "fixed"), ("uatimer", "lr"), ("uatimer", "fixed_tbe")]
+
+
+def run(exe, trace, cfg, only=None, timeout=None):
+    cmd = [exe, trace, cfg]
+    if only:
+        cmd += ["--only", only]
+    if timeout is not None:
+        cmd += ["--timeout", f"{timeout}"]
+    out = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+    rows = list(csv.DictReader(out.strip().splitlines()))
+    return rows
+
+
+def campaign(runs):
+    rows = []
+    for wl in WORKLOADS:
+        cfg = os.path.join(ROOT, "config", f"sim_{wl}.cfg")
+        for r in range(1, runs + 1):
+            trace = os.path.join(TRACES, f"{wl}_r{r:02d}.trace")
+            if not os.path.exists(trace):
+                sys.exit(f"missing {trace}; run: python3 tools/gen_trace.py --campaign --runs {runs}")
+            for row in run(EXE, trace, cfg):
+                row.update(workload=wl, run=r)
+                rows.append(row)
+    return rows
+
+
+def oracle(runs, grid_log=(1, 30000), points=14):
+    """In-sample tuned static timeout per workload (upper bound for a static
+    policy, fitted on the same 20 traces; said so in the paper)."""
+    out = []
+    for wl in WORKLOADS:
+        cfg = os.path.join(ROOT, "config", f"sim_{wl}.cfg")
+        lo, hi = grid_log
+        grid = sorted({round(math.exp(math.log(lo) + (math.log(hi) - math.log(lo)) * i / (points - 1)), 3)
+                       for i in range(points)} | {100.0, 226.0, 500.0, 3000.0})
+        best, best_e = None, None
+        for t in grid:
+            e = []
+            for r in range(1, runs + 1):
+                trace = os.path.join(TRACES, f"{wl}_r{r:02d}.trace")
+                row = run(EXE, trace, cfg, only="fixed", timeout=t)[0]
+                e.append(float(row["energy_mj"]))
+            m = st.mean(e)
+            if best_e is None or m < best_e:
+                best, best_e = t, m
+        for r in range(1, runs + 1):
+            trace = os.path.join(TRACES, f"{wl}_r{r:02d}.trace")
+            row = run(EXE, trace, cfg, only="fixed", timeout=best)[0]
+            row.update(workload=wl, run=r, condition="fixed_oracle",
+                       tuned_timeout_ms=f"{best:.1f}")
+            out.append(row)
+        print(f"  tuned static timeout for {wl:8s}: {best:8.1f} ms  (mean energy {best_e:9.1f} mJ)")
+    return out
+
+
+def mean_ci(vals):
+    """Mean and 95% CI half-width with the Student-t distribution (n=20 -> 2.093)."""
+    from scipy import stats
+    n = len(vals)
+    m = st.mean(vals)
+    if n < 2:
+        return m, 0.0, 0.0
+    sd = st.stdev(vals)
+    return m, sd, stats.t.ppf(0.975, n - 1) * sd / math.sqrt(n)
+
+
+def wilcoxon(a, b):
+    from scipy import stats
+    d = [x - y for x, y in zip(a, b)]
+    if all(abs(v) < 1e-12 for v in d):
+        return 1.0
+    try:
+        return float(stats.wilcoxon(d).pvalue)
+    except ValueError:
+        return 1.0
+
+
+def holm(ps):
+    idx = sorted(range(len(ps)), key=lambda i: ps[i])
+    out, m, prev = [0.0] * len(ps), len(ps), 0.0
+    for rank, i in enumerate(idx):
+        prev = max(prev, min(1.0, (m - rank) * ps[i]))
+        out[i] = prev
+    return out
+
+
+def aggregate(rows):
+    cell = {}
+    for r in rows:
+        key = (r["workload"], r["condition"])
+        cell.setdefault(key, {"energy_mj": [], "mean_delay_ms": [], "suspends": [],
+                              "unprofitable": [], "events": [], "sleep_ms": []})
+        for m in ("energy_mj", "mean_delay_ms", "suspends", "unprofitable", "events", "sleep_ms"):
+            cell[key][m].append(float(r[m]))
+    return cell
+
+
+def summarize(cell):
+    lines, pvals, records = [], [], []
+    for wl in WORKLOADS:
+        for hi, lo in PAIRS:
+            a = cell.get((wl, hi))
+            b = cell.get((wl, lo))
+            if not a or not b:
+                continue
+            for m in METRICS:
+                pairs = list(zip(a[m], b[m]))
+                d = [x - y for x, y in pairs]
+                p = wilcoxon([x for x, _ in pairs], [y for _, y in pairs])
+                mu, sd, ci = mean_ci(d)
+                ref = st.mean(b[m])
+                records.append({"workload": wl, "metric": m, "contrast": f"{hi} - {lo}",
+                                "n": len(d), "mean_diff": mu, "ci95": ci,
+                                "pct_of_reference": 100 * mu / ref if ref else float("nan"),
+                                "p_wilcoxon": p})
+                pvals.append(p)
+    adj = holm(pvals)
+    for rec, q in zip(records, adj):
+        rec["p_holm"] = q
+    return records
+
+
+def fmt(v, nd=1):
+    return f"{v:,.{nd}f}"
+
+
+def write_tables(cell, abl_records, summary_records, n_runs):
+    os.makedirs(RES, exist_ok=True)
+
+    # ---- main results table ----
+    lines = [
+        "% auto-generated by tools/sim_campaign.py -- MODELED simulation output, not a measurement",
+        "\\begin{tabular}{llrrrr}",
+        "\\toprule",
+        "Workload & Policy & Energy (mJ) & Delay (ms) & Suspend & Unprofitable \\\\",
+        "\\midrule",
+    ]
+    for wi, wl in enumerate(WORKLOADS):
+        first = True
+        for cnd in MAIN_CONDS:
+            c = cell[(wl, cnd)]
+            e, _, eci = mean_ci(c["energy_mj"])
+            d, _, dci = mean_ci(c["mean_delay_ms"])
+            s = st.mean(c["suspends"])
+            u = st.mean(c["unprofitable"])
+            name = LABEL[wl] if first else ""
+            means = [mean_ci(cell[(wl, k)]["energy_mj"])[0] for k in MAIN_CONDS]
+            best = min(means)
+            unique = sum(1 for v in means if abs(v - best) < 1e-6) == 1
+            bold = "\\textbf{" if unique and abs(e - best) < 1e-6 else ""
+            endbold = "}" if bold else ""
+            lines.append(f"{name} & {COND_LABEL[cnd]} & {bold}{fmt(e)}{endbold}$\\pm${fmt(eci)} & "
+                         f"{fmt(d)}$\\pm${fmt(dci)} & {fmt(s,0)} & {fmt(u,0)} \\\\")
+            first = False
+        if wi < len(WORKLOADS) - 1:
+            lines.append("\\midrule")
+    lines += ["\\bottomrule", "\\end{tabular}", ""]
+    open(os.path.join(RES, "table_results.tex"), "w").write("\n".join(lines))
+
+    # ---- reductions vs baseline / fixed / tuned fixed ----
+    lines = [
+        "% auto-generated by tools/sim_campaign.py -- MODELED simulation output, not a measurement",
+        "\\begin{tabular}{lrrrr}",
+        "\\toprule",
+        "Workload & vs. Baseline & vs. Fixed 3/5 s & vs. Fixed $T_{be}$ & vs. Tuned fixed \\\\",
+        "\\midrule",
+    ]
+    for wl in WORKLOADS:
+        vals = []
+        for ref in ("baseline", "fixed", "fixed_tbe", "fixed_oracle"):
+            x = st.mean(cell[(wl, "uatimer")]["energy_mj"])
+            r = st.mean(cell[(wl, ref)]["energy_mj"])
+            pct = 100 * (x - r) / r
+            # a percentage over 200 % is unreadable; report the ratio instead
+            vals.append(f"{pct:+.1f}\\%" if abs(pct) <= 200 else f"$\\times${x / r:.0f}")
+        lines.append(f"{LABEL[wl]} & " + " & ".join(vals) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", ""]
+    open(os.path.join(RES, "table_reductions.tex"), "w").write("\n".join(lines))
+
+    # ---- energy-delay figure (pgfplots body, input by the manuscript) ----
+    fig = [
+        "% auto-generated by tools/sim_campaign.py -- MODELED simulation output, not a measurement",
+        "% marker: square=baseline, triangle=fixed timeout, diamond=LR, circle=UATimer,",
+        "%         star=fixed T_be, plus=tuned fixed",
+        "\\begin{tikzpicture}",
+        "\\begin{axis}[",
+        "    width=\\columnwidth, height=3.8cm,",
+        "    xlabel={Mean event delay (ms)}, ylabel={Idle-state energy / baseline},",
+        "    xmin=-6, xmax=132, ymin=0.0005, ymax=1.5, ymode=log,",
+        "    grid=major, grid style={gray!22},",
+        "    tick label style={font=\\scriptsize}, label style={font=\\small},",
+        "    legend style={font=\\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=3},",
+        "]",
+    ]
+    colors = {"web": "blue!70!black", "arvr": "red!70!black", "sensing": "green!45!black"}
+    marks = {"baseline": "square*", "fixed": "triangle*", "lr": "diamond*",
+             "uatimer": "*", "fixed_tbe": "star", "fixed_oracle": "+"}
+    for wl in WORKLOADS:
+        fig.append(f"\\addlegendimage{{only marks, draw={colors[wl]}, mark=*, mark size=2.6pt}}")
+    for wl in WORKLOADS:
+        base = mean_ci(cell[(wl, "baseline")]["energy_mj"])[0]
+        pts = []
+        for cnd in ("baseline", "fixed", "lr", "uatimer", "fixed_tbe", "fixed_oracle"):
+            c = cell[(wl, cnd)]
+            e = mean_ci(c["energy_mj"])[0] / base
+            d = mean_ci(c["mean_delay_ms"])[0]
+            pts.append((d, e, cnd))
+        pts.sort()
+        for d, e, cnd in pts:
+            m = marks[cnd]
+            if m == "+":
+                fig.append(f"\\addplot[only marks, mark=+, mark size=3pt, draw={colors[wl]}] coordinates {{({d:.2f},{e:.5f})}};")
+            else:
+                fig.append(f"\\addplot[only marks, mark={m}, mark size=2.6pt, draw={colors[wl]}, fill={colors[wl]}] "
+                           f"coordinates {{({d:.2f},{e:.5f})}};")
+    fig += ["\\legend{Web,AR/VR,Sensing}", "\\end{axis}", "\\end{tikzpicture}", ""]
+    open(os.path.join(RES, "fig_tradeoff.tex"), "w").write("\n".join(fig))
+
+    # ---- ablation table ----
+    lines = [
+        "% auto-generated by tools/sim_campaign.py -- MODELED simulation output, not a measurement",
+        "\\begin{tabular}{llrrrr}",
+        "\\toprule",
+        "Workload & Condition & Energy (mJ) & Delay (ms) & Suspend & Unprofit. \\\\",
+        "\\midrule",
+    ]
+    for wi, wl in enumerate(WORKLOADS):
+        first = True
+        for cnd in ABL_CONDS:
+            c = cell[(wl, cnd)]
+            e, _, eci = mean_ci(c["energy_mj"])
+            d, _, dci = mean_ci(c["mean_delay_ms"])
+            name = LABEL[wl] if first else ""
+            lines.append(f"{name} & {COND_LABEL[cnd]} & {fmt(e)}$\\pm${fmt(eci)} & "
+                         f"{fmt(d)}$\\pm${fmt(dci)} & {fmt(st.mean(c['suspends']),0)} & "
+                         f"{fmt(st.mean(c['unprofitable']),0)} \\\\")
+            first = False
+        if wi < len(WORKLOADS) - 1:
+            lines.append("\\midrule")
+    lines += ["\\bottomrule", "\\end{tabular}", ""]
+    open(os.path.join(RES, "table_ablation.tex"), "w").write("\n".join(lines))
+
+
+def sensitivity(runs):
+    """Sweep the modeled low-power-state constants and report how the ranking of
+    policies changes. Values are rewritten into temporary config files."""
+    out_rows = []
+    base = {}
+    for wl in WORKLOADS:
+        base[wl] = dict(line.split() for line in
+                        open(os.path.join(ROOT, "config", f"sim_{wl}.cfg")).read().splitlines()
+                        if line and not line.startswith("#"))
+    for label, over in (("E_tr x0.25", {"e_tr_mj": 0.25}), ("E_tr x0.5", {"e_tr_mj": 0.5}),
+                        ("E_tr x2", {"e_tr_mj": 2.0}), ("E_tr x4", {"e_tr_mj": 4.0}),
+                        ("P_idle x0.5", {"p_idle_mw": 0.5}), ("P_idle x2", {"p_idle_mw": 2.0})):
+        for wl in WORKLOADS:
+            kv = dict(base[wl])
+            for k, f in over.items():
+                kv[k] = f"{float(kv[k]) * f:.6f}"
+            # keep the config self-consistent: T_be follows Eq. (1)
+            p_i, p_s = float(kv["p_idle_mw"]), float(kv["p_sleep_mw"])
+            e_tr, tau = float(kv["e_tr_mj"]), float(kv["tau_tr_ms"])
+            t_be = max(tau, (e_tr - p_s * tau / 1000.0) / (p_i - p_s) * 1000.0)
+            kv["t_be"] = f"{max(1, int(round(t_be - 0.5)))}"
+            tmp = os.path.join(RES, f"tmp_{wl}_{label.replace(' ', '_')}.cfg")
+            with open(tmp, "w") as f:
+                for k, v in kv.items():
+                    f.write(f"{k} {v}\n")
+            for cnd in ("baseline", "fixed", "lr", "uatimer", "fixed_tbe"):
+                e, dl = [], []
+                for r in range(1, runs + 1):
+                    trace = os.path.join(TRACES, f"{wl}_r{r:02d}.trace")
+                    row = run(EXE, trace, tmp, only=cnd)[0]
+                    e.append(float(row["energy_mj"]))
+                    dl.append(float(row["mean_delay_ms"]))
+                out_rows.append({"sweep": label, "workload": wl, "condition": cnd,
+                                 "t_be_ms": kv["t_be"], "energy_mj": f"{st.mean(e):.2f}",
+                                 "mean_delay_ms": f"{st.mean(dl):.3f}", "pct_vs_baseline": ""})
+            os.remove(tmp)
+    # recompute pct_vs_baseline within each (sweep, workload)
+    base_e = {(r["sweep"], r["workload"]): float(r["energy_mj"]) for r in out_rows if r["condition"] == "baseline"}
+    for r in out_rows:
+        b = base_e[(r["sweep"], r["workload"])]
+        r["pct_vs_baseline"] = f"{100 * (float(r['energy_mj']) - b) / b:+.1f}"
+    path = os.path.join(RES, "sim_sensitivity.csv")
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(out_rows[0].keys()))
+        w.writeheader()
+        w.writerows(out_rows)
+    print("wrote", os.path.relpath(path, ROOT))
+    return out_rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--runs", type=int, default=20)
+    ap.add_argument("--skip-sensitivity", action="store_true")
+    a = ap.parse_args()
+    if not os.path.exists(EXE):
+        sys.exit("build first: make all (or cc src/*.c)")
+
+    print(f"campaign: {len(WORKLOADS)} workloads x {a.runs} traces x 8 conditions")
+    rows = campaign(a.runs)
+    print(f"tuning static reference (in-sample):")
+    rows += oracle(a.runs)
+
+    path = os.path.join(RES, "sim_runs.csv")
+    fields = ["workload", "run", "condition", "events", "suspends", "unprofitable",
+              "inhibited", "sleep_ms", "idle_ms", "awake_ms", "energy_mj", "mean_delay_ms"]
+    with open(path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields)
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: r[k] for k in fields})
+    print("wrote", os.path.relpath(path, ROOT), f"({len(rows)} rows)")
+
+    cell = aggregate(rows)
+    summary = summarize(cell)
+    with open(os.path.join(RES, "sim_summary.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["workload", "metric", "contrast", "n", "mean_diff",
+                                          "ci95", "pct_of_reference", "p_wilcoxon", "p_holm"])
+        w.writeheader()
+        for r in summary:
+            w.writerow({k: (f"{r[k]:.6g}" if isinstance(r[k], float) else r[k]) for k in w.fieldnames})
+
+    # ablation contrasts
+    abl = []
+    abl_pairs = [("A1_floor", "A0_ewma"), ("A2_mode", "A1_floor"),
+                 ("uatimer", "A2_mode"), ("fixed_tbe", "A0_ewma")]
+    for wl in WORKLOADS:
+        for hi, lo in abl_pairs:
+            a_, b_ = cell[(wl, hi)]["energy_mj"], cell[(wl, lo)]["energy_mj"]
+            d = [x - y for x, y in zip(a_, b_)]
+            mu, _, ci = mean_ci(d)
+            abl.append({"workload": wl, "contrast": f"{hi} - {lo}",
+                        "mean_diff_mj": f"{mu:.2f}", "ci95_mj": f"{ci:.2f}",
+                        "pct": f"{100 * mu / st.mean(b_):+.1f}",
+                        "p_wilcoxon": f"{wilcoxon(a_, b_):.4g}"})
+    with open(os.path.join(RES, "sim_ablation.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(abl[0].keys()))
+        w.writeheader()
+        w.writerows(abl)
+
+    write_tables(cell, abl, summary, a.runs)
+    for name in ("table_results.tex", "table_reductions.tex", "table_ablation.tex", "fig_tradeoff.tex"):
+        shutil.copy(os.path.join(RES, name), os.path.join(ROOT, "paper", name))
+    print("wrote results/table_results.tex, table_reductions.tex, table_ablation.tex, fig_tradeoff.tex")
+    print("copied them into paper/ (\\input by paper/main.tex)")
+
+    if not a.skip_sensitivity:
+        sensitivity(a.runs)
+
+    # console digest
+    print("\nworkload  condition    energy_mj      delay_ms  suspends  unprofit")
+    for wl in WORKLOADS:
+        for cnd in MAIN_CONDS + ["fixed_tbe", "fixed_oracle"]:
+            c = cell[(wl, cnd)]
+            e, _, eci = mean_ci(c["energy_mj"])
+            d, _, dci = mean_ci(c["mean_delay_ms"])
+            print(f"{wl:9s} {cnd:11s} {e:9.1f}+-{eci:6.1f} {d:7.2f}+-{dci:5.2f} "
+                  f"{st.mean(c['suspends']):8.0f} {st.mean(c['unprofitable']):8.0f}")
+    print("\nHOLM-corrected contrasts (energy):")
+    for r in summary:
+        if r["metric"] == "energy_mj":
+            print(f"  {r['workload']:9s} {r['contrast']:22s} {r['mean_diff']:10.1f} mJ "
+                  f"({r['pct_of_reference']:+7.1f}%)  p_holm={r['p_holm']:.3g}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

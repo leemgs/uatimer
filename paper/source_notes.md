@@ -1,3 +1,8 @@
+> **2026-12-17 second pass:** the quantitative results in the manuscript no longer come from any
+> supplied dataset. They are produced by `tools/sim_campaign.py` from synthetic traces and the
+> modeled profiles in `data/synthetic_profiles/`. The note below describes an earlier revision and
+> is kept for history.
+
 # Source and evidence notes
 
 The quantitative results retained in the manuscript come from the user-provided 4-page source paper. No new experimental measurements, confidence intervals, statistical significance values, or TinyML results were invented for this revision.

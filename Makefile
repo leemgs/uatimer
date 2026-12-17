@@ -14,8 +14,8 @@ endif
 CORE    := src/uatimer.c src/lr_baseline.c
 BUILD   := build
 
-.PHONY: all test replay clean demo ablate
-all: $(BUILD)/uatimer_replay $(BUILD)/uatimer_test $(BUILD)/uatimer_ablate
+.PHONY: all test replay clean demo ablate simulate
+all: $(BUILD)/uatimer_replay $(BUILD)/uatimer_test $(BUILD)/uatimer_ablate $(BUILD)/uatimer_simulate
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -27,6 +27,10 @@ $(BUILD)/uatimer_test: $(CORE) src/test_uatimer.c src/platform_linux.c | $(BUILD
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
 $(BUILD)/uatimer_ablate: $(CORE) src/ablate.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+# Energy/delay simulator used for the paper's modeled results.
+$(BUILD)/uatimer_simulate: $(CORE) src/simulate.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
 test: $(BUILD)/uatimer_test
@@ -44,6 +48,14 @@ demo: $(BUILD)/uatimer_replay
 ablate: $(BUILD)/uatimer_ablate
 	python3 tools/gen_trace.py
 	python3 tools/run_ablation.py replay
+
+# Modeled trace-driven campaign behind the paper's tables (synthetic traces +
+# modeled power profiles). Writes results/sim_*.csv and results/table_*.tex.
+simulate: $(BUILD)/uatimer_simulate
+	python3 tools/verify_profiles.py
+	python3 tools/build_sim_configs.py
+	python3 tools/gen_trace.py --campaign --runs 20 --seed 2026
+	python3 tools/sim_campaign.py --runs 20
 
 clean:
 	rm -rf $(BUILD)

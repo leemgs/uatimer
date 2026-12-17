@@ -1,3 +1,25 @@
+# Revision notes
+
+## 2026-12-17 (second pass) — synthetic-log evaluation, measured claims withdrawn
+
+- **All hardware-measurement claims removed.** Every "physical measurement / Monsoon HVPM / 20 runs per
+  condition" statement in the abstract, §I, §V, §VI, §VII, and the conclusion is gone, together with the
+  five-workload table and Fig. 2 that depended on `data/raw_runs.csv`.
+- **New evaluation.** Trace-driven simulation over synthetic inter-event traces (20 per workload, seeds
+  2026–2045) with a two-state energy model whose parameters come from the synthetic profiles in
+  `data/synthetic_profiles/` plus modeled low-power-state constants. Three workloads only (web browsing,
+  AR/VR gaming, IoT sensing); video playback and on-device inference were dropped because no modeled
+  profile exists for them.
+- **`\authorcheck`: 15 → 0**, macro removed. The values the author was asked to confirm are now stated in
+  Table I/II and in `config/sim_*.cfg` as simulation parameters.
+- **New ablation in the paper (Table IV).** A0 EWMA only / A1 +floor / A2 +mode / A3 full, plus a fixed
+  $T_{be}$ reference. Negative results are reported: on browsing the three conditions coincide, on
+  sensing A0 = A1.
+- **Honest scope statements added.** The policy loses to the 5-s default and to immediate sleep on
+  periodic sensing; the latency-critical inhibit forgoes 55 % of the attainable AR/VR saving; the
+  comparison against the break-even timeout on browsing is parameter-dependent.
+- **Build:** 8 pages, 0 overfull, 0 undefined, abstract 219 words (`pdflatex` ×2).
+
 # v4 수정 내역 — `REVIEW_IOTJ.md` 대응표
 
 원칙: **실험 데이터(Table V 수치)는 한 글자도 바꾸거나 새로 만들지 않았다.**

@@ -1,52 +1,70 @@
 # UATimer
 
-Reference implementation of **UATimer**, the user-aware adaptive timer
-described in *"UATimer: A Bounded Adaptive Idle-Timeout Policy for
-Energy--Latency Trade-offs on Mobile and IoT Devices"* (manuscript in
-[`paper/`](paper/)).
+Reference implementation and evaluation harness of **UATimer**, the bounded
+adaptive idle-timeout policy described in *"UATimer: A Bounded Adaptive
+Idle-Timeout Policy for Energy–Latency Trade-offs on Mobile and IoT Devices"*
+(manuscript in [`paper/`](paper/)).
 
 UATimer is a portable power-management **policy layer**. It keeps an
-exponential-average estimate of recent idle intervals, scales that
-estimate per a context-selected operating mode, clips it to a
-platform break-even floor and an upper bound, and exposes an inhibit
-flag for latency-critical sessions. The policy core contains no
-OS-specific code; a thin platform layer supplies event timestamps and
-performs the actual low-power transition.
+exponential-average estimate of recent idle intervals, scales that estimate per a
+context-selected operating mode, clips it to a platform break-even floor and an
+upper bound, and exposes an inhibit flag for latency-critical sessions. The policy
+core contains no OS-specific code; a thin platform layer supplies event
+timestamps and performs the actual low-power transition.
 
-## What is and is not in this repository
+## What is, and is not, in this repository
 
 | Item | Status |
 |---|---|
 | Portable policy core (Algorithm 1; Eqs. 3, 5, 6) | ✅ `src/uatimer.c`, `include/uatimer.h` |
 | Linux `epoll`/`timerfd` backend | ✅ `src/platform_linux.c` |
 | Lightweight linear-regression baseline (§IV-C) | ✅ `src/lr_baseline.c` |
-| Trace-driven functional harness | ✅ `src/replay.c` |
+| Trace-driven functional harness (policy counts) | ✅ `src/replay.c` |
+| Policy-level ablation replay | ✅ `src/ablate.c` |
+| **Energy/delay simulator behind the paper's tables** | ✅ `src/simulate.c` |
 | Unit tests for the paper's stated properties | ✅ `src/test_uatimer.c` |
-| Measurement & analysis pipeline (stats, figures, LaTeX tables) | ✅ `notebooks/uatimer_analysis.ipynb` |
-| **Measured parameter values, energy datasets, raw per-run samples** | ❌ author-supplied; see note below |
+| Synthetic (modeled) power profiles used by the simulator | ✅ `data/synthetic_profiles/` |
+| Campaign driver → every table and figure of the paper | ✅ `tools/sim_campaign.py` |
+| **Hardware measurements (Monsoon HVPM, phone, MCU)** | ❌ not in this repo, and not in the paper |
 
-> **The replay harness models the control logic, not device power.** It
-> reports policy behaviour (suspend transitions, profitable vs.
-> unprofitable transitions, time asleep) so the algorithm can be run and
-> inspected without hardware. It does **not** reproduce the energy (mJ)
-> figures in the paper, which come from hardware measurement with a
-> Monsoon power monitor and an external meter. The example traces in
-> `traces/` and the parameters in `config/` are illustrative shapes, not
-> the measured workloads or the tuned parameters.
+> **Every number in the paper is a simulation output.** The traces are synthetic
+> (`tools/gen_trace.py`, seeded), the power profiles are synthetic and modeled to
+> hit target energies (`data/synthetic_profiles/README.md`), and the low-power-state
+> constants are modeled platform assumptions (`paper/PLATFORM_SPECS.md`). No
+> device was measured. The previous version of this project reported per-run
+> "measurements"; that dataset was found not to be measurement data, has been
+> moved to `data/deprecated/`, and none of its numbers appear in the manuscript
+> any more (`paper/DATA_PROVENANCE_REVIEW.md`).
 
 ## Build and run
 
+`cc` (or any C11 compiler; `python3 -m ziglang cc` works where no system compiler
+is installed):
+
 ```sh
-make test     # build the core and run the unit tests
-make demo     # generate synthetic traces and replay all policies
+make all        # core, unit tests, policy replay, ablation replay, simulator
+make test       # unit tests (EWMA convergence, mode order, floor, inhibit)
 ```
 
-Run the harness on your own trace (one `"<idle_ms> [mode]"` per line;
-mode 0=energy, 1=balanced, 2=latency):
+Reproduce the paper end to end:
 
 ```sh
-make
-./build/uatimer_replay traces/web.trace config/mobile.cfg
+make simulate   # profiles verification -> configs -> traces -> campaign -> tables/figures
+```
+
+`make simulate` runs, in order:
+
+| Step | Script | Output |
+|---|---|---|
+| 1 | `tools/verify_profiles.py` | `results/synthetic_profile_validation.csv` |
+| 2 | `tools/build_sim_configs.py` | `config/sim_{web,arvr,sensing}.cfg`, `results/sim_parameters.csv` |
+| 3 | `tools/gen_trace.py --campaign --runs 20 --seed 2026` | `traces/campaign/*.trace`, `index.csv` |
+| 4 | `tools/sim_campaign.py --runs 20` | `results/sim_runs.csv`, `sim_summary.csv`, `sim_ablation.csv`, `sim_sensitivity.csv`, `results/table_*.tex`, `results/fig_tradeoff.tex` (copied into `paper/`) |
+
+Rebuild the PDF afterwards:
+
+```sh
+cd paper && pdflatex main.tex && pdflatex main.tex
 ```
 
 ## Using the policy in an application
@@ -55,9 +73,9 @@ make
 #include "uatimer.h"
 
 ua_config_t cfg;
-ua_config_default(&cfg);          /* Table II weights + placeholder timing */
-cfg.lambda = /* measured */;      /* override timing with platform values  */
-cfg.t_be   = /* measured */;      /* break-even time, Eq. (1)              */
+ua_config_default(&cfg);          /* Table I weights + placeholder timing */
+cfg.lambda = /* platform value */;
+cfg.t_be   = /* break-even from Eq. (1) */;
 
 ua_timer_t t;
 ua_platform_t plat = { my_suspend, my_arm, my_cancel, my_ctx };
@@ -73,46 +91,40 @@ ua_set_mode(&t, &plat, UA_MODE_LATENCY);
 ua_on_expiry(&t, &plat, now_ms(), /*has_pending=*/false);
 ```
 
-On Linux, `ua_linux_run()` in `src/platform_linux.c` wires this up with
-`epoll` and `timerfd` for you. On a microcontroller, provide the three
-`ua_platform_t` callbacks over the vendor timer and sleep interfaces; the
-policy core compiles unchanged.
+On Linux, `ua_linux_run()` in `src/platform_linux.c` wires this up with `epoll`
+and `timerfd`. On a microcontroller, provide the three `ua_platform_t` callbacks
+over the vendor timer and sleep interfaces; the policy core compiles unchanged.
 
 ## Mapping to the manuscript
 
 - **Eq. (3)** exponential-average update → `ua_on_event()`
 - **Eqs. (5)–(6)** `T_eff = clip(rho_m * T_hat, T_min, T_max)` → `ua_effective_threshold()`, `ua_mode_scale()`
 - **Eq. (1)/(2)** break-even floor → enforced in `ua_effective_threshold()`
-- **Table II** operating modes → `ua_config_default()`
+- **Table I** operating modes → `ua_config_default()`
+- **Eq. (7)** energy accounting → `account()` in `src/simulate.c`
 - **Algorithm 1** event-driven control → `ua_on_event`/`ua_set_mode`/`ua_on_expiry`
 - **Proposition 1** mode ordering → checked in `src/test_uatimer.c`
+- **Table III/IV, Fig. 2** → `results/` and `paper/` (generated)
 
-## Measurement and analysis
+## Repository layout
 
-`notebooks/uatimer_analysis.ipynb` is the analysis pipeline. It reads raw
-per-run measurements from `data/raw_runs.csv` (schema in `data/README.md`)
-and produces per-condition means with 95% confidence intervals, energy
-reductions with propagated uncertainty, Wilcoxon significance tests, the
-energy–delay and per-workload figures, and `\input`-ready LaTeX for the
-results/reduction tables. It also includes hardware data-collection
-templates (power-meter loop and trace replay).
+```
+config/            sim_*.cfg (generated), legacy example configs
+data/              synthetic_profiles/ (modeled), deprecated/ (withdrawn table)
+include/ src/      policy core, Linux layer, replay, ablation, simulator, tests
+notebooks/         legacy analysis notebooks (withdrawn pipeline)
+paper/             main.tex, generated tables/figures, provenance and review docs
+results/           simulation outputs that the paper reads
+tools/             profile verification, config builder, trace generator, campaign
+tools/legacy/      withdrawn hardware-pipeline tools (see its README)
+```
 
-The notebook ships with `USE_SYNTHETIC_DEMO = True` so it runs before data
-exists; those numbers are random illustration, not measurements. Set it to
-`False` once `data/raw_runs.csv` is filled.
+## Running the older demos
 
-## Reproducing the paper's measurements
-
-The energy/latency results require the target hardware, the power meters,
-and the tuned parameter values, none of which are included here. To
-reproduce them: populate `config/` with the measured parameters for each
-platform, record the event traces, fill `data/raw_runs.csv` with real
-per-run measurements, and run the analysis notebook. See the open items in
-`paper/SUBMISSION_CHECKLIST.md`.
-
-## Running it
-
-See [`RUN_GUIDE.md`](RUN_GUIDE.md) for copy/paste steps to run the analysis on Kaggle or locally and inject results into the manuscript.
+`make demo` regenerates four illustrative traces and replays them through
+`build/uatimer_replay` (policy counts only, no energy). `make ablate` runs the
+policy-level ablation replay used by `paper/ABLATION_PROTOCOL.md`. Neither writes
+any number that the paper reports.
 
 ## License
 

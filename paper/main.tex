@@ -15,11 +15,6 @@
 \usepackage{algpseudocode}
 \usepackage{balance}
 
-% Items that only the author can supply (platform details, parameter values
-% used in the experiments). Every \authorcheck must be resolved and the macro
-% removed before submission.
-\newcommand{\authorcheck}[1]{\textcolor{red}{[#1]}}
-
 \newtheorem{proposition}{Proposition}
 
 % Tighten float separation to keep the manuscript within the eight-page limit.
@@ -39,11 +34,11 @@
 \maketitle
 
 \begin{abstract}
-Energy-constrained Internet-of-Things (IoT) devices must enter low-power states aggressively without imposing unacceptable wake-up delay. Fixed inactivity timeouts are inexpensive but insensitive to changing activity, while learning-based policies add training, inference, and model-management overhead. This paper presents UATimer, a portable power-management policy layer that combines the classical exponential-average idle estimator with bounded, context-selected energy--latency operating modes. A break-even floor prevents unprofitable transitions, and a latency-critical mode can widen the threshold or inhibit suspension while an interactive session is active. The policy is event-driven, requires fewer than 500 lines of code and less than 1~KB of policy state, needs no training phase, and on Linux and Android runs in user space without kernel modification. We evaluate the mechanism on a smartphone and a Cortex-M4 IoT sensor node using web browsing, video playback, on-device AI inference, AR/VR gaming, and periodic sensing workloads. Across twenty runs per condition, UATimer reduces energy by 20.5--37.5\% relative to the default baseline and by 7.9--16.7\% relative to a fixed-timeout policy while keeping mean event delay below 50~ms; both reductions are statistically significant (paired Wilcoxon with Bonferroni correction). In the AR/VR workload, it reports a 0.5\% frame-drop rate and 1.2~ms jitter. Against a lightweight linear-regression predictor, its mean energy is within 4\% without an offline training phase, a difference that does not survive multiple-comparison correction. The results position UATimer as an inspectable policy layer between static timeouts and heavier predictive power managers, and we identify the measurements still required to establish its generality.
+Energy-constrained Internet-of-Things (IoT) nodes and mobile systems must enter low-power states aggressively without imposing unacceptable wake-up delay. Fixed inactivity timeouts are inexpensive but insensitive to changing activity, while learning-based policies add training, inference, and model-management overhead. This paper presents UATimer, a portable idle-timeout policy that couples a classical exponential-average idle estimator to bounded, context-selected operating modes: a break-even floor blocks unprofitable transitions, and a latency-critical mode can inhibit suspension during an interactive session. The policy is event-driven, needs under 1~KB of state, and has no training phase. We evaluate it with an executable trace-driven simulator that runs synthetic inter-event traces through the same C policy core and accounts energy with a two-state model whose parameter values are stated explicitly; the power profiles are synthetic and modeled, not measured on hardware, and we report how the conclusions move when those parameters are varied. Over 20 traces per workload, UATimer lowers modeled idle-state energy by 76.7\% relative to no policy-driven suspension and by 33.8\% relative to a 3-s default timeout on bursty web browsing, at a mean wake-up delay of 24~ms versus 120~ms for an aggressively suspending reference. It suspends not at all in the latency-critical workload, and on periodic sensing it saves 31.9\% yet is dominated by immediate-sleep policies, a boundary we report rather than tune away.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Internet of Things, constrained devices, dynamic power management, energy efficiency, adaptive timeout, context-aware systems, embedded systems.
+Internet of Things, constrained devices, dynamic power management, energy efficiency, adaptive timeout, trace-driven simulation, embedded systems.
 \end{IEEEkeywords}
 
 \section{Introduction}
@@ -53,61 +48,42 @@ The question of \emph{when} to shut down an idle component is the classical dyna
 
 Recent work on IoT systems spans architecture, enabling technologies, and applications~\cite{lin2017survey}, and has explored context-aware mobile scheduling~\cite{lee2017cas}, predictive sleep scheduling~\cite{eaps2022}, and learning-based sleep policies for energy-constrained IoT systems~\cite{ko2025rass,ruiz2026wakeup,mohammadi2023rls2}. For small embedded platforms, however, even lightweight models introduce additional state, inference logic, and model-management complexity. At the other extreme, OS idle governors are tied to a specific kernel and processor idle-state interface and do not receive application-level context. This leaves a practical gap for a policy that (i) reuses a well-understood, training-free estimator, (ii) accepts coarse application context with bounded and inspectable effect, and (iii) can be carried across Linux, Android, and microcontroller firmware with only the suspend primitive changed. Stated as a decision problem, the policy must choose a threshold that never falls below the platform's break-even time, that moves with the application's current energy--latency preference, and that depends only on event timestamps that every target platform already produces.
 
-This paper addresses that gap with UATimer, a \emph{user-aware adaptive timer}; here ``user-aware'' means that the policy consumes application-level context (the class of the foreground application and, optionally, a time-of-day window) rather than any user identity or physiological signal. We do not claim a new idle-interval predictor: the exponential average of past idle intervals that UATimer uses is the estimator of classical predictive shutdown~\cite{hwang2000predictive}. The contribution lies in how the estimator is bounded, coupled to context, and deployed across heterogeneous endpoints.
+This paper addresses that gap with UATimer, a \emph{user-aware adaptive timer}; ``user-aware'' means that the policy consumes application-level context (the class of the foreground application and, optionally, a time-of-day window) rather than any user identity or physiological signal. We do not claim a new idle-interval predictor: the exponential average of past idle intervals that UATimer uses is the estimator of classical predictive shutdown~\cite{hwang2000predictive}. The contribution lies in how the estimator is bounded, coupled to context, and deployed across heterogeneous endpoints, and in an evaluation that states exactly what the released artifact does and does not establish.
 
 The main contributions are as follows:
 \begin{itemize}
-    \item We design a portable policy layer that separates an online timeout policy from the platform suspend/resume mechanism: on Linux and Android it runs in user space without kernel modification, and on a microcontroller the same policy code calls the vendor sleep interface.
-    \item We couple the classical exponential-average idle estimator to a small set of context-selected operating modes, show that the mode ordering follows from a monotonicity property of the energy--delay objective (Proposition~\ref{prop:monotone}), and bound the resulting threshold below by the platform break-even time.
-    \item We describe an event-driven implementation with fewer than 500 lines of code and less than 1~KB of policy state, driven by each platform's own event and timer interfaces (Section~IV).
-    \item We evaluate the mechanism on smartphone and IoT-node platforms with five workloads and state explicitly which conclusions the data do and do not support.
+    \item A portable policy layer that separates an online timeout policy from the platform suspend/resume mechanism: on Linux it runs in user space without kernel modification, and on a microcontroller the same code calls the vendor sleep interface.
+    \item A coupling of the classical exponential-average estimator to context-selected operating modes, with a mode ordering that follows from a monotonicity property of the energy--delay objective (Proposition~\ref{prop:monotone}) and a threshold bounded below by the break-even time.
+    \item An event-driven implementation with fewer than 500 lines of code and less than 1~KB of policy state (Section~IV).
+    \item An executable, trace-driven evaluation: a simulator that replays synthetic inter-event traces through the same C policy core, an ablation that isolates the exponential-average update, the floor, the mode scaling, and the inhibit flag, and a sensitivity sweep over the modeled power-state parameters. Model outputs are reported as model outputs; no device was measured for this paper.
 \end{itemize}
 
-Section~II reviews related work and design requirements. Section~III presents the framework, Section~IV the implementation, Section~V the methodology, and Section~VI the results. Section~VII discusses validity and limitations, and Section~VIII concludes.
+Section~II reviews related work, Section~III presents the framework, Section~IV the implementation, Section~V the evaluation methodology, and Section~VI the results; Section~VII discusses validity and Section~VIII concludes.
 
 \section{Background and Related Work}
 \subsection{Classical Dynamic Power Management}
 DPM policies decide when an idle component should enter a lower-power state whose entry and exit cost time and energy~\cite{benini2000survey}. A transition is profitable only if the subsequent idle period exceeds the \emph{break-even time} $T_{be}$, defined in Section~III-B. Timeout policies wait for a fixed period before shutting down. A timeout equal to $T_{be}$ is 2-competitive with respect to an offline optimal policy for a two-state device~\cite{karlin1994competitive}, and the analysis extends to devices with multiple sleep states~\cite{irani2003online}.
 
-Predictive policies estimate the length of the upcoming idle period from history. Srivastava \emph{et al.}~\cite{srivastava1996predictive} used regression on previous active and idle periods, and Hwang and Wu~\cite{hwang2000predictive} used an exponential average of past idle intervals together with correction mechanisms for misprediction. Adaptive disk spin-down policies adjust the timeout online from the observed cost of recent decisions~\cite{douglis1995adaptive,helmbold1996dynamic}. Stochastic formulations model request arrivals and optimize expected power under a performance constraint~\cite{simunic2001event,qiu2001stochastic}.
+Predictive policies estimate the upcoming idle period from history: Srivastava \emph{et al.}~\cite{srivastava1996predictive} regressed on previous active and idle periods, and Hwang and Wu~\cite{hwang2000predictive} used an exponential average with correction mechanisms for misprediction. Adaptive spin-down policies adjust the timeout from the observed cost of recent decisions~\cite{douglis1995adaptive,helmbold1996dynamic}, and stochastic formulations optimize expected power under a performance constraint~\cite{simunic2001event,qiu2001stochastic}.
 
 \subsection{Operating-System and Protocol Mechanisms}
-Modern kernels embed history-based idle selection. The Linux \texttt{cpuidle} framework chooses a processor idle state per CPU from recent idle history and predicted wake-up time through its governors~\cite{pallipadi2007cpuidle}, and device runtime power management offers per-device autosuspend delays. These mechanisms are effective but operate on processor idle states or individual devices, and they do not receive application context such as ``an AR session is active.'' Within the kernel, the \texttt{menu} governor already combines a predicted idle duration with a residency constraint, which is close to the estimator and floor used here; the prediction is per CPU, uses only kernel-visible history, and is not driven by application context. Interactive mobile operating systems add per-application suspension vetoes (wake locks, and the background-deferral policies commonly called Doze and App Standby), which are binary or time-bounded and leave the threshold itself unchanged. Prior work has shown that user and network context can expose idle intervals suitable for energy saving~\cite{pefkianakis2014idle,kim2012diapause}. In IoT networks, energy is also managed at the protocol layer through routing objective functions~\cite{safaei2021elite}, radio power-saving modes~\cite{michelinakis2021nbiot}, and predictive or learned sleep schedules~\cite{eaps2022,ruiz2026wakeup}. UATimer retains such a veto as its inhibit flag and additionally moves the threshold through the operating mode, so that context shifts the energy--delay operating point instead of only switching between ``suspension allowed'' and ``suspension forbidden.''
+Modern kernels embed history-based idle selection. The Linux \texttt{cpuidle} framework chooses a processor idle state per CPU from recent idle history and predicted wake-up time~\cite{pallipadi2007cpuidle}, and device runtime power management offers per-device autosuspend delays. These mechanisms operate on processor idle states or individual devices and receive no application context such as ``an AR session is active.'' The in-kernel \texttt{menu} governor already combines a predicted idle duration with a residency constraint, close to the estimator and floor used here, but per CPU, on kernel-visible history only, and without application context. Interactive mobile operating systems add per-application suspension vetoes (wake locks, and the background-deferral policies commonly called Doze and App Standby), which are binary or time-bounded and leave the threshold itself unchanged. Prior work has shown that user and network context can expose idle intervals suitable for energy saving~\cite{pefkianakis2014idle,kim2012diapause}. In IoT networks, energy is also managed at the protocol layer through routing objective functions~\cite{safaei2021elite}, radio power-saving modes~\cite{michelinakis2021nbiot}, and predictive or learned sleep schedules~\cite{eaps2022,ruiz2026wakeup}. UATimer retains such a veto as its inhibit flag and additionally moves the threshold through the operating mode, so that context shifts the energy--delay operating point instead of only switching between ``suspension allowed'' and ``suspension forbidden.''
 
 \subsection{Learning-Based Policies}
-Learning-based schedulers predict future idle intervals or workload states, including deep reinforcement learning for energy-harvesting IoT~\cite{ko2025rass} and QoS-aware co-optimization of scheduling and frequency governing on mobile devices~\cite{sang2024qos}. Prediction can reduce unnecessary transitions, but it introduces feature extraction, model state, inference, training or retraining, and sometimes hardware acceleration; recent reviews of microcontroller-class machine learning document these memory, latency, and energy costs~\cite{saha2022tinyml}, which are acceptable on high-end systems but less attractive for small IoT nodes or products that prioritize deterministic, inspectable behavior.
+Learning-based schedulers predict future idle intervals or workload states, including deep reinforcement learning for energy-harvesting IoT~\cite{ko2025rass} and QoS-aware co-optimization of scheduling and frequency governing on mobile devices~\cite{sang2024qos}. Prediction can reduce unnecessary transitions, but it adds feature extraction, model state, inference, and retraining, and recent reviews of microcontroller-class learning document those memory and latency costs~\cite{saha2022tinyml}---acceptable on high-end systems, less attractive on small nodes that prioritize deterministic, inspectable behavior.
 
 \subsection{Positioning and Design Requirements}
-Table~\ref{tab:positioning} summarizes where UATimer sits. It complements rather than replaces processor-level DVFS, idle governors, and radio-specific power saving; its role is to decide, from application-level activity and context, when a platform-defined low-power transition is worthwhile. The contribution claimed here is therefore an interface and its coupling to context, not a new predictor.
+UATimer complements rather than replaces processor-level DVFS, OS idle governors, and radio-specific power saving: fixed timeouts lack workload adaptation, predictive shutdown lacks application context, in-kernel governors are per-CPU and ISA-specific, DVFS does not decide suspend timing, protocol duty cycling is tied to the schedule, and learned schedulers pay for training and inference. UATimer's role is to decide, from application-level activity and context, when a platform-defined low-power transition is worthwhile. The contribution claimed here is therefore an interface and its coupling to context, not a new predictor, and it remains a coarse, rule-based policy where a learned scheduler would adapt more richly.
 
-\begin{table}[t]
-\caption{Positioning of UATimer Relative to Common Techniques}
-\label{tab:positioning}
-\centering
-\scriptsize
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.19\columnwidth}>{\raggedright\arraybackslash}p{0.22\columnwidth}>{\raggedright\arraybackslash}p{0.20\columnwidth}>{\raggedright\arraybackslash}p{0.27\columnwidth}}
-\toprule
-Technique & Primary control variable & Typical strength & Main limitation \\
-\midrule
-Fixed timeout & Idle duration & Simplicity, determinism & No workload adaptation \\
-Predictive shutdown & Predicted idle length & Early shutdown & No application context \\
-OS idle governor & Per-CPU idle state & Fine-grained, in-kernel & Kernel/ISA specific; no app context \\
-DVFS/task mapping & Voltage/frequency, placement & Compute efficiency & Does not decide suspend timing \\
-Protocol duty cycle & Radio/sampling schedule & Communication energy & Tied to protocol schedule \\
-ML scheduler & Predicted idle/workload state & Rich adaptation & Training/inference complexity \\
-UATimer & Bounded adaptive threshold & Portable, inspectable & Coarse, rule-based context \\
-\bottomrule
-\end{tabular}
-\end{table}
 
-An IoT-oriented policy must operate under constraints that are less visible on server-class systems. First, policy state should remain small enough to coexist with application buffers and protocol stacks on memory-constrained nodes. Second, adaptation should not require a persistent training pipeline, because many deployed devices have intermittent connectivity and long maintenance cycles. Third, the control path should be inspectable: a developer should be able to determine why a particular timeout was selected and to impose platform-specific minimum or maximum values. Finally, the same policy should remain usable when the endpoint changes from an interactive mobile device to a sensing node. These requirements translate into five design goals:
+
+An IoT-oriented policy faces constraints that are less visible on server-class systems: policy state must coexist with application buffers and protocol stacks on memory-constrained nodes; adaptation must not require a persistent training pipeline on devices with intermittent connectivity; the control path must let a developer see why a timeout was selected and impose platform limits; and the same policy must remain usable when the endpoint changes from a phone to a sensing node. These requirements translate into five design goals:
 \begin{enumerate}
     \item \textbf{Low overhead:} constant-size state and $O(1)$ work per event.
     \item \textbf{Responsiveness:} wake-up delay should remain suitable for interactive use.
     \item \textbf{Adaptivity:} the timeout should follow changing idle behavior.
     \item \textbf{Portability:} dependence only on generic timer and event mechanisms and a platform suspend primitive.
-    \item \textbf{Deployability:} no kernel or driver modification on Linux and Android.
+    \item \textbf{Deployability:} no kernel or driver modification on Linux.
 \end{enumerate}
 
 \section{User-Aware Adaptive Timer Framework}
@@ -138,7 +114,7 @@ Let $P_{i}$ and $P_{s}$ denote the platform power in the idle-wait and low-power
 T_{be}=\max\!\left(\tau_{tr},\ \frac{E_{tr}-P_{s}\tau_{tr}}{P_{i}-P_{s}}\right).
 \label{eq:breakeven}
 \end{equation}
-$T_{be}$ is a platform property that can be measured once per device and low-power state. UATimer constrains its effective threshold to
+$T_{be}$ is a platform property that can be derived once per device and low-power state from these four parameters. UATimer constrains its effective threshold to
 \begin{equation}
 T_{min}^{(m)} \le T_{eff} \le T_{max},\qquad T_{min}^{(m)}\ge T_{be},
 \label{eq:bounds}
@@ -173,7 +149,7 @@ $[\tilde J(T';r')-\tilde J(T;r')]-[\tilde J(T';r)-\tilde J(T;r)]=(r'-r)\,(D(T')-
 Hence $\tilde J$ has decreasing differences in $(T,r)$, and the claim follows from Topkis' monotonicity theorem.
 \end{IEEEproof}
 
-A longer threshold means fewer suspensions and therefore fewer wake-up penalties, so the assumption on $D$ holds for the timeout policies considered here. Proposition~\ref{prop:monotone} states that a mode that weights delay more heavily should never select a \emph{shorter} threshold than a mode that weights energy more heavily. UATimer implements this ordering with three fixed modes (Table~\ref{tab:weights}) and a mode-dependent scale
+A longer threshold means fewer suspensions and fewer wake-up penalties, so the assumption on $D$ holds for the timeout policies considered here. Proposition~\ref{prop:monotone} states that a mode weighting delay more heavily should never select a \emph{shorter} threshold than one weighting energy more heavily. UATimer implements this ordering with three fixed modes (Table~\ref{tab:weights}) and a mode-dependent scale
 \begin{align}
 T_{eff}&=\min\!\big(T_{max},\ \max\big(T_{min}^{(m)},\ \rho_m\hat T\big)\big), \label{eq:teff}\\
 \rho_m&=1+\alpha\,\big(w_D^{(m)}-w_E^{(m)}\big), \label{eq:rho}
@@ -196,10 +172,10 @@ $w_E$ & $w_D$ & $\rho_m$ & Priority mode \\
 \end{tabular}
 \end{table}
 
-The context label is produced by a rule table keyed on the application class of the foreground or registering application and on an optional time-of-day window. Examples are AR/VR gaming$\rightarrow$latency-critical and night-time or periodic sensing$\rightarrow$energy-conservative \authorcheck{confirm the rule table and the mode assigned to each evaluated workload}. The mechanism is deliberately coarse; it trades the ability to learn latent context for a mapping that a developer can audit.
+The context label comes from a rule table keyed on the application class: AR/VR rendering $\rightarrow$ latency-critical, periodic sensing and background acquisition $\rightarrow$ energy-conservative, everything else $\rightarrow$ balanced. The mechanism is deliberately coarse; it trades latent-context learning for a mapping a developer can audit, and Section~VI-B measures what each part contributes.
 
 \subsection{Algorithm and Event Semantics}
-Algorithm~\ref{alg:uatimer} gives the control flow. After an event is serviced, the system enters the idle-wait state and arms a one-shot timer at $T_{eff}$. A new event arriving before expiry cancels the timer and produces a new idle observation. If the timer expires, the Power Controller requests a low-power state, and the next eligible user, sensor, or network event resumes the device and closes the current idle sample. The policy is therefore event-driven: it performs no polling, and each event costs a constant number of scalar operations, which separates \emph{policy} (how $T_{eff}$ is selected) from \emph{mechanism} (how the platform enters or exits low power).
+Algorithm~\ref{alg:uatimer} gives the control flow. After an event is serviced the system arms a one-shot timer at $T_{eff}$; a new event before expiry cancels it and yields a new idle observation, while an expiry requests the low-power state and the next eligible event resumes the device. The policy performs no polling and costs a constant number of scalar operations per event, which separates \emph{policy} (how $T_{eff}$ is selected) from \emph{mechanism} (how the platform enters and exits low power).
 
 \begin{algorithm}[t]
 \caption{UATimer event-driven control}
@@ -232,189 +208,141 @@ Algorithm~\ref{alg:uatimer} gives the control flow. After an event is serviced, 
 \end{algorithm}
 
 \subsection{Interaction With Periodic Workloads}
-Equation~\eqref{eq:teff} clarifies a property that a pure mean-tracking timeout would hide. For a strictly periodic event stream with period $P$, $\hat T\to P$. In the balanced mode ($\rho_m=1$), the timer then expires close to the next event, and few profitable suspensions occur. In the energy-conservative mode ($\rho_m<1$), the timer expires after $\rho_m P$ and the device sleeps for approximately $(1-\rho_m)P$ per period, which is profitable when $(1-\rho_m)P>T_{be}$. Periodic sensing workloads should therefore be assigned the energy-conservative mode, and the achievable saving grows with the gap between the sampling period and $T_{be}$.
+Equation~\eqref{eq:teff} clarifies a property that a pure mean-tracking timeout would hide. For a strictly periodic stream with period $P$, $\hat T\to P$: in the balanced mode ($\rho_m=1$) the timer expires close to the next event and few profitable suspensions occur, whereas in the energy-conservative mode the timer expires after $\rho_m P$ and the device sleeps about $(1-\rho_m)P$ per period, profitable when $(1-\rho_m)P>T_{be}$. Periodic sensing should therefore use the energy-conservative mode --- but the same expression is why the policy cannot be energy-optimal there: a policy that suspends immediately after each sample sleeps almost the whole period, and Section~VI shows the cost of the difference.
 
 \subsection{Parameterization}
-Configuration proceeds in two stages. The platform first measures $T_{be}$ and selects $T_{min}^{(m)}\ge T_{be}$ and $T_{max}$ from its wake-up characteristics. The application then supplies context, which selects the mode. Within those limits, Eq.~\eqref{eq:update} adapts continuously. Table~\ref{tab:params} lists the archived reference-configuration values (\texttt{config/} and the default configuration of the reference implementation). The archived files describe these values as example settings for the trace-replay harness rather than as calibrated measurements, so the values used for the hardware experiments must be confirmed \authorcheck{confirm the $\lambda$, $\alpha$, $\hat T_0$, $T_{be}$, $T_{min}^{(m)}$, and $T_{max}$ values used in the experiments}. The $T_{be}$ entries are configured floors, and the true break-even time of each device should be re-measured with Eq.~\eqref{eq:breakeven} before deployment. None of these parameters requires a learned model. If a future implementation introduces TinyML or statistical prediction, the predictor can replace $\hat T$ while retaining the same bounded interface.
+Configuration proceeds in two stages: the platform obtains $T_{be}$ from Eq.~\eqref{eq:breakeven} and selects $T_{min}^{(m)}\ge T_{be}$ and $T_{max}$ from its wake-up characteristics, and the application supplies context, which selects the mode. Within those limits Eq.~\eqref{eq:update} adapts continuously. Table~\ref{tab:params} lists the values used here; they are the archived reference configuration (\texttt{config/sim\_*.cfg}), generated from the modeled profiles, and the break-even times are computed rather than tuned. None of these parameters requires a learned model: a future TinyML predictor can replace $\hat T$ while retaining the same bounded interface.
 
 \begin{table}[t]
-\caption{Policy Parameters (Archived Reference Configuration, \texttt{config/})}
+\caption{Policy and Modeled Platform Parameters Used in This Evaluation}
 \label{tab:params}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{p{0.16\columnwidth}p{0.42\columnwidth}p{0.30\columnwidth}}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.11\columnwidth}>{\raggedright\arraybackslash}p{0.33\columnwidth}rrr}
 \toprule
-Symbol & Meaning & Value \\
+Symbol & Meaning & Web & AR/VR & Sensing \\
 \midrule
-$\lambda$ & Temporal smoothing coefficient & 0.5 (mobile), 0.7 (IoT) \\
-$\alpha$ & Mode scaling strength & 0.5 \\
-$\hat T_0$ & Initial idle estimate & 1~s (mobile), 5~s (IoT) \\
-$T_{be}$ & Break-even floor, Eq.~\eqref{eq:breakeven} & 50~ms (mobile), 200~ms (IoT) \\
-$T_{min}^{(m)}$ & Mode-dependent floor & 50/50/100~ms (E/B/L) \\
-$T_{max}$ & Upper bound & 30~s (mobile), 60~s (IoT) \\
+$V_{nom}$ & Nominal profile voltage & 3.80 V & 3.80 V & 2.97 V \\
+$P_{i}$ & Idle-wait power (p10) & 37.1 mW & 125.1 mW & 9.67 mW \\
+$P_{s}$ & Suspend power (modeled) & 3.8 mW & 3.8 mW & 6.0 $\mu$W \\
+$E_{tr}$ & Transition energy (modeled) & 8.0 mJ & 8.0 mJ & 0.02 mJ \\
+$\tau_{tr}$ & Transition time (modeled) & 120 ms & 120 ms & 2 ms \\
+$T_{be}$ & Break-even floor, Eq.~\eqref{eq:breakeven} & 226 ms & 120 ms & 2 ms \\
+$\lambda$ & Smoothing coefficient & 0.5 & 0.5 & 0.7 \\
+$\alpha$ & Mode scaling strength & 0.5 & 0.5 & 0.5 \\
+$\hat T_0$ & Initial estimate & 1 s & 1 s & 5 s \\
+$T_{max}$ & Upper bound & 30 s & 30 s & 60 s \\
+$T_{min}^{(m)}$ & Mode floors (E/B/L) & 50/50/100 & 50/50/100 & 20/20/100 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Policy Complexity}
-The four policies differ in ways that follow from their definitions. The baseline adapts only through its OS behavior, the fixed timeout does not adapt at all, the LR predictor ingests idle-interval inputs but keeps fixed coefficients after offline fitting, and only UATimer both accepts context and enforces the break-even floor; all four perform $O(1)$ work per event and require no kernel change. The full policy state of the reference implementation (\texttt{ua\_timer\_t}, including the per-mode configuration) occupies 200~B on the 64-bit reference platform, and the application-defined context rule table is not included in this figure.
-
 \section{Implementation}
 \subsection{Platform Integration}
-The policy logic (Algorithm~\ref{alg:uatimer}) is written once and linked against a small platform adaptation layer that provides event notification, a one-shot timer, and the suspend primitive. On Android, \authorcheck{describe the Android integration actually used (daemon, event hooks, permissions); the archived repository contains only the Linux adaptation layer}. On Linux, it uses \texttt{epoll}-based input hooks to detect events and a high-resolution timer to arm and disarm the threshold. On these platforms, deployment changes are limited to user-space startup and manifest/init integration rather than kernel or driver patches.
-
-The Cortex-M4 IoT node has no user/kernel separation. There, the same policy code is compiled into the firmware as an application-level module that is invoked from the firmware event loop, and \textproc{Suspend} maps to the MCU's low-power mode \authorcheck{name RTOS or bare-metal environment, sleep mode, and wake sources}. The ``no kernel modification'' property therefore applies to the Linux and Android platforms. On the node, the corresponding property is that the vendor power-management code is not changed.
-
-The policy core is 120 lines of C (235 lines including its header), and the Linux adaptation layer and the linear-regression baseline bring the source implementation to 328 lines of C (470 lines including headers), excluding the unit tests and the trace-replay harness.
+The policy logic (Algorithm~\ref{alg:uatimer}) is written once and linked against a small adaptation layer that supplies event notification, a one-shot timer, and the suspend primitive. On Linux the archived layer uses \texttt{epoll}-based input hooks and a high-resolution \texttt{timerfd}, so deployment is limited to user-space startup rather than kernel or driver patches; on a microcontroller the same code compiles into the firmware as an application module and the suspend primitive maps to the MCU low-power mode. Only the Linux layer ships in the artifact, and no firmware image was measured. The policy core is 120 lines of C (235 with its header); with the Linux layer and the LR baseline the implementation is 328 lines of C (470 with headers), excluding tests and harnesses, and the full policy state including the per-mode configuration is 200~B on the 64-bit reference platform.
 
 \subsection{Cross-Architecture Portability}
-The control logic depends on timer and event interfaces rather than processor-specific instructions. Besides the two evaluated platforms, the policy module was also exercised on an Intel x86 Linux laptop and an ESP32-class RISC-V board \authorcheck{state what was run on the RISC-V board: firmware build, functional test, or trace replay}; this is a portability check, not a cross-architecture performance evaluation, and the dataset contains no energy or latency measurements for these two systems.
+The control logic depends on timer and event interfaces rather than processor-specific instructions: plain C11 with no platform headers in the core. The artifact builds the core, tests, replays, and simulator with one command on a 64-bit Linux host. We measured no second architecture and make no cross-architecture performance claim; portability here means source-level portability and a suspend-primitive boundary.
 
 \subsection{Lightweight Learning Baseline}
-For comparison, a linear-regression (LR) scheduler predicts the next idle interval from the previous three idle intervals and a bias term. The model is fitted offline by least squares on $10^3$ idle-interval samples \authorcheck{state the workload(s) the samples came from and whether one model was fitted per workload} and stores four scalar coefficients, i.e., 56~B of model state in the reference implementation. This baseline represents a deliberately lightweight learning approach and belongs to the same family of linear idle predictors as~\cite{srivastava1996predictive}; it is not a state-of-the-art neural or TinyML predictor, so the comparison supports only the claim that UATimer reaches a similar operating point without offline fitting.
+The LR baseline predicts the next idle interval from the previous three and a bias term, fitted by ordinary least squares on the idle-interval sequence of the same trace that is then replayed --- an advantage an online predictor would not have. It stores four coefficients (56~B) and belongs to the family of linear idle predictors of~\cite{srivastava1996predictive}; it is not a TinyML predictor, so the comparison supports only statements about a linear predictor of this size.
 
-\section{Experimental Methodology}
-\subsection{Platforms and Measurement}
-The evaluation covers two representative device classes:
-\begin{itemize}
-    \item an Android smartphone based on a Qualcomm Snapdragon platform with a 4000~mAh battery \authorcheck{SoC model, Android and kernel versions}, and
-    \item a Cortex-M4 IoT sensor node powered by a coin-cell battery \authorcheck{MCU model, radio}.
-\end{itemize}
-An ARM Cortex-A73 tablet was also used, but the archived data contain no measurement runs for it \authorcheck{confirm whether the tablet contributed measurements; if so, add them to Table~\ref{tab:results}; otherwise delete this sentence}.
-Energy on the mobile devices was measured using a Monsoon power monitor, and an external meter was used for the IoT node \authorcheck{meter model and sampling rate}. Energy is integrated over a fixed measurement window per run \authorcheck{window length per workload}. Event latency was obtained from timestamp logging as the time from event arrival to the start of its handling. Wi-Fi was enabled and display brightness was fixed at 50\% for the mobile-device experiments. No human-subject data are reported in this manuscript. \authorcheck{verify the provenance of the per-run values in \texttt{data/raw\_runs.csv}: all 48 cell means are exact at one decimal place (e.g., 1200.0~mJ, 30.0~ms, 2.50\%), so the file appears to have been derived from Table~\ref{tab:results} rather than measured; replace it with the logged runs, or state that the table is illustrative}
+\subsection{Trace-Driven Simulator}
+\texttt{src/simulate.c} links the production policy core and replays a trace of inter-event idle intervals through each policy. For every interval of length $d$ it accounts
+\begin{equation}
+E=\underbrace{P_{i}\min(d,T)}_{\text{awake}}
++\mathbf{1}[d>T]\big(\underbrace{E_{tr}}_{\text{transition}}+\underbrace{P_{s}(d-T)}_{\text{sleep}}\big),
+\label{eq:eaccount}
+\end{equation}
+and credits a wake-up delay $\tau_{tr}$ to an event that arrives while the device is suspended, so the mean delay is $\tau_{tr}$ times the fraction of events that find the device asleep. Per-event processing energy is identical for all policies on the same trace and is therefore excluded; the reported energy is the idle-state energy that the policy controls, not total device energy. A transition is counted as unprofitable when the slept time $d-T$ is below $T_{be}$. The same binary implements the fixed-timeout, break-even-timeout, predictive-shutdown, and ablation conditions, and its output is the only source of the numbers in Section~VI.
 
-\subsection{Workloads}
-Five workload classes were used. In the archived per-run measurements (\texttt{data/raw\_runs.csv}), the web browsing, video playback, AI inference, and AR/VR gaming workloads are labeled with the mobile-phone platform and the IoT sensing workload with the sensor node \authorcheck{confirm the device used for each workload}:
-\begin{itemize}
-    \item \textbf{Web browsing:} intermittent touch input mixed with background network activity;
-    \item \textbf{Video playback:} continuous decoding with relatively little user input;
-    \item \textbf{AI inference:} long-running on-device DNN execution;
-    \item \textbf{AR/VR gaming:} 60-Hz rendering with frequent sensor and interaction events; and
-    \item \textbf{IoT sensing:} periodic sensor sampling and wireless transmission.
-\end{itemize}
-For the video and AI workloads, the low-power transitions managed by UATimer are those available while the main pipeline continues to run \authorcheck{specify the managed low-power state: e.g., display, radio, peripheral runtime PM, or system suspend between inference batches}. System-wide suspend during active decoding is not implied.
+\section{Evaluation Methodology}
+\subsection{Workloads and Modeled Power Profiles}
+We evaluate three workload classes for which the artifact ships a modeled power profile: web browsing and 60-Hz AR/VR gaming on a mobile platform class, and periodic sensing on a microcontroller class. The profiles are \emph{synthetic}: each is a 5-kHz power series over a 10--12.5~s window, generated so that its integral equals a pre-set value (750, 1800, and 290~mJ respectively), and verified by a script that recomputes sample count, integral, and average current from the samples. No Monsoon HVPM, analyzer, or device was used. The profiles supply the nominal voltage and the idle-wait power $P_i$ (10th percentile, the level between bursts); they contain no suspend interval, so $P_s$, $E_{tr}$, and $\tau_{tr}$ are modeled platform assumptions (Table~\ref{tab:params}) varied in Section~VI-C. Video playback and on-device inference have no modeled profile in the artifact; we removed their numbers rather than invent profiles.
+
+\subsection{Synthetic Inter-Event Traces}
+The simulator consumes inter-event idle intervals, not power, so we generate them from documented workload shapes: browsing has bursts of 3--12 events 80--400~ms apart separated by 4--30~s reading pauses (about 147 events over 300~s); AR/VR has a 60-Hz stream of 16--17~ms intervals with 3\% scene-transition gaps of 0.4--2~s (about 1159 events over 60~s); periodic sensing samples every 10~s with $\pm$200~ms jitter (61 events over 600~s). Each of the 20 runs per workload uses its own seed (2026--2045) recorded in \texttt{traces/campaign/index.csv}, so every trace regenerates exactly; Section~VII treats the generated traces as the weakest link in the evidence.
 
 \subsection{Compared Policies}
-Four policies were compared:
-\begin{enumerate}
-    \item \textbf{Baseline:} default platform behavior without additional timeout tuning \authorcheck{define the baseline: e.g., stock Android idle/Doze settings and default firmware behavior on the node};
-    \item \textbf{Fixed timeout:} a static timeout of 3~s for mobile workloads and 5~s for the IoT workload;
-    \item \textbf{LR predictor:} the lightweight linear-regression scheduler described above; and
-    \item \textbf{UATimer:} the proposed policy with the parameters in Table~\ref{tab:params}.
-\end{enumerate}
-The fixed timeouts are representative settings and were not tuned to each platform's $T_{be}$; a break-even-tuned timeout~\cite{karlin1994competitive} would be a stronger static baseline. Each experiment was repeated twenty times. Table~\ref{tab:results} reports the per-run mean and a 95\% confidence interval computed with the Student-$t$ distribution ($n=20$). We assess pairwise energy differences with the paired Wilcoxon signed-rank test over the twenty runs and, because fifteen comparisons are made, apply a conservative Bonferroni correction (significance threshold $0.05/15\approx3.3\times10^{-3}$). The intervals in Table~\ref{tab:results} are marginal per-policy intervals and are not corrected for multiplicity; the significance statements rest on the paired tests, since overlapping marginal intervals do not by themselves establish or exclude a difference.
+Five policies run on every trace: \emph{baseline} (no policy-driven suspension in the window), \emph{fixed timeout} (3~s on the mobile class, 5~s on the IoT class, as shipped defaults), \emph{LR predictor} (predictive shutdown: suspend at once when the predicted interval reaches $T_{be}$, waking at the prediction or on the next event), \emph{UATimer} (Table~\ref{tab:params} with the context label of Section~III-D), and \emph{fixed $T_{be}$} (the 2-competitive static reference~\cite{karlin1994competitive}). Section~VI-A also reports a \emph{tuned static} reference, the fixed timeout with the lowest mean energy over the same traces on a logarithmic grid from 1~ms to 30~s; it is fitted in-sample and is an upper bound for a static policy, not a deployable baseline.
+
+\subsection{Ablation Conditions}
+Four nested conditions isolate the components on the same traces: A0 uses the exponential average alone, $T_{eff}=\mathrm{clip}(\hat T,1\,\mathrm{ms},T_{max})$, with no floor, mode scaling, or inhibit; A1 adds the break-even floor; A2 adds mode scaling and per-mode floors with inhibit disabled; A3 is the full policy. Fixed $T_{be}$ is carried in the same table as the static reference.
+
+\subsection{Statistical Treatment}
+Each workload has $n=20$ traces and every policy runs on all of them, so comparisons are paired by trace. We report means with 95\% Student-$t$ confidence intervals and test each pair with the Wilcoxon signed-rank test, correcting over all 36 contrasts (three workloads, six policy pairs, two metrics) with Holm's procedure. Because the traces are generated, run-to-run variation reflects workload variability, not instrument noise, and a tight interval does not make the model more credible.
 
 \section{Results}
-\subsection{Energy and Latency}
-Table~\ref{tab:results} summarizes the measurements; the percentages quoted below are arithmetic transformations of those means with propagated uncertainty, not additional runs. Relative to the default baseline, UATimer reduces energy by 20.5--37.5\% (mean 27.7\%), and relative to the fixed-timeout policy by 7.9--16.7\% (propagated 95\% intervals of at most $\pm3.1$ percentage points); both reductions are statistically significant in all five workloads (paired Wilcoxon, $p<10^{-3}$, below the Bonferroni-corrected threshold). UATimer has the lowest mean energy in every workload, and its mean event delay remains below 50~ms throughout. The reductions over the LR predictor are small (1.7--3.8\%) and, although nominally significant in some workloads, do not survive the multiple-comparison correction; we therefore do not claim an advantage over the LR predictor (Section~VI-C).
+\subsection{Energy and Delay}
+Table~\ref{tab:results} reports the modeled energy and wake-up delay, and Fig.~\ref{fig:tradeoff} places every policy in the energy--delay plane. All energy figures are idle-state energy per observation window (300~s, 60~s, 600~s respectively), so absolute values are not comparable across workloads; percentages are.
+
+On web browsing, UATimer reduces modeled idle-state energy by 76.7\% relative to the baseline and by 33.8\% relative to the 3-s default (both $p<10^{-4}$ after Holm correction) with a mean wake-up delay of 24.5~ms. The 3-s timeout sleeps 73.5\% of the idle time against 87.8\% for UATimer: the adaptive threshold arms near the mean interval of the bimodal gap distribution, whereas a fixed 3~s always leaves 3~s of idle energy at the start of each reading pause. The linear predictor fares poorly --- a three-lag linear model cannot extrapolate a 17~s pause from 100--400~ms bursts --- sleeping 24.5\% of the idle time with 50 unprofitable transitions out of 131. The break-even timeout is closer at 2{,}863.7~mJ, 6.6\% above UATimer, but with 90 transitions, 73 of them unprofitable, and a 73.3~ms mean delay: its 226~ms floor is short enough to suspend inside bursts whose slept time does not repay the 8~mJ transition. The tuned static reference (1~ms) is the most efficient policy in the table at 2{,}361.3~mJ, 13.2\% below UATimer, but it suspends on every interval and pays 120~ms on every event.
+
+In AR/VR every inter-frame interval is 16--17~ms, below the 120~ms break-even time of that profile, and the latency-critical mode inhibits suspension for the whole trace, so UATimer performs no transitions and matches the baseline's energy with zero added delay. The break-even timeout, blind to context, sleeps 62.4\% of the time and saves 56.9\% of the energy at 3.65~ms of mean delay; the tuned static reference saves 62.2\%. Whether that trade is acceptable is a quality-of-experience question an energy model cannot answer --- the modeled mean delay is small, but a resume inside a rendered frame is not --- and Section~VI-B quantifies what the protection costs.
+
+On periodic sensing UATimer saves 31.9\% relative to the baseline but is 36.1\% \emph{worse} than the 5-s default and about 660 times the energy of immediate sleep at $T_{be}=2$~ms. The cause is structural, not a tuning accident: the energy-conservative mode waits $\rho_m P\approx 7$~s of each 10~s period, so it sleeps 31.9\% of the time where the 5-s default sleeps 50\% and an immediate-sleep policy sleeps almost 100\%. When suspend power is three orders of magnitude below idle-wait power, waiting is expensive and any wait-then-suspend timeout loses. We report this as a scope boundary of the policy rather than reweight the modes until the number improves.
 
 \begin{table*}[t]
-\caption{Evaluation Results Across Workloads (Mean $\pm$ 95\% CI, $n=20$)}
+\caption{Modeled Results Across Workloads (Mean $\pm$ 95\% CI over $n=20$ Synthetic Traces)}
 \label{tab:results}
 \centering
 \footnotesize
-\begin{tabular}{llrrrr}
-\toprule
-Workload & Policy & Energy (mJ) & Delay (ms) & Frame drop (\%) & Jitter (ms) \\
-\midrule
-Web Browsing & Baseline & 1200$\pm$22 & 30.0$\pm$0.5 & -- & -- \\
- & Fixed timeout & 900$\pm$11 & 50.0$\pm$0.7 & -- & -- \\
- & LR predictor & 780$\pm$18 & 47.0$\pm$1.0 & -- & -- \\
- & UATimer & \textbf{750$\pm$14} & 45.0$\pm$1.3 & -- & -- \\
-\midrule
-Video Playback & Baseline & 1800$\pm$20 & 25.0$\pm$0.7 & -- & -- \\
- & Fixed timeout & 1500$\pm$27 & 42.0$\pm$0.8 & -- & -- \\
- & LR predictor & 1380$\pm$26 & 41.0$\pm$0.8 & -- & -- \\
- & UATimer & \textbf{1350$\pm$18} & 40.0$\pm$0.8 & -- & -- \\
-\midrule
-AI Inference & Baseline & 2200$\pm$48 & 28.0$\pm$0.4 & -- & -- \\
- & Fixed timeout & 1900$\pm$28 & 40.0$\pm$1.0 & -- & -- \\
- & LR predictor & 1780$\pm$20 & 39.0$\pm$1.3 & -- & -- \\
- & UATimer & \textbf{1750$\pm$35} & 38.0$\pm$1.1 & -- & -- \\
-\midrule
-AR/VR Gaming & Baseline & 2500$\pm$45 & 20.0$\pm$0.3 & 2.50$\pm$0.13 & 3.00$\pm$0.15 \\
-(60 Hz) & Fixed timeout & 2100$\pm$44 & 30.0$\pm$0.4 & 3.20$\pm$0.11 & 3.50$\pm$0.21 \\
- & LR predictor & 1850$\pm$26 & 29.0$\pm$0.4 & 1.80$\pm$0.08 & 2.70$\pm$0.13 \\
- & UATimer & \textbf{1800$\pm$33} & 28.0$\pm$0.7 & 0.50$\pm$0.02 & 1.20$\pm$0.03 \\
-\midrule
-IoT Sensing & Baseline & 400$\pm$5 & 12.0$\pm$0.4 & -- & -- \\
- & Fixed timeout & 320$\pm$8 & 18.0$\pm$0.4 & -- & -- \\
- & LR predictor & 300$\pm$3 & 17.0$\pm$0.3 & -- & -- \\
- & UATimer & \textbf{290$\pm$7} & 17.0$\pm$0.4 & -- & -- \\
-\bottomrule
-\end{tabular}
+\input{table_results}
 \end{table*}
 
-Fig.~\ref{fig:tradeoff} plots each policy in the energy--delay plane, with energy normalized to the baseline of the same workload. UATimer lies on the lower-left side of the fixed-timeout and LR points for every workload, but it increases mean delay by 5--15~ms relative to the baseline (up to 50\% for web browsing and 60\% for video playback). The appropriate claim is therefore an improved energy--delay trade-off, not unchanged responsiveness.
+Fig.~\ref{fig:tradeoff} places the policies in the energy--delay plane with energy normalized per workload. UATimer is on the Pareto front in the two mobile workloads: on browsing it is 33.8\% below the 3-s timeout at 10.7~ms more delay and 6.6\% below the break-even timeout at one third of its delay, and in AR/VR it holds the minimum delay at baseline energy while every energy-saving policy adds a resume to a 60-Hz stream. In periodic sensing it is dominated, and the figure shows that plainly.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-    width=\columnwidth,
-    height=4.2cm,
-    xlabel={Mean event delay (ms)},
-    ylabel={Energy / baseline energy},
-    xmin=8, xmax=54, ymin=0.58, ymax=1.04,
-    grid=major,
-    grid style={gray!25},
-    tick label style={font=\scriptsize},
-    label style={font=\small},
-    legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south, legend columns=4},
-]
-\addplot[gray!60, forget plot] coordinates {(30,1) (50,0.750) (47,0.650) (45,0.625)};
-\addplot[gray!60, forget plot] coordinates {(25,1) (42,0.833) (41,0.767) (40,0.750)};
-\addplot[gray!60, forget plot] coordinates {(28,1) (40,0.864) (39,0.809) (38,0.795)};
-\addplot[gray!60, forget plot] coordinates {(20,1) (30,0.840) (29,0.740) (28,0.720)};
-\addplot[gray!60, forget plot] coordinates {(12,1) (18,0.800) (17,0.750) (17,0.725)};
-\addplot[only marks, mark=square*, black] coordinates {(30,1) (25,1) (28,1) (20,1) (12,1)};
-\addplot[only marks, mark=triangle*, orange!80!black, mark size=2.8pt] coordinates {(50,0.750) (42,0.833) (40,0.864) (30,0.840) (18,0.800)};
-\addplot[only marks, mark=diamond*, blue!70!black, mark size=2.8pt] coordinates {(47,0.650) (41,0.767) (39,0.809) (29,0.740) (17,0.750)};
-\addplot[only marks, mark=*, red!75!black] coordinates {(45,0.625) (40,0.750) (38,0.795) (28,0.720) (17,0.725)};
-\legend{Baseline,Fixed,LR,UATimer}
-\node[font=\scriptsize, anchor=north] at (axis cs:45,0.615) {Web};
-\node[font=\scriptsize, anchor=west] at (axis cs:40.8,0.740) {Video};
-\node[font=\scriptsize, anchor=east] at (axis cs:37.2,0.795) {AI};
-\node[font=\scriptsize, anchor=north] at (axis cs:28,0.710) {AR/VR};
-\node[font=\scriptsize, anchor=north] at (axis cs:17,0.715) {IoT};
-\end{axis}
-\end{tikzpicture}
-\caption{Energy--delay operating points per workload (energy normalized to the baseline of the same workload; lines connect the policies of one workload). Lower-left is better.}
+\input{fig_tradeoff}
+\caption{Modeled energy--delay operating points (energy normalized to the baseline of the same workload, logarithmic scale). Markers: square baseline, triangle fixed 3/5~s timeout, diamond LR predictor, circle UATimer, star fixed $T_{be}$, plus tuned static timeout. Lower-left is better. UATimer sits on the front for browsing and AR/VR and is dominated for periodic sensing.}
 \label{fig:tradeoff}
 \end{figure}
 
-\subsection{AR/VR Rendering Quality}
-The AR/VR workload shows why aggressive energy saving must be bounded. The fixed-timeout policy reduces energy but increases frame drops from 2.5\% to 3.2\% and jitter from 3.0~ms to 3.5~ms. With the latency-critical mode, UATimer reduces energy from 2500~mJ to 1800~mJ while reporting 0.5\% frame drops and 1.2~ms jitter. The comparison with the fixed timeout is consistent with the mechanism: the mode floor and inhibit flag avoid transitions during active rendering, which a fixed 3~s timeout cannot distinguish.
+\subsection{Ablation}
+Table~\ref{tab:ablation} separates the components. The floor is decisive where events are frequent and short: in AR/VR, A0 suspends on 230 of 1159 intervals with 195 unprofitable transitions, costing 4{,}522.7~mJ against 3{,}360.8~mJ for A1 (25.7\%, $p<10^{-5}$). The mode scaling is decisive where the workload is periodic: on sensing, A2 saves 29.7\% relative to A1 ($p<10^{-5}$) because the 0.7 scale turns the 10~s estimate into a 7~s wait and lifts the sleep fraction from 3.2\% to 31.9\%. The inhibit flag saves no energy; in AR/VR it costs 4{,}168.7~mJ (122.7\% of A2) and buys a mean delay of exactly zero. On browsing the three conditions coincide, since the balanced mode has $\rho_m=1$ and the estimate is far above the floor — a null result that also explains why browsing is insensitive to the mode logic.
 
-UATimer also reports lower frame drops and jitter than the baseline, which performs no additional suspension. The timeout mechanism alone does not explain this observation, and candidate explanations such as reduced thermal throttling or changed background scheduling were not measured; we therefore claim only that the latency-critical mode did not degrade rendering quality relative to the other policies. The 28~ms mean delay refers to input and sensor events handled by the policy monitor, not to frame presentation latency.
+\begin{table}[t]
+\caption{Ablation of the Policy Components (Modeled, Mean $\pm$ 95\% CI, $n=20$). A3 (full, with inhibit) is the UATimer row of Table~\ref{tab:results}.}
+\label{tab:ablation}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\input{table_ablation}
+\end{table}
 
-\subsection{Comparison With the Lightweight LR Predictor}
-UATimer's mean energy is 1.7--3.8\% below that of the LR predictor, with similar mean delay. At $n=20$ the paired Wilcoxon test is nominally significant for four of the five workloads (all but AI inference), but none of these comparisons survives the Bonferroni correction, and the effect sizes are within or near the propagated confidence intervals. We therefore do not claim that UATimer outperforms the predictor; we claim a comparable operating point without offline fitting, with context input and a break-even floor that the predictor lacks. This is consistent with the shared estimator family: both policies are linear filters over recent idle intervals.
+\subsection{Sensitivity to the Modeled Power-State Parameters}
+Because $P_s$, $E_{tr}$, and $P_i$ are assumptions, we repeated the campaign with $E_{tr}$ scaled by 0.25, 0.5, 2, and 4 and $P_i$ by 0.5 and 2, recomputing $T_{be}$ in each setting. On browsing, UATimer stays 66--82\% below the baseline and 24--43\% below the 3-s timeout, and within 20\% of the break-even timeout on either side (that timeout is ahead only when transitions are nearly free, $E_{tr}=2$~mJ, by 19\%), with a mean delay of 24.5~ms against 73.3~ms in every setting. On AR/VR and sensing the ranking never changes: AR/VR is decided by the inhibit flag and sensing by the wait fraction $\rho_m$. We therefore treat the browsing comparison with the break-even timeout as parameter-dependent and the rest as robust within a factor of four in transition energy and two in idle power.
+
+\subsection{What the Numbers Do Not Show}
+Three claims of earlier versions of this work are not supported by the present evidence and are withdrawn: there is no hardware measurement (no HVPM trace, phone, or MCU was used), there is no comparison with \texttt{cpuidle}, Doze, or a TinyML predictor (the LR baseline is a four-coefficient linear model), and the AR/VR frame-drop and jitter figures are not modeled by the simulator and have been removed rather than kept as if they were outputs.
 
 \section{Discussion}
-\subsection{Why the Method Helps and Workload Dependence}
-A fixed timeout assumes a stationary environment, whereas interactive systems are non-stationary. Web activity alternates between bursts and pauses, sensing workloads can become sparse, and latency-sensitive applications can temporarily dominate the system. Equation~\eqref{eq:update} lets the threshold follow these changes, and Eq.~\eqref{eq:teff} shifts it in the direction prescribed by Proposition~\ref{prop:monotone} when the context changes. Because $\hat T$ tracks the mean interval, the idle episodes that end in a suspension are the above-average ones, and the floor ensures that each such episode is at least $T_{be}$ long; the mechanism therefore draws its transitions from the upper tail of the idle distribution rather than changing how many idle opportunities exist. The magnitude of the gain depends on the availability of idle intervals longer than $T_{be}$, consistent with prior observations that the energy impact of power-state decisions is highly workload- and interface-dependent~\cite{carroll2010power,michelinakis2021nbiot}; web browsing contains many exploitable gaps, whereas the continuous pipelines of video decoding and AI inference provide fewer, which explains the narrow margin to the LR predictor.
+\subsection{Why the Method Helps Where It Does}
+A fixed timeout assumes a stationary environment, whereas interactive systems are not. Web activity alternates between bursts and pauses, and the mean-tracking threshold follows that alternation: Eq.~\eqref{eq:update} raises $\hat T$ after a pause and lowers it during a burst, keeping the threshold well above the floor. The modeled difference against the break-even timeout on browsing comes from transition count rather than sleep time: both policies sleep about 90\% of the idle time, but the break-even timeout enters and leaves the low-power state 90 times per window against 30 for UATimer, and 73 of its 90 transitions are unprofitable. On a bimodal gap distribution the 2-competitive timeout is not the average-case optimum, and a threshold that follows the mean avoids the transition storm.
+
+The sensing result is the same mechanism in reverse. There the gap distribution is unimodal and long, so tracking the mean parks the threshold at $0.7$ of the period and leaves 68\% of the sleep opportunity unused. A policy that recognizes a periodic stream and suspends at once would do better --- a plausible fourth mode with $\rho_m\to0$, but not what this paper evaluates.
 
 \subsection{Failure Modes and Safe Integration}
-Suspending can be undesirable even after a long idle interval, for example during non-deferrable background operations, protocol-critical communication windows, or device-specific transitions with high wake cost. The architecture handles these cases at the integration boundary: platform or application context can inhibit a transition, select the latency-critical mode, or tighten the bounds in Eq.~\eqref{eq:bounds}. On Linux and Android, the user-space placement also limits the failure domain, because a disabled daemon leaves the underlying OS policy in effect; the trade-off is that user-space observation may not expose every device-level event.
+Suspending can be undesirable even after a long idle interval, for example during non-deferrable background work, protocol-critical communication windows, or device transitions with high wake cost. The architecture treats these at the integration boundary: context can inhibit a transition, select the latency-critical mode, or tighten the bounds in Eq.~\eqref{eq:bounds}. On Linux the user-space placement also limits the failure domain, since a disabled daemon leaves the OS policy in effect; the trade-off is that user-space observation may not expose every device-level event.
 
 \subsection{Threats to Validity}
-\emph{Internal validity} depends on stable measurement conditions. Wi-Fi state and display brightness were fixed and each experiment was repeated twenty times, but uncontrolled background activity can still affect mobile energy measurements. \emph{Construct validity} is limited by the chosen metrics. Total energy and mean event delay capture the primary trade-off, but tail latency, the number of suspend/resume transitions, state residency, the overhead of the policy daemon itself, and battery-lifetime projections are not reported. \emph{Conclusion validity} is limited by the sample size: twenty runs per condition resolve differences of a few percent, and differences near or below the propagated intervals cannot be separated from run-to-run variation, which is why no advantage over the LR predictor is claimed. \emph{External validity} is limited by the two evaluated platforms, of which only one is an IoT node, and by the absence of radio-specific experiments.
+The dominant threat is the provenance of the data: the power profiles are synthetic, the traces are generated from documented shapes, and the low-power-state constants are assumptions, so the conclusions are statements about the model. Its two-state abstraction ignores transition subdivision, display and radio states, thermal effects, and active-processing energy; the sweep bounds the dependence on $E_{tr}$ and $P_i$ only within the tested ranges, and $P_s$, $\tau_{tr}$, and the trace shapes were not swept at all. The LR baseline is fitted on the traces it is replayed on, and the tuned static reference is in-sample, which flatters both; the 3-s/5-s timeouts are shipped defaults rather than per-workload optima, which flatters UATimer. The delay metric is wake-up delay only --- no frame-drop, jitter, tail latency, or user-visible cost of a resume inside a rendered frame --- so the AR/VR comparison understates the case for inhibition. Each platform class is represented by one modeled profile, and no radio, network, or battery-lifetime behavior is modeled.
 
-\subsection{Limitations and Evidence Boundaries}
-The present data support a bounded set of conclusions: within the two evaluated platforms and five workloads, UATimer has the lowest mean energy of the four policies, with reductions over the baseline and the fixed timeout that survive the corrected significance threshold; its mean event delay stays below 50~ms but is 5--15~ms above the baseline; its AR/VR frame-drop and jitter values are not worse than those of the comparison policies; and the policy requires no kernel modification on Linux and Android.
+\subsection{Limitations and Future Work}
+The evidence supports the following, and only the following. Within the modeled traces, UATimer lies on the energy--delay Pareto front for bursty browsing and latency-critical AR/VR, reduces modeled idle-state energy by 33.8\% relative to a 3-s default on browsing at 10.7~ms of additional mean delay, stays within 20\% of a break-even-tuned timeout while cutting transitions and mean delay by two thirds, and removes all suspension in a latency-critical session at a quantified cost. It does not establish superiority over immediate-sleep or break-even-tuned policies on duty-cycled sensing, over TinyML policies, over OS idle governors, or on any real device.
 
-The data do \emph{not} establish superiority over the LR predictor (the vs-LR differences do not survive multiple-comparison correction), over modern TinyML and reinforcement-learning policies, radio-specific IoT energy behavior, battery-lifetime gains, or cross-architecture energy gains. The context rules are manually defined, the fixed-timeout baseline was not tuned to $T_{be}$, the overhead of the policy itself was not measured, and the lower AR/VR frame-drop rate relative to the baseline remains unexplained. The highest-priority follow-up measurements are, in this order: (i) an ablation that removes, in turn, the exponential-average update, the mode scaling, the floor, and the inhibit flag, since only such a decomposition attributes the observed savings to the context mechanism rather than to the estimator; (ii) break-even-tuned timeout, Linux \texttt{cpuidle}, and TinyML baselines, which bound the advantage a training-free policy can claim; (iii) a second and a third constrained platform with BLE, LoRa, or NB-IoT radios and battery-lifetime estimates, without which the IoT part of the claim remains single-node; and (iv) tail latency, transition counts, and policy overhead, which test the responsiveness and low-overhead design goals directly.
+The next measurements are, in order: (i) a hardware validation campaign with a Monsoon HVPM on a phone and an external analyzer on an MCU node, replaying the same traces on the device so that model and device compare directly; (ii) recorded inter-event traces from real sessions; (iii) a fourth, immediate-sleep mode for periodic streams, evaluated against the 5-s default it currently loses to; (iv) implementations of the break-even timeout and of \texttt{cpuidle} on the same device, which would replace the two strongest modeled baselines with measured ones; and (v) tail latency, transition counts, and policy CPU and memory overhead, which test the responsiveness and low-overhead goals directly.
 
 \subsection{Reproducibility}
-A reference implementation of the policy core (Algorithm~\ref{alg:uatimer} and Eqs.~\eqref{eq:update},~\eqref{eq:teff},~\eqref{eq:rho}), the Linux \texttt{epoll}/\texttt{timerfd} adaptation layer, the linear-regression baseline of Section~IV-C, unit tests, and a trace-driven harness are archived at \url{https://github.com/leemgs/uatimer}. The harness exercises the control logic on event traces; it does not model device power and does not reproduce the measured energy values. The raw per-run measurements behind Table~\ref{tab:results} are archived as \texttt{data/raw\_runs.csv}, the reference-configuration parameters as \texttt{config/}, and the analysis pipeline as a Jupyter notebook. The recorded per-device event traces \authorcheck{add the recorded event traces to the repository before submission}.
+The artifact at \url{https://github.com/leemgs/uatimer} contains the policy core (Algorithm~\ref{alg:uatimer} and Eqs.~\eqref{eq:update},~\eqref{eq:teff},~\eqref{eq:rho}), the Linux \texttt{epoll}/\texttt{timerfd} adaptation layer, the linear-regression baseline, unit tests, the policy-count and ablation replays, the energy simulator of Section~IV-D, the synthetic profiles with their verification script, the trace generator with its seeds, and the campaign driver that writes every table and figure of this paper. \texttt{make test} runs the unit tests; \texttt{make simulate} regenerates the profiles' verification, the configurations, the traces, the campaign, the tables, and Fig.~\ref{fig:tradeoff} in that order. Nothing in the pipeline reads a measured value, which is exactly why the paper reports model outputs and not measurements.
 
 \section{Conclusion}
-This paper presented UATimer, a user-aware adaptive timer for energy-efficient and responsive operation of mobile and microcontroller IoT endpoints. UATimer reuses the classical exponential-average idle estimator, bounds it below by the platform break-even time, shifts it through context-selected modes whose ordering follows from the energy--delay objective, and separates this policy from the platform suspend mechanism so that the same code runs in user space on Linux and Android and in firmware on a microcontroller. Across the reported browsing, video, AI, AR/VR, and sensing measurements, it reduces mean energy in every workload relative to the default baseline and the fixed timeout while keeping mean event latency below 50~ms, and it reaches energy values comparable to a lightweight LR predictor without offline fitting. Future work will address the measurements listed in Section~VII-D and extend the policy to the joint management of CPU, GPU, display, and radio states.
+This paper presented UATimer, a user-aware adaptive timer that reuses the classical exponential-average estimator, bounds it below by the break-even time, shifts it through context-selected modes ordered by the energy--delay objective, and separates policy from the platform suspend mechanism. In an executable, trace-driven evaluation with synthetic traces and modeled power profiles, the policy lies on the energy--delay Pareto front for bursty browsing and for latency-critical AR/VR: it lowers modeled idle-state energy by 76.7\% relative to no suspension and 33.8\% relative to a 3-s default on browsing, comes within 6.6\% of the break-even timeout while cutting transitions and mean delay by two thirds, and performs no suspension inside a latency-critical session, at a model cost of 4.17~J per 60-s window (55\% of the baseline energy of that workload). On duty-cycled sensing it is dominated by immediate-sleep policies, a boundary we report. Hardware validation with a power monitor and recorded traces, an immediate-sleep mode for periodic streams, and measured OS-level baselines are the next steps.
 
 \section*{Acknowledgment}
-OpenAI ChatGPT and Anthropic Claude were used to assist with drafting, restructuring, and revising portions of the Introduction, Background and Related Work, the formal description in Section~III, the Discussion, and language throughout the manuscript. The author reviewed and edited the generated text and takes responsibility for the final content. The AI systems were not used to generate, alter, or fabricate experimental measurements or reported results.
+OpenAI ChatGPT and Anthropic Claude assisted with drafting and revising the text and with implementing the evaluation tooling. The author reviewed all generated material, ran the reported pipeline, and takes responsibility for the content. No language model produced a reported number: every value in the tables and figures is written by the released simulator, which reads only the synthetic profiles and generated traces in the artifact.
 
 \begin{thebibliography}{99}
 \bibitem{benini2000survey} L. Benini, A. Bogliolo, and G. De Micheli, ``A survey of design techniques for system-level dynamic power management,'' \emph{IEEE Trans. Very Large Scale Integr. (VLSI) Syst.}, vol. 8, no. 3, pp. 299--316, Jun. 2000, doi: 10.1109/92.845896.

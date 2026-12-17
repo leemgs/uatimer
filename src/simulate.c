@@ -1,0 +1,320 @@
+/*
+ * simulate.c - Trace-driven ENERGY simulator for UATimer and the compared
+ * policies, using the real policy core (src/uatimer.c).
+ *
+ * Unlike src/replay.c and src/ablate.c, which report control-logic counts
+ * only, this program accounts energy and event delay for every policy on the
+ * same inter-event trace, using a two-state power model:
+ *
+ *   P_idle   power while the device stays awake waiting for the next event
+ *   P_sleep  power while suspended
+ *   E_tr     energy of one entry+exit transition (mJ)
+ *   tau_tr   duration of entry+exit (ms); the wake-up delay of an event that
+ *            arrives while the device is suspended
+ *
+ * Energy over one idle interval of length d with effective threshold T:
+ *
+ *   awake part   P_idle * min(d, T)
+ *   transition   + E_tr                       (only if d > T)
+ *   sleep part   + P_sleep * (d - T)          (only if d > T)
+ *
+ * so a policy that suspends too early pays E_tr without covering it. The
+ * break-even time T_be of Eq. (1) is precomputed in the config file.
+ *
+ * The power levels come from the modeled profiles in data/synthetic_profiles/
+ * (see tools/build_sim_configs.py). They are NOT measurements: the simulator
+ * produces MODELED numbers, and no result may be reported as a hardware
+ * measurement.
+ *
+ * Conditions
+ *   baseline     no policy-driven suspension inside the window (platform default)
+ *   fixed        fixed timeout (--fixed-ms, 3000 ms mobile / 5000 ms IoT by default)
+ *   fixed_tbe    fixed timeout equal to T_be (2-competitive static reference)
+ *   lr           linear-regression predictor, suspend at once when pred >= T_be
+ *   uatimer      full UATimer (A3): modes + floor + inhibit
+ *   A0_ewma      T_eff = clip(T_hat, 1 ms, T_max); no floor, no modes, no inhibit
+ *   A1_floor     A0 + break-even floor
+ *   A2_mode      A1 + mode scaling and per-mode floors, inhibit disabled
+ *
+ * Usage
+ *   uatimer_simulate <trace> <config> [--fixed-ms N] [--only COND] [--timeout N]
+ *   output: CSV rows "condition,events,suspends,unprofitable,inhibited,
+ *                     sleep_ms,idle_ms,awake_ms,energy_mj,mean_delay_ms"
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+#include "uatimer.h"
+#include "lr_baseline.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_EVENTS (1 << 20)
+
+typedef struct {
+    double   lambda, alpha;
+    ua_ms_t  t_hat0, t_be, t_max;
+    ua_ms_t  t_min[UA_MODE_COUNT];
+    bool     inhibit[UA_MODE_COUNT];
+    double   p_idle_mw, p_sleep_mw, e_tr_mj, tau_tr_ms;
+    double   fixed_ms;
+    int      trace_mode;
+} sim_cfg_t;
+
+typedef struct {
+    uint64_t events, suspends, unprofitable, inhibited;
+    double   energy_mj, sleep_ms, idle_ms, awake_ms, delay_ms_sum;
+} res_t;
+
+static ua_ms_t sim_suspend(void *ctx) { return *(ua_ms_t *)ctx; }
+
+/* Accumulate the energy/delay of one idle interval for a policy that waits
+ * up to thr_ms before suspending (thr_ms < 0 means "never suspend"). */
+static void account(res_t *r, const sim_cfg_t *c, double d, double thr)
+{
+    r->events++;
+    r->idle_ms += d;
+    if (thr < 0.0 || d <= thr) {
+        r->awake_ms += d;
+        r->energy_mj += c->p_idle_mw * d / 1000.0;
+        return;
+    }
+    r->awake_ms += thr;
+    r->sleep_ms += d - thr;
+    r->suspends++;
+    if (d - thr < (double)c->t_be) r->unprofitable++;
+    r->energy_mj += c->p_idle_mw * thr / 1000.0
+                  + c->e_tr_mj
+                  + c->p_sleep_mw * (d - thr) / 1000.0;
+    r->delay_ms_sum += c->tau_tr_ms;   /* the event arrives while suspended */
+}
+
+/* UATimer and its ablation variants share this loop. */
+static res_t run_uatimer(const sim_cfg_t *c, const ua_config_t *cfg,
+                         const ua_ms_t *idle, const int *mode, int n,
+                         bool use_inhibit)
+{
+    res_t r;
+    memset(&r, 0, sizeof(r));
+    ua_ms_t clock = 0, sleep_left = 0;
+    ua_platform_t plat = { sim_suspend, NULL, NULL, &sleep_left };
+    ua_timer_t t;
+    ua_init(&t, cfg, 0);
+
+    for (int i = 0; i < n; i++) {
+        if (mode[i] >= 0) ua_set_mode(&t, &plat, (ua_mode_t)mode[i]);
+        double d = (double)idle[i];
+        bool inhibit = use_inhibit && cfg->modes[t.mode].inhibit;
+        if (inhibit) {
+            r.inhibited++;
+            account(&r, c, d, -1.0);
+        } else {
+            double thr = (double)ua_effective_threshold(&t);
+            sleep_left = (ua_ms_t)(d > thr ? d - thr : 0);
+            ua_on_expiry(&t, &plat, clock + (ua_ms_t)thr, false);
+            account(&r, c, d, thr);
+        }
+        clock += idle[i];
+        ua_on_event(&t, &plat, clock);
+    }
+    return r;
+}
+
+/* Fixed timeout (constant) and fixed timeout equal to T_be use this. */
+static res_t run_fixed(const sim_cfg_t *c, double timeout,
+                       const ua_ms_t *idle, int n)
+{
+    res_t r;
+    memset(&r, 0, sizeof(r));
+    for (int i = 0; i < n; i++) account(&r, c, (double)idle[i], timeout);
+    return r;
+}
+
+/* Baseline: the platform default performs no policy-driven suspension inside
+ * the observation window. */
+static res_t run_baseline(const sim_cfg_t *c, const ua_ms_t *idle, int n)
+{
+    res_t r;
+    memset(&r, 0, sizeof(r));
+    for (int i = 0; i < n; i++) account(&r, c, (double)idle[i], -1.0);
+    return r;
+}
+
+/* Linear-regression predictor: fitted offline on the trace, then used to
+ * decide whether to suspend at once (predictive shutdown). The device wakes at
+ * the predicted time or on the next event, whichever comes first. */
+static res_t run_lr(const sim_cfg_t *c, const ua_ms_t *idle, int n)
+{
+    res_t r;
+    memset(&r, 0, sizeof(r));
+    static double d[MAX_EVENTS];
+    lr_predictor_t lr;
+    lr_init(&lr, NULL);
+    for (int i = 0; i < n; i++) d[i] = (double)idle[i];
+    lr_fit(&lr, d, n);
+
+    for (int i = 0; i < n; i++) {
+        double gap = (double)idle[i];
+        double pred = lr_predict(&lr);
+        r.events++;
+        r.idle_ms += gap;
+        if (pred >= (double)c->t_be) {
+            double slept = gap < pred ? gap : pred;
+            r.suspends++;
+            r.sleep_ms += slept;
+            r.awake_ms += gap - slept;
+            if (gap < (double)c->t_be) r.unprofitable++;
+            r.energy_mj += c->p_sleep_mw * slept / 1000.0
+                         + c->e_tr_mj
+                         + c->p_idle_mw * (gap - slept) / 1000.0;
+            if (gap <= pred) r.delay_ms_sum += c->tau_tr_ms;
+        } else {
+            r.awake_ms += gap;
+            r.energy_mj += c->p_idle_mw * gap / 1000.0;
+        }
+        lr_observe(&lr, gap);
+    }
+    return r;
+}
+
+static void emit(const char *cond, const res_t *r)
+{
+    double delay = r->events ? r->delay_ms_sum / (double)r->events : 0.0;
+    printf("%s,%llu,%llu,%llu,%llu,%.1f,%.1f,%.1f,%.4f,%.4f\n", cond,
+           (unsigned long long)r->events, (unsigned long long)r->suspends,
+           (unsigned long long)r->unprofitable, (unsigned long long)r->inhibited,
+           r->sleep_ms, r->idle_ms, r->awake_ms, r->energy_mj, delay);
+}
+
+static int read_cfg(const char *path, sim_cfg_t *c)
+{
+    FILE *f = fopen(path, "r");
+    if (!f) return -1;
+    char k[64], val[64];
+    /* key/value pairs; a non-numeric value (e.g. "platform mobile") is skipped
+     * without ending the scan. */
+    while (fscanf(f, "%63s %63s", k, val) == 2) {
+        char *end = NULL;
+        double v = strtod(val, &end);
+        if (end == val) continue;
+        if      (!strcmp(k, "lambda"))           c->lambda = v;
+        else if (!strcmp(k, "alpha"))            c->alpha = v;
+        else if (!strcmp(k, "t_hat0"))           c->t_hat0 = (ua_ms_t)v;
+        else if (!strcmp(k, "t_be"))             c->t_be = (ua_ms_t)v;
+        else if (!strcmp(k, "t_max"))            c->t_max = (ua_ms_t)v;
+        else if (!strcmp(k, "p_idle_mw"))        c->p_idle_mw = v;
+        else if (!strcmp(k, "p_sleep_mw"))       c->p_sleep_mw = v;
+        else if (!strcmp(k, "e_tr_mj"))          c->e_tr_mj = v;
+        else if (!strcmp(k, "tau_tr_ms"))        c->tau_tr_ms = v;
+        else if (!strcmp(k, "t_min_energy"))     c->t_min[UA_MODE_ENERGY] = (ua_ms_t)v;
+        else if (!strcmp(k, "t_min_balanced"))   c->t_min[UA_MODE_BALANCED] = (ua_ms_t)v;
+        else if (!strcmp(k, "t_min_latency"))    c->t_min[UA_MODE_LATENCY] = (ua_ms_t)v;
+        else if (!strcmp(k, "inhibit_latency"))  c->inhibit[UA_MODE_LATENCY] = v != 0;
+        else if (!strcmp(k, "fixed_ms"))         c->fixed_ms = v;
+        else if (!strcmp(k, "trace_mode"))       c->trace_mode = (int)v;
+        /* unknown keys (platform/workload/v_nom) are ignored on purpose */
+    }
+    fclose(f);
+    return 0;
+}
+
+static void cfg_to_ua(const sim_cfg_t *c, ua_config_t *cfg)
+{
+    cfg->lambda = c->lambda;
+    cfg->alpha  = c->alpha;
+    cfg->t_hat0 = c->t_hat0;
+    cfg->t_be   = c->t_be;
+    cfg->t_max  = c->t_max;
+    /* Energy/delay weights of Table II, as in ua_config_default(). */
+    static const double w_e[UA_MODE_COUNT] = {0.8, 0.5, 0.2};
+    static const double w_d[UA_MODE_COUNT] = {0.2, 0.5, 0.8};
+    for (int m = 0; m < UA_MODE_COUNT; m++) {
+        cfg->modes[m].w_e     = w_e[m];
+        cfg->modes[m].w_d     = w_d[m];
+        cfg->modes[m].t_min   = c->t_min[m];
+        cfg->modes[m].inhibit = c->inhibit[m];
+    }
+}
+
+int main(int argc, char **argv)
+{
+    static ua_ms_t idle[MAX_EVENTS];
+    static int mode[MAX_EVENTS];
+    int n = 0;
+    char line[256];
+    sim_cfg_t c;
+    ua_config_t ua_cfg;
+    double fixed_ms = -1.0, only_timeout = -1.0;
+    const char *only = NULL;
+
+    if (argc < 3) {
+        fprintf(stderr, "usage: %s <trace> <config> [--fixed-ms N] [--only COND] [--timeout N]\n", argv[0]);
+        return 2;
+    }
+
+    /* defaults close to ua_config_default(), so a missing key is not silent */
+    memset(&c, 0, sizeof(c));
+    c.lambda = 0.5; c.alpha = 0.5; c.t_hat0 = 1000; c.t_be = 50; c.t_max = 30000;
+    c.t_min[UA_MODE_ENERGY] = 50; c.t_min[UA_MODE_BALANCED] = 50; c.t_min[UA_MODE_LATENCY] = 100;
+    c.inhibit[UA_MODE_LATENCY] = true;
+    c.p_idle_mw = 40.0; c.p_sleep_mw = 4.0; c.e_tr_mj = 8.0; c.tau_tr_ms = 120.0;
+    c.fixed_ms = 3000.0;
+
+    if (read_cfg(argv[2], &c) != 0) { perror("open config"); return 1; }
+    for (int a = 3; a < argc; a++) {
+        if (!strcmp(argv[a], "--fixed-ms") && a + 1 < argc) fixed_ms = atof(argv[++a]);
+        else if (!strcmp(argv[a], "--only") && a + 1 < argc) only = argv[++a];
+        else if (!strcmp(argv[a], "--timeout") && a + 1 < argc) only_timeout = atof(argv[++a]);
+    }
+    if (fixed_ms < 0.0) fixed_ms = c.fixed_ms;
+
+    FILE *f = fopen(argv[1], "r");
+    if (!f) { perror("open trace"); return 1; }
+    while (fgets(line, sizeof line, f) && n < MAX_EVENTS) {
+        long long v; int m = -1, got;
+        if (line[0] == '#' || line[0] == '\n') continue;
+        got = sscanf(line, "%lld %d", &v, &m);
+        if (got < 1) continue;
+        idle[n] = (ua_ms_t)v;
+        mode[n] = (got >= 2) ? m : -1;
+        n++;
+    }
+    fclose(f);
+    if (!n) { fprintf(stderr, "empty trace\n"); return 1; }
+
+    cfg_to_ua(&c, &ua_cfg);
+    /* the header contract is that a per-mode floor is never below T_be */
+    for (int m = 0; m < UA_MODE_COUNT; m++)
+        if (ua_cfg.modes[m].t_min < ua_cfg.t_be) ua_cfg.modes[m].t_min = ua_cfg.t_be;
+
+    /* single-timeout mode, used by the static-timeout sweep */
+    printf("condition,events,suspends,unprofitable,inhibited,sleep_ms,idle_ms,awake_ms,energy_mj,mean_delay_ms\n");
+
+    if (only_timeout >= 0.0) {
+        res_t r = run_fixed(&c, only_timeout, idle, n);
+        emit("fixed", &r);
+        return 0;
+    }
+
+#define WANT(name) (!only || !strcmp(only, name))
+    if (WANT("baseline"))  { res_t r = run_baseline(&c, idle, n);                    emit("baseline", &r); }
+    if (WANT("fixed"))     { res_t r = run_fixed(&c, fixed_ms, idle, n);             emit("fixed", &r); }
+    if (WANT("fixed_tbe")) { res_t r = run_fixed(&c, (double)c.t_be, idle, n);       emit("fixed_tbe", &r); }
+    if (WANT("lr"))        { res_t r = run_lr(&c, idle, n);                          emit("lr", &r); }
+    if (WANT("uatimer"))   { res_t r = run_uatimer(&c, &ua_cfg, idle, mode, n, true); emit("uatimer", &r); }
+
+    if (WANT("A0_ewma") || WANT("A1_floor") || WANT("A2_mode")) {
+        ua_config_t a2 = ua_cfg, a1, a0;
+        for (int m = 0; m < UA_MODE_COUNT; m++) a2.modes[m].inhibit = false;
+        a1 = a2; a1.alpha = 0.0;
+        for (int m = 0; m < UA_MODE_COUNT; m++) a1.modes[m].t_min = a1.t_be;
+        a0 = a1; a0.t_be = 1;
+        for (int m = 0; m < UA_MODE_COUNT; m++) a0.modes[m].t_min = 1;
+
+        if (WANT("A0_ewma"))  { res_t r = run_uatimer(&c, &a0, idle, mode, n, false); emit("A0_ewma", &r); }
+        if (WANT("A1_floor")) { res_t r = run_uatimer(&c, &a1, idle, mode, n, false); emit("A1_floor", &r); }
+        if (WANT("A2_mode"))  { res_t r = run_uatimer(&c, &a2, idle, mode, n, false); emit("A2_mode", &r); }
+    }
+#undef WANT
+    return 0;
+}

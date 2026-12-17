@@ -1,17 +1,19 @@
-# IEEE Internet of Things Journal submission checklist (re-checked 2026-12-17, v6)
+# IEEE Internet of Things Journal submission checklist (re-checked 2026-12-17, v8 — modeled evaluation)
 
 This checklist separates manuscript items already addressed from items that require the author's
 action. Read `DATA_PROVENANCE_REVIEW.md` first: it gates everything below.
 
-## Blocking item found in the v6 pass
+## Blocking item from the v6 pass — resolved by withdrawal (2026-12-17 second pass)
 
-- [ ] **Per-run data provenance.** `data/raw_runs.csv` has 48 cell means (20 energy, 20 delay, 4 frame drop,
-      4 jitter) that are all exact at one decimal place while its within-cell SD is a plausible 2-5 %
-      (e.g. 1200.0 mJ, 30.0 ms, 2.5 %, 3.0 ms). Measurement does not produce that; the file appears to have been derived from
-      the results table (`REVISION_NOTES.md`, commits `9fca920` and `25ae8cd`). Replace it with the
-      logged runs (`tools/analyze.py` -> `tools/update_paper_tables.py`), then re-check the abstract,
-      Section VI and Section VII-D numbers. Section V-A carries a red `\authorcheck` marker until
-      this is resolved. **Do not submit with this marker in place.**
+- [x] **Per-run data provenance.** The 400-row `raw_runs.csv` whose 48 cell means were exact at one
+      decimal place is not measurement data. It was moved to
+      `data/deprecated/raw_runs_superseded.csv`, and **every number derived from it was removed from the
+      manuscript**: Table IV, Fig. 2, the abstract percentages, the Wilcoxon statements, and the
+      frame-drop/jitter claims. The paper now reports a trace-driven simulation over synthetic traces and
+      modeled power profiles (Section V, `results/sim_*.csv`, `tools/sim_campaign.py`), with no
+      `\authorcheck` marker anywhere (0 remaining).
+- [ ] **Hardware validation (future work, Section VII-D).** No measured energy, delay, or QoE number
+      exists yet. `paper/PLATFORM_SPECS.md` §2 lists exactly which facts a hardware campaign must supply.
 
 ## Manuscript compliance already addressed
 

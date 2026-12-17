@@ -1,30 +1,22 @@
-# Analysis notebook
+# Notebooks (legacy — withdrawn hardware pipeline)
 
-`uatimer_analysis.ipynb` turns raw per-run measurements
-(`../data/raw_runs.csv`) into the aggregated tables, statistics
-(mean, 95% CI, Wilcoxon tests), figures, and LaTeX tables used in the
-manuscript.
+Both notebooks belong to the earlier version of this project that analysed
+per-run hardware measurements in `../data/raw_runs.csv`
+(5 workloads × 4 policies × 20 runs). That dataset is **not** measurement data,
+was moved to `../data/deprecated/raw_runs_superseded.csv`, and none of its
+numbers appear in the manuscript. The notebooks are kept for the future hardware
+campaign described in `../paper/REVIEWER_ACCEPT_TODO.md` §9.
+
+**The paper's numbers do not come from here.** They come from
+`../tools/sim_campaign.py` (see `../README.md` and `../RUN_GUIDE.md`).
+
+- `uatimer_analysis.ipynb` — CSV → means, 95 % CI, Wilcoxon, figures, LaTeX.
+  Ships with `USE_SYNTHETIC_DEMO = True`; with the flag on its numbers are random
+  illustration, with it off it fabricates nothing but needs real per-run data.
+- `uatimer_kaggle.ipynb` — self-contained variant (pure-Python port of the policy,
+  LR baseline, and trace replay) that runs on Kaggle without a compiler.
 
 ```sh
 pip install nbformat pandas numpy scipy matplotlib jupyter
 jupyter notebook notebooks/uatimer_analysis.ipynb
 ```
-
-The notebook ships with `USE_SYNTHETIC_DEMO = True` so it runs before your
-data exists — those numbers are random illustration, **not** measurements.
-Set it to `False` once `data/raw_runs.csv` is populated. The notebook
-fabricates nothing with the demo flag off.
-
-## Kaggle version
-
-`uatimer_kaggle.ipynb` is a **self-contained** variant that runs on Kaggle
-with no repository files, no C compiler, and no internet: it embeds a
-pure-Python port of the UATimer policy, the LR baseline, and the trace
-replay, plus the full analysis pipeline.
-
-- Upload it via *File → Import Notebook*, then *Run All*.
-- To analyse real measurements, add a Kaggle Dataset containing
-  `raw_runs.csv`; it is auto-detected under `/kaggle/input/`. Otherwise it
-  runs on clearly-labelled synthetic demo data.
-- Outputs (figures, LaTeX tables, replay CSV) are written to
-  `/kaggle/working/`.

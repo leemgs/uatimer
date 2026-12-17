@@ -1,5 +1,13 @@
 # IoT-J desk-screening compliance report
 
+> **Superseded in part (2026-12-17 second pass).** The findings below were written against the version
+> of the manuscript that reported per-run hardware measurements. That dataset turned out not to be
+> measurement data, has been moved to `data/deprecated/`, and the manuscript now reports a modeled
+> trace-driven evaluation with zero `\authorcheck` markers. Items below about measured numbers, raw
+> data, and ablations on hardware are therefore historical; see `DATA_PROVENANCE_REVIEW.md` §2 and
+> `REVIEWER_ACCEPT_TODO.md` §9 for the current state. Items about format, references, and structure
+> still apply.
+
 Last checked: **2026-12-17** (previous check: 2026-09-24)
 
 ## Official IoT-J/IEEE rules checked
