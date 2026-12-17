@@ -8,9 +8,13 @@ Idle-Timeout Policy for Energy–Latency Trade-offs on Mobile and IoT Devices"*
 UATimer is a portable power-management **policy layer**. It keeps an
 exponential-average estimate of recent idle intervals, scales that estimate per a
 context-selected operating mode, clips it to a platform break-even floor and an
-upper bound, and exposes an inhibit flag for latency-critical sessions. The policy
-core contains no OS-specific code; a thin platform layer supplies event
-timestamps and performs the actual low-power transition.
+upper bound, and exposes an inhibit flag for latency-critical sessions. The four
+shipped modes are duty-cycled sensing ($\rho_m=0$: suspend at the floor), energy-
+conservative, balanced and latency-critical (inhibit); the duty-cycled mode is the
+$\alpha\to1$ limit of the mode scale and is what the context rule table selects for
+regular, long idle gaps such as periodic sensing. The policy core contains no
+OS-specific code; a thin platform layer supplies event timestamps and performs the
+actual low-power transition.
 
 ## What is, and is not, in this repository
 
@@ -43,7 +47,7 @@ is installed):
 
 ```sh
 make all        # core, unit tests, policy replay, ablation replay, simulator
-make test       # unit tests (EWMA convergence, mode order, floor, inhibit)
+make test       # unit tests (EWMA convergence, mode order, floor, inhibit, rho_m = 0 duty mode)
 ```
 
 Reproduce the paper end to end:
@@ -59,7 +63,7 @@ make simulate   # profiles verification -> configs -> traces -> campaign -> tabl
 | 1 | `tools/verify_profiles.py` | `results/synthetic_profile_validation.csv` |
 | 2 | `tools/build_sim_configs.py` | `config/sim_{web,arvr,sensing}.cfg`, `results/sim_parameters.csv` |
 | 3 | `tools/gen_trace.py --campaign --runs 20 --seed 2026` | `traces/campaign/*.trace`, `index.csv` |
-| 4 | `tools/sim_campaign.py --runs 20` | `results/sim_runs.csv`, `sim_summary.csv`, `sim_ablation.csv`, `sim_sensitivity.csv`, `results/table_*.tex`, `results/fig_tradeoff.tex` (copied into `paper/`) |
+| 4 | `tools/sim_campaign.py --runs 20` | `results/sim_runs.csv`, `sim_summary.csv`, `sim_ablation.csv`, `sim_sensitivity.csv`, `sim_sensing_comparison.csv`, `sim_mislabelled_context.csv`, `results/table_*.tex`, `results/fig_tradeoff.tex` (copied into `paper/`) |
 
 Rebuild the PDF afterwards:
 
@@ -86,6 +90,8 @@ ua_on_event(&t, &plat, now_ms());
 
 /* when the context changes (rule-table lookup lives in your code): */
 ua_set_mode(&t, &plat, UA_MODE_LATENCY);
+/* periodic sensing: suspend at the break-even floor, rho_m = 0 */
+ua_set_mode(&t, &plat, UA_MODE_DUTY);
 
 /* when the armed one-shot timer fires: */
 ua_on_expiry(&t, &plat, now_ms(), /*has_pending=*/false);
@@ -98,7 +104,7 @@ over the vendor timer and sleep interfaces; the policy core compiles unchanged.
 ## Mapping to the manuscript
 
 - **Eq. (3)** exponential-average update → `ua_on_event()`
-- **Eqs. (5)–(6)** `T_eff = clip(rho_m * T_hat, T_min, T_max)` → `ua_effective_threshold()`, `ua_mode_scale()`
+- **Eqs. (5)–(6)** `T_eff = clip(rho_m * T_hat, T_min, T_max)`, `rho_m = 1 + alpha_m (w_D - w_E)`, with `rho_m = 0` for `UA_MODE_DUTY` → `ua_effective_threshold()`, `ua_mode_scale()`, `immediate` in `ua_mode_cfg_t`
 - **Eq. (1)/(2)** break-even floor → enforced in `ua_effective_threshold()`
 - **Table I** operating modes → `ua_config_default()`
 - **Eq. (7)** energy accounting → `account()` in `src/simulate.c`

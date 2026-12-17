@@ -29,17 +29,27 @@ typedef enum {
     UA_MODE_ENERGY = 0,   /* w_E=0.8, w_D=0.2  -> shorter threshold */
     UA_MODE_BALANCED,     /* w_E=0.5, w_D=0.5  -> rho = 1          */
     UA_MODE_LATENCY,      /* w_E=0.2, w_D=0.8  -> longer threshold */
+    UA_MODE_DUTY,         /* w_E=1.0, w_D=0.0, rho = 0: sleep at the floor */
     UA_MODE_COUNT
 } ua_mode_t;
 
 /* Per-mode weights and floor. The scale rho is derived from the weights
  * as rho = 1 + alpha * (w_D - w_E) so that the mode ordering follows
- * Proposition 1 (delay-heavy modes never pick a shorter threshold). */
+ * Proposition 1 (delay-heavy modes never pick a shorter threshold).
+ *
+ * The duty-cycled sensing mode (UA_MODE_DUTY) takes the limiting case
+ * rho_m = 0 with w_E = 1, w_D = 0, i.e. the weight formula with the scaling
+ * strength at its upper limit alpha = 1. Its threshold is therefore the floor,
+ * T_eff = T_min^(m) >= T_be: the policy suspends as soon as a transition can
+ * pay for itself, which on a periodic sensing stream is almost the whole
+ * period. It is the most energy-weighted mode in the ordering of Prop. 1 and
+ * remains inside the same bounds as every other mode. */
 typedef struct {
     double  w_e;          /* energy weight, in [0,1]            */
     double  w_d;          /* delay weight, in [0,1]; w_e+w_d==1 */
     ua_ms_t t_min;        /* mode-dependent floor, must be >= t_be */
     bool    inhibit;      /* if true, suspension is suppressed in this mode */
+    bool    immediate;    /* if true, rho_m = 0 and T_eff = T_min^(m) */
 } ua_mode_cfg_t;
 
 /* Static configuration supplied once by the platform. */
@@ -103,10 +113,12 @@ void ua_set_mode(ua_timer_t *t, const ua_platform_t *plat, ua_mode_t mode);
 bool ua_on_expiry(ua_timer_t *t, const ua_platform_t *plat,
                   ua_ms_t now_ms, bool has_pending);
 
-/* Recompute t_eff = clip(rho_m * t_hat, t_min^(m), t_max) (Eqs. 5-6). */
+/* Recompute t_eff = clip(rho_m * t_hat, t_min^(m), t_max) (Eqs. 5-6).
+ * In the immediate-sleep duty mode rho_m = 0, so t_eff equals the floor. */
 ua_ms_t ua_effective_threshold(const ua_timer_t *t);
 
-/* Scale factor rho for a given mode (Eq. 6). Exposed for testing. */
+/* Scale factor rho for a given mode (Eq. 6); 0 for immediate-sleep modes.
+ * Exposed for testing. */
 double ua_mode_scale(const ua_config_t *cfg, ua_mode_t mode);
 
 #ifdef __cplusplus

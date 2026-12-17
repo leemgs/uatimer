@@ -3,7 +3,7 @@
 %         star=fixed T_be, plus=tuned fixed
 \begin{tikzpicture}
 \begin{axis}[
-    width=\columnwidth, height=3.8cm,
+    width=\columnwidth, height=3.0cm,
     xlabel={Mean event delay (ms)}, ylabel={Idle-state energy / baseline},
     xmin=-6, xmax=132, ymin=0.0005, ymax=1.5, ymode=log,
     grid=major, grid style={gray!22},
@@ -29,8 +29,8 @@
 \addplot[only marks, mark=diamond*, mark size=2.6pt, draw=green!45!black, fill=green!45!black] coordinates {(1.00,0.00808)};
 \addplot[only marks, mark=+, mark size=3pt, draw=green!45!black] coordinates {(2.00,0.00093)};
 \addplot[only marks, mark=star, mark size=2.6pt, draw=green!45!black, fill=green!45!black] coordinates {(2.00,0.00103)};
+\addplot[only marks, mark=*, mark size=2.6pt, draw=green!45!black, fill=green!45!black] coordinates {(2.00,0.00103)};
 \addplot[only marks, mark=triangle*, mark size=2.6pt, draw=green!45!black, fill=green!45!black] coordinates {(2.00,0.50054)};
-\addplot[only marks, mark=*, mark size=2.6pt, draw=green!45!black, fill=green!45!black] coordinates {(2.00,0.68117)};
 \legend{Web,AR/VR,Sensing}
 \end{axis}
 \end{tikzpicture}

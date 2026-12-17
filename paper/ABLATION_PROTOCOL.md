@@ -1,28 +1,32 @@
 # Ablation 실행 가이드 (P0-4)
 
-> **2026-12-17 2차 패스: 모델 수준 ablation은 이미 실행되어 원고 Table IV로 들어갔다.**
-> `src/simulate.c`가 아래 A0–A3 + `fixed_tbe` 조건을 같은 트레이스에서 실행하고,
+> **2026-12-17 3차 패스: `ρ_m → 0` (duty-cycled) 모드가 추가되어 A3와 A3−duty 행이 나뉘었다.**
+> `src/simulate.c`가 아래 A0–A3 + `duty_off` + `fixed_tbe` 조건을 같은 트레이스에서 실행하고,
 > `tools/sim_campaign.py`가 `results/sim_ablation.csv`·`results/table_ablation.tex`를 만든다.
 > 결과 요약(20 트레이스 평균, 에너지): AR/VR에서 A1−A0 = −25.7 %(바닥의 값), sensing에서
-> A2−A1 = −29.7 %(모드 스케일의 값), AR/VR에서 A3−A2 = +122.7 %(inhibit는 에너지를 쓰고 지연 0을 산다).
-> web에서는 세 조건이 동일(음성 결과). 이 문서의 아래 부분은 **실기** 캠페인용 절차로 남긴다.
+> A2−A1 = −29.7 %(모드 스케일의 값), AR/VR에서 A3−A2 = +122.7 %(inhibit는 에너지를 쓰고 지연 0을 산다),
+> sensing에서 A3−A3(−duty) = −99.8 %(duty 레이블의 값, 6.0 vs 3,986.9 mJ). web에서는 A0–A3−duty가 동일(음성 결과).
+> 이 문서의 아래 부분은 **실기** 캠페인용 절차로 남긴다.
 
 이 문서는 `REVIEWER_ACCEPT_TODO.md` §5 프로토콜을 실행 가능한 스크립트로 옮긴 것이다.
 **스크립트는 에너지·지연 값을 생성하지 않는다.** 값은 저자의 실측 명령이 출력한 것만 기록된다.
 
-## 조건 정의 (프로토콜 보정 1건)
+## 조건 정의 (프로토콜 보정 2건)
 
 | 조건 | 정의 | 구현 |
 |---|---|---|
 | A0 `ewma` | `T_eff = clip(T̂, 1 ms, T_max)`; 바닥·모드·inhibit 없음 | `alpha=0`, `T_be=T_min=1` |
 | A1 `floor` | A0 + break-even 바닥 `T_be` | `alpha=0`, `T_min=T_be` |
 | A2 `mode` | A1 + 모드 스케일 ρ_m, 모드별 바닥; inhibit 끔 | 기본 설정, `inhibit=false` |
-| A3 `full` | A2 + inhibit (논문 보고 조건) | 기본 설정 |
+| A3 `full` | A2 + inhibit + duty-cycled 레이블 (논문 보고 조건) | 기본 설정 |
+| A3−duty `duty_off` | A3에서 duty-cycled 레이블을 energy-conservative로 되돌림 (직전 개정의 규칙표) | `src/simulate.c --only duty_off` |
 | A4 `fixed_tbe` | 고정 타임아웃 = `T_be` | 정적 정책 |
 
-**보정:** 기존 프로토콜의 조건 1은 `clip(T̂, T_be, T_max)`로 이미 바닥을 포함해 조건 2와 구분되지
-않았다. A0에서 바닥을 제거해 A1과의 차이가 "바닥 적용 여부"만 되도록 했다. 하드웨어에서도
-같은 정의로 구현해야 한다.
+**보정:** (1) 기존 프로토콜의 조건 1은 `clip(T̂, T_be, T_max)`로 이미 바닥을 포함해 조건 2와 구분되지
+않았다. A0에서 바닥을 제거해 A1과의 차이가 "바닥 적용 여부"만 되도록 했다. (2) `ρ_m → 0` 모드가 생기면서
+duty 레이블이 정책 항목이 되었으므로, A0–A2는 duty 레이블을 energy-conservative로 매핑해 세 가지
+mean-tracking 모드 사다리를 유지하고, duty 모드의 기여는 A3−duty → A3 대비로 분리한다.
+하드웨어에서도 같은 정의로 구현해야 한다.
 
 ## 순서
 

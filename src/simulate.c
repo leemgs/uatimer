@@ -31,13 +31,23 @@
  *   fixed        fixed timeout (--fixed-ms, 3000 ms mobile / 5000 ms IoT by default)
  *   fixed_tbe    fixed timeout equal to T_be (2-competitive static reference)
  *   lr           linear-regression predictor, suspend at once when pred >= T_be
- *   uatimer      full UATimer (A3): modes + floor + inhibit
+ *   uatimer      full UATimer (A3): modes + floor + inhibit, with the shipped
+ *                context rule table (periodic sensing -> duty-cycled mode)
+ *   duty_off     A3 with the duty-cycled label mapped back to the
+ *                energy-conservative mode (the pre-revision rule table)
  *   A0_ewma      T_eff = clip(T_hat, 1 ms, T_max); no floor, no modes, no inhibit
  *   A1_floor     A0 + break-even floor
  *   A2_mode      A1 + mode scaling and per-mode floors, inhibit disabled
+ *   immediate    fixed timeout equal to T_be, the reference for immediate sleep
+ *
+ * The A0--A2 ladder keeps the three mean-tracking modes: a duty-cycled label in
+ * the trace is mapped back to the energy-conservative mode there, so the
+ * contrasts A1-A0, A2-A1 measure the same components as in the earlier
+ * revision. The duty mode itself enters at A3 and is isolated by duty_off.
  *
  * Usage
  *   uatimer_simulate <trace> <config> [--fixed-ms N] [--only COND] [--timeout N]
+ *                                    [--force-mode M]
  *   output: CSV rows "condition,events,suspends,unprofitable,inhibited,
  *                     sleep_ms,idle_ms,awake_ms,energy_mj,mean_delay_ms"
  *
@@ -209,7 +219,9 @@ static int read_cfg(const char *path, sim_cfg_t *c)
         else if (!strcmp(k, "t_min_energy"))     c->t_min[UA_MODE_ENERGY] = (ua_ms_t)v;
         else if (!strcmp(k, "t_min_balanced"))   c->t_min[UA_MODE_BALANCED] = (ua_ms_t)v;
         else if (!strcmp(k, "t_min_latency"))    c->t_min[UA_MODE_LATENCY] = (ua_ms_t)v;
+        else if (!strcmp(k, "t_min_duty"))       c->t_min[UA_MODE_DUTY] = (ua_ms_t)v;
         else if (!strcmp(k, "inhibit_latency"))  c->inhibit[UA_MODE_LATENCY] = v != 0;
+        else if (!strcmp(k, "inhibit_duty"))     c->inhibit[UA_MODE_DUTY] = v != 0;
         else if (!strcmp(k, "fixed_ms"))         c->fixed_ms = v;
         else if (!strcmp(k, "trace_mode"))       c->trace_mode = (int)v;
         /* unknown keys (platform/workload/v_nom) are ignored on purpose */
@@ -226,13 +238,14 @@ static void cfg_to_ua(const sim_cfg_t *c, ua_config_t *cfg)
     cfg->t_be   = c->t_be;
     cfg->t_max  = c->t_max;
     /* Energy/delay weights of Table II, as in ua_config_default(). */
-    static const double w_e[UA_MODE_COUNT] = {0.8, 0.5, 0.2};
-    static const double w_d[UA_MODE_COUNT] = {0.2, 0.5, 0.8};
+    static const double w_e[UA_MODE_COUNT] = {0.8, 0.5, 0.2, 1.0};
+    static const double w_d[UA_MODE_COUNT] = {0.2, 0.5, 0.8, 0.0};
     for (int m = 0; m < UA_MODE_COUNT; m++) {
-        cfg->modes[m].w_e     = w_e[m];
-        cfg->modes[m].w_d     = w_d[m];
-        cfg->modes[m].t_min   = c->t_min[m];
-        cfg->modes[m].inhibit = c->inhibit[m];
+        cfg->modes[m].w_e       = w_e[m];
+        cfg->modes[m].w_d       = w_d[m];
+        cfg->modes[m].t_min     = c->t_min[m];
+        cfg->modes[m].inhibit   = c->inhibit[m];
+        cfg->modes[m].immediate = (m == UA_MODE_DUTY);
     }
 }
 
@@ -240,11 +253,13 @@ int main(int argc, char **argv)
 {
     static ua_ms_t idle[MAX_EVENTS];
     static int mode[MAX_EVENTS];
+    static int mode_ec[MAX_EVENTS];
     int n = 0;
     char line[256];
     sim_cfg_t c;
     ua_config_t ua_cfg;
     double fixed_ms = -1.0, only_timeout = -1.0;
+    int force_mode = -1;
     const char *only = NULL;
 
     if (argc < 3) {
@@ -255,8 +270,9 @@ int main(int argc, char **argv)
     /* defaults close to ua_config_default(), so a missing key is not silent */
     memset(&c, 0, sizeof(c));
     c.lambda = 0.5; c.alpha = 0.5; c.t_hat0 = 1000; c.t_be = 50; c.t_max = 30000;
-    c.t_min[UA_MODE_ENERGY] = 50; c.t_min[UA_MODE_BALANCED] = 50; c.t_min[UA_MODE_LATENCY] = 100;
-    c.inhibit[UA_MODE_LATENCY] = true;
+    c.t_min[UA_MODE_ENERGY] = 50; c.t_min[UA_MODE_BALANCED] = 50;
+    c.t_min[UA_MODE_LATENCY] = 100; c.t_min[UA_MODE_DUTY] = 50;
+    c.inhibit[UA_MODE_LATENCY] = true; c.inhibit[UA_MODE_DUTY] = false;
     c.p_idle_mw = 40.0; c.p_sleep_mw = 4.0; c.e_tr_mj = 8.0; c.tau_tr_ms = 120.0;
     c.fixed_ms = 3000.0;
 
@@ -265,6 +281,7 @@ int main(int argc, char **argv)
         if (!strcmp(argv[a], "--fixed-ms") && a + 1 < argc) fixed_ms = atof(argv[++a]);
         else if (!strcmp(argv[a], "--only") && a + 1 < argc) only = argv[++a];
         else if (!strcmp(argv[a], "--timeout") && a + 1 < argc) only_timeout = atof(argv[++a]);
+        else if (!strcmp(argv[a], "--force-mode") && a + 1 < argc) force_mode = atoi(argv[++a]);
     }
     if (fixed_ms < 0.0) fixed_ms = c.fixed_ms;
 
@@ -281,6 +298,14 @@ int main(int argc, char **argv)
     }
     fclose(f);
     if (!n) { fprintf(stderr, "empty trace\n"); return 1; }
+
+    /* --force-mode overrides the context label (used to measure what a
+     * mislabelled context would cost, never for a reported policy row). */
+    for (int i = 0; i < n; i++) {
+        if (force_mode >= 0 && force_mode < UA_MODE_COUNT) mode[i] = force_mode;
+        /* ladder view: the duty label collapses to energy-conservative */
+        mode_ec[i] = (mode[i] == UA_MODE_DUTY) ? UA_MODE_ENERGY : mode[i];
+    }
 
     cfg_to_ua(&c, &ua_cfg);
     /* the header contract is that a per-mode floor is never below T_be */
@@ -302,6 +327,7 @@ int main(int argc, char **argv)
     if (WANT("fixed_tbe")) { res_t r = run_fixed(&c, (double)c.t_be, idle, n);       emit("fixed_tbe", &r); }
     if (WANT("lr"))        { res_t r = run_lr(&c, idle, n);                          emit("lr", &r); }
     if (WANT("uatimer"))   { res_t r = run_uatimer(&c, &ua_cfg, idle, mode, n, true); emit("uatimer", &r); }
+    if (WANT("duty_off"))  { res_t r = run_uatimer(&c, &ua_cfg, idle, mode_ec, n, true); emit("duty_off", &r); }
 
     if (WANT("A0_ewma") || WANT("A1_floor") || WANT("A2_mode")) {
         ua_config_t a2 = ua_cfg, a1, a0;
@@ -311,9 +337,9 @@ int main(int argc, char **argv)
         a0 = a1; a0.t_be = 1;
         for (int m = 0; m < UA_MODE_COUNT; m++) a0.modes[m].t_min = 1;
 
-        if (WANT("A0_ewma"))  { res_t r = run_uatimer(&c, &a0, idle, mode, n, false); emit("A0_ewma", &r); }
-        if (WANT("A1_floor")) { res_t r = run_uatimer(&c, &a1, idle, mode, n, false); emit("A1_floor", &r); }
-        if (WANT("A2_mode"))  { res_t r = run_uatimer(&c, &a2, idle, mode, n, false); emit("A2_mode", &r); }
+        if (WANT("A0_ewma"))  { res_t r = run_uatimer(&c, &a0, idle, mode_ec, n, false); emit("A0_ewma", &r); }
+        if (WANT("A1_floor")) { res_t r = run_uatimer(&c, &a1, idle, mode_ec, n, false); emit("A1_floor", &r); }
+        if (WANT("A2_mode"))  { res_t r = run_uatimer(&c, &a2, idle, mode_ec, n, false); emit("A2_mode", &r); }
     }
 #undef WANT
     return 0;

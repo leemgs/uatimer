@@ -1,4 +1,4 @@
-workload,platform,profile_file,profile_window_s,v_nom,p_mean_mw,p_idle_mw,p_p90_mw,p_sleep_mw,e_tr_mj,tau_tr_ms,t_be_ms,t_be_used_ms,lambda,alpha,t_max_ms,fixed_ms,config_file
-web,mobile,web_browsing.csv,12.5,3.8000,60.000,37.076,117.841,3.800000,8.000,120.0,226.71,226,0.50,0.50,30000,3000,config/sim_web.cfg
-arvr,mobile,ar_vr_gaming.csv,12.0,3.8000,150.000,125.052,204.164,3.800000,8.000,120.0,120.00,120,0.50,0.50,30000,3000,config/sim_arvr.cfg
-sensing,iot,iot_sensing.csv,10.0,2.9700,29.000,9.667,43.663,0.006000,0.020,2.0,2.07,2,0.70,0.50,60000,5000,config/sim_sensing.cfg
+workload,platform,profile_file,profile_window_s,v_nom,p_mean_mw,p_idle_mw,p_p90_mw,p_sleep_mw,e_tr_mj,tau_tr_ms,t_be_ms,t_be_used_ms,lambda,alpha,t_min_duty_ms,t_max_ms,fixed_ms,config_file
+web,mobile,web_browsing.csv,12.5,3.8000,60.000,37.076,117.841,3.800000,8.000,120.0,226.71,226,0.50,0.50,226,30000,3000,config/sim_web.cfg
+arvr,mobile,ar_vr_gaming.csv,12.0,3.8000,150.000,125.052,204.164,3.800000,8.000,120.0,120.00,120,0.50,0.50,120,30000,3000,config/sim_arvr.cfg
+sensing,iot,iot_sensing.csv,10.0,2.9700,29.000,9.667,43.663,0.006000,0.020,2.0,2.07,2,0.70,0.50,2,60000,5000,config/sim_sensing.cfg

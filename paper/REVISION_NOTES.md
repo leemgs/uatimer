@@ -1,5 +1,27 @@
 # Revision notes
 
+## 2026-12-17 (third pass) — duty-cycled mode ($\rho_m\to0$) for periodic sensing
+
+- **New policy mode in the core:** `UA_MODE_DUTY` with `rho_m = 0` (`ua_mode_cfg_t.immediate`), the
+  `alpha -> 1` limit of Eq. (6) at `(w_E, w_D) = (1, 0)`. `T_eff` is then the mode floor, which is
+  `T_be` for every shipped config (`t_min_duty` in `config/sim_*.cfg`). New unit tests cover the scale,
+  the floor bound and the per-period suspension of a 10-s stream.
+- **Rule table change:** periodic sensing is now labelled duty-cycled (trace mode 3); browsing stays
+  balanced and AR/VR stays latency-critical, so the two mobile workloads are unchanged bit for bit.
+- **New theory section §III-F:** for a strictly periodic stream the duty mode is profitable iff
+  `P > 2 T_be`; both sides are platform/stream properties (no predictor needed).
+- **Re-run campaign (3 workloads × 20 traces × 9 conditions, new ablation row A3−duty).** IoT sensing
+  goes from 3,986.9 mJ (previous rule table) to 6.0 mJ: −99.9 % vs. baseline, −99.8 % vs. the 5-s default,
+  −87.3 % vs. the LR predictor, and equal to the fixed-`T_be` reference, which the mode reduces to when
+  `T_min = T_be`. The manuscript says that plainly instead of claiming a better threshold.
+- **Withdrawn claim of the previous pass removed:** "on periodic sensing it is dominated by immediate-sleep
+  policies" is no longer true for the shipped policy; the remaining 10.8 % gap to a 1-ms tuned static
+  timeout is attributed to the floor and left as future work (period-amortized floor).
+- **New discussion:** mislabelled-context cost (`results/sim_mislabelled_context.csv`) — browsing labelled
+  duty-cycled costs 7.1 % energy and 3× mean delay, sensing labelled balanced costs 944×, AR/VR labelled
+  duty-cycled would trade a 3.65-ms resume per frame for 56.9 % energy.
+- **Build:** 8 pages, 0 overfull, 0 undefined, abstract 247 words (`pdflatex` ×2, TinyTeX).
+
 ## 2026-12-17 (second pass) — synthetic-log evaluation, measured claims withdrawn
 
 - **All hardware-measurement claims removed.** Every "physical measurement / Monsoon HVPM / 20 runs per

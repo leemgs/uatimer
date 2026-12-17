@@ -52,7 +52,7 @@ PLATFORM = {
 WORKLOADS = {
     "web_browsing.csv": ("web", "mobile", 1),   # balanced
     "ar_vr_gaming.csv": ("arvr", "mobile", 2),  # latency-critical
-    "iot_sensing.csv": ("sensing", "iot", 0),   # energy-conservative
+    "iot_sensing.csv": ("sensing", "iot", 3),   # duty-cycled (rho_m = 0)
 }
 
 
@@ -122,6 +122,9 @@ def main():
             f.write(f"t_min_energy {pl['t_min'][0]}\n")
             f.write(f"t_min_balanced {pl['t_min'][1]}\n")
             f.write(f"t_min_latency {pl['t_min'][2]}\n")
+            # The duty-cycled mode's floor is the break-even time itself: the
+            # mode suspends as soon as a transition can pay for itself.
+            f.write(f"t_min_duty {t_be_int}\n")
             f.write(f"inhibit_latency {pl['inhibit_latency']}\n")
             f.write(f"fixed_ms {pl['fixed_ms']}\n")
             f.write(f"trace_mode {mode}\n")
@@ -138,6 +141,7 @@ def main():
             "t_be_ms": f"{t_be:.2f}",
             "t_be_used_ms": t_be_int,
             "lambda": f"{pl['lambd']:.2f}", "alpha": f"{pl['alpha']:.2f}",
+            "t_min_duty_ms": t_be_int,
             "t_max_ms": pl["t_max_ms"],
             "fixed_ms": pl["fixed_ms"],
             "config_file": os.path.relpath(cfg_path, ROOT),

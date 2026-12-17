@@ -27,14 +27,18 @@ void ua_config_default(ua_config_t *cfg)
     cfg->t_be   = 50;     /* 50 ms */
     cfg->t_max  = 30000;  /* 30 s  */
 
-    cfg->modes[UA_MODE_ENERGY]   = (ua_mode_cfg_t){0.8, 0.2, 50,  false};
-    cfg->modes[UA_MODE_BALANCED] = (ua_mode_cfg_t){0.5, 0.5, 50,  false};
-    cfg->modes[UA_MODE_LATENCY]  = (ua_mode_cfg_t){0.2, 0.8, 100, true};
+    cfg->modes[UA_MODE_ENERGY]   = (ua_mode_cfg_t){0.8, 0.2, 50,  false, false};
+    cfg->modes[UA_MODE_BALANCED] = (ua_mode_cfg_t){0.5, 0.5, 50,  false, false};
+    cfg->modes[UA_MODE_LATENCY]  = (ua_mode_cfg_t){0.2, 0.8, 100, true,  false};
+    cfg->modes[UA_MODE_DUTY]     = (ua_mode_cfg_t){1.0, 0.0, 50,  false, true};
 }
 
 double ua_mode_scale(const ua_config_t *cfg, ua_mode_t mode)
 {
     const ua_mode_cfg_t *m = &cfg->modes[mode];
+    /* Duty-cycled sensing: rho_m = 0, the alpha = 1 limit of Eq. (6).
+     * The threshold is then the mode floor, never below T_be. */
+    if (m->immediate) return 0.0;
     double rho = 1.0 + cfg->alpha * (m->w_d - m->w_e);
     if (rho < 0.0) rho = 0.0;   /* guarantee rho > 0 for alpha < 1 anyway */
     return rho;

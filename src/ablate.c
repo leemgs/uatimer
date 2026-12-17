@@ -12,8 +12,12 @@
  *   A0 ewma      : T_eff = clip(T_hat, 1 ms, T_max); no floor, no modes, no inhibit
  *   A1 +floor    : A0 with the break-even floor T_be
  *   A2 +mode     : A1 plus mode scale rho_m and per-mode floors; inhibit disabled
- *   A3 full      : A2 plus inhibit (the configuration reported in the paper)
+ *   A3 full      : A2 plus inhibit and the shipped context rule table (sensing -> duty)
  *   A4 fixed_tbe : fixed timeout equal to T_be (static reference)
+ *
+ * A0--A2 keep the three mean-tracking modes: a duty-cycled label in the trace is
+ * mapped back to the energy-conservative mode there, so the ladder measures the
+ * same components as before the rho_m = 0 mode existed.
  *
  * Usage: ablate <trace> [config]    -> CSV on stdout
  * Trace/config formats are those of replay.c.
@@ -95,6 +99,7 @@ int main(int argc, char **argv)
 {
     static ua_ms_t idle[1 << 20];
     static int mode[1 << 20];
+    static int mode_ec[1 << 20];
     int n = 0;
     char line[256];
     FILE *f;
@@ -139,13 +144,15 @@ int main(int argc, char **argv)
     for (int m = 0; m < UA_MODE_COUNT; m++) a0.modes[m].t_min = 1;
 
     printf("trace,condition,events,suspends,profitable,unprofitable,sleep_ms,idle_ms\n");
+    for (int i = 0; i < n; i++)
+        mode_ec[i] = (mode[i] == UA_MODE_DUTY) ? UA_MODE_ENERGY : mode[i];
     {
         stats_t r;
-        r = run_policy(&a0,   full.t_be, idle, mode, n); emit(argv[1], "A0_ewma", &r);
-        r = run_policy(&a1,   full.t_be, idle, mode, n); emit(argv[1], "A1_floor", &r);
-        r = run_policy(&a2,   full.t_be, idle, mode, n); emit(argv[1], "A2_mode", &r);
-        r = run_policy(&full, full.t_be, idle, mode, n); emit(argv[1], "A3_full", &r);
-        r = run_fixed(full.t_be, full.t_be, idle, n);    emit(argv[1], "A4_fixed_tbe", &r);
+        r = run_policy(&a0,   full.t_be, idle, mode_ec, n); emit(argv[1], "A0_ewma", &r);
+        r = run_policy(&a1,   full.t_be, idle, mode_ec, n); emit(argv[1], "A1_floor", &r);
+        r = run_policy(&a2,   full.t_be, idle, mode_ec, n); emit(argv[1], "A2_mode", &r);
+        r = run_policy(&full, full.t_be, idle, mode, n);    emit(argv[1], "A3_full", &r);
+        r = run_fixed(full.t_be, full.t_be, idle, n);       emit(argv[1], "A4_fixed_tbe", &r);
     }
     return 0;
 }

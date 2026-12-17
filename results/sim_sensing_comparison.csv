@@ -1,0 +1,8 @@
+condition,label,energy_mj,energy_ci95,mean_delay_ms,delay_ci95,suspends,unprofitable,pct_vs_baseline
+baseline,Baseline,5852.98,19.66,0.00,0.00,0,0,+0.00
+fixed,Fixed timeout,2929.65,11.56,2.00,0.00,61,0,-49.95
+lr,LR predictor,47.30,9.49,1.00,0.04,61,0,-99.19
+fixed_tbe,Fixed $T_{be}$,6.01,0.02,2.00,0.00,61,0,-99.90
+duty_off,A3 $-$ duty,3986.87,13.81,2.00,0.00,61,0,-31.88
+uatimer,UATimer,6.01,0.02,2.00,0.00,61,0,-99.90
+fixed_oracle,Tuned fixed,5.43,0.02,2.00,0.00,61,0,-99.91

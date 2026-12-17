@@ -9,7 +9,9 @@ Two modes:
                                              # used by tools/sim_campaign.py
 
 Trace format (one event per line): "<idle_ms> [mode]", where idle_ms is the
-time since the previous event and mode is 0=energy, 1=balanced, 2=latency.
+time since the previous event and mode is 0=energy, 1=balanced, 2=latency,
+3=duty-cycled (immediate sleep at the floor). The mode column is the context
+label the policy's rule table would supply for that event.
 Lines starting with '#' are comments.
 
 Provenance: the traces are SYNTHETIC. They are generated from the workload
@@ -28,6 +30,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "traces")
 
 # Campaign workloads: name -> (generator, context mode, window in ms, description)
+# The context mode is what the shipped rule table assigns: browsing -> balanced,
+# AR/VR rendering -> latency-critical, periodic sensing -> duty-cycled.
 CAMPAIGN = {
     "web": (None, 1, 300_000,
             "bursts of 3-12 input events (80-400 ms apart) separated by 4-30 s reading pauses"),
@@ -71,14 +75,14 @@ def gen_sensing(rng, dur_ms):
     rows, t = [], 0
     while t < dur_ms:
         d = 10000 + rng.randint(-200, 200)
-        rows.append((d, 0))
+        rows.append((d, 3))
         t += d
     return rows
 
 
 CAMPAIGN["web"] = (gen_web, 1, 300_000, CAMPAIGN["web"][3])
 CAMPAIGN["arvr"] = (gen_arvr, 2, 60_000, CAMPAIGN["arvr"][3])
-CAMPAIGN["sensing"] = (gen_sensing, 0, 600_000, CAMPAIGN["sensing"][3])
+CAMPAIGN["sensing"] = (gen_sensing, 3, 600_000, CAMPAIGN["sensing"][3])
 
 
 def write(path, name, rows, note=""):

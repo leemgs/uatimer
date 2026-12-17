@@ -3,7 +3,8 @@
  *
  * Verifies the properties the manuscript states: EWMA convergence
  * (Eq. 3), mode ordering (Proposition 1), the break-even floor (Eq. 2),
- * and the latency-critical inhibit. Exits non-zero on any failure.
+ * the latency-critical inhibit, and the rho_m = 0 duty-cycled mode.
+ * Exits non-zero on any failure.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -11,6 +12,10 @@
 #include <stdio.h>
 #include <math.h>
 #include <stdlib.h>
+
+/* The platform suspend primitive used by the duty-mode test: it reports the
+ * sleep duration the caller staged in sleep_left. */
+static ua_ms_t test_suspend(void *ctx) { return *(ua_ms_t *)ctx; }
 
 static int failures = 0;
 #define CHECK(cond, msg) do { \
@@ -73,6 +78,55 @@ int main(void)
         ua_set_mode(&t, &plat, UA_MODE_BALANCED); ua_ms_t tb = ua_effective_threshold(&t);
         ua_set_mode(&t, &plat, UA_MODE_LATENCY);  ua_ms_t tl = ua_effective_threshold(&t);
         CHECK(te <= tb && tb <= tl, "threshold nondecreasing with delay weight");
+    }
+
+    /* 6. Duty-cycled mode: rho_m = 0, so the threshold is the floor whatever
+     * the estimate is, and it never falls below the break-even time. */
+    {
+        ua_config_t c3 = cfg; c3.t_be = 200;
+        for (int m = 0; m < UA_MODE_COUNT; m++) c3.modes[m].t_min = 200;
+        ua_timer_t t; ua_init(&t, &c3, 0);
+        ua_set_mode(&t, &plat, UA_MODE_DUTY);
+        CHECK(ua_mode_scale(&c3, UA_MODE_DUTY) == 0.0,
+              "duty-cycled mode has rho_m = 0");
+        CHECK(ua_effective_threshold(&t) == 200,
+              "duty-cycled threshold equals the floor at t_hat0");
+        ua_ms_t clk = 0;
+        for (int i = 0; i < 40; i++) { clk += 10000; ua_on_event(&t, &plat, clk); }
+        CHECK(fabs(t.t_hat - 10000.0) < 10.0 && ua_effective_threshold(&t) == 200,
+              "duty-cycled threshold ignores a 10 s estimate (rho_m = 0)");
+        /* with the floor configured below T_be, the break-even floor still wins */
+        ua_config_t c4 = c3;
+        for (int m = 0; m < UA_MODE_COUNT; m++) c4.modes[m].t_min = 10;
+        ua_timer_t t4; ua_init(&t4, &c4, 0);
+        ua_set_mode(&t4, &plat, UA_MODE_DUTY);
+        CHECK(ua_effective_threshold(&t4) >= c4.t_be,
+              "duty-cycled threshold never drops below break-even time");
+    }
+
+    /* 7. Duty-cycled mode suspends on every gap longer than the floor, and each
+     * transition is profitable for a periodic 10 s stream. */
+    {
+        ua_config_t c5 = cfg; c5.t_be = 2; c5.t_max = 60000;
+        for (int m = 0; m < UA_MODE_COUNT; m++) c5.modes[m].t_min = 2;
+        ua_timer_t t; ua_init(&t, &c5, 0);
+        ua_set_mode(&t, &plat, UA_MODE_DUTY);
+        ua_ms_t clk = 0, slept_ms = 0;
+        ua_ms_t sleep_left = 0;
+        ua_platform_t sp = { test_suspend, NULL, NULL, &sleep_left };
+        int suspends = 0;
+        for (int i = 0; i < 10; i++) {
+            clk += 10000;
+            sleep_left = 10000 - ua_effective_threshold(&t);
+            if (ua_on_expiry(&t, &sp, clk - sleep_left, false)) {
+                suspends++;
+                slept_ms += sleep_left;
+            }
+            ua_on_event(&t, &sp, clk);
+        }
+        CHECK(suspends == 10, "duty-cycled mode suspends on every 10 s period");
+        CHECK(slept_ms >= 10 * 9900,
+              "duty-cycled mode sleeps almost the whole period");
     }
 
     printf("\n%s (%d failure%s)\n", failures ? "TESTS FAILED" : "ALL TESTS PASSED",
