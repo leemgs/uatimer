@@ -39,6 +39,20 @@
  *   A1_floor     A0 + break-even floor
  *   A2_mode      A1 + mode scaling and per-mode floors, inhibit disabled
  *   immediate    fixed timeout equal to T_be, the reference for immediate sleep
+ *   oracle       clairvoyant lower bound: on every interval, the cheaper of
+ *                staying awake and suspending at once (needs the whole trace)
+ *   oracle_dm    clairvoyant under UATimer's own wake-up-delay budget: the k
+ *                largest single-interval savings, where k is the number of
+ *                suspensions UATimer makes on the same trace
+ *
+ * Both oracle rows are computed from the same trace and the same accounting
+ * function (Eq. 7) as every policy, so they bound what any causal policy can
+ * reach inside this model. They are bounds, not policies: no run-time
+ * algorithm can look ahead, and the manuscript says so.
+ *
+ * Hyperparameter overrides (for the sensitivity sweep):
+ *   --lambda X     overwrite the smoothing coefficient of the config
+ *   --alpha Y      overwrite the mode scaling strength of the config
  *
  * The A0--A2 ladder keeps the three mean-tracking modes: a duty-cycled label in
  * the trace is mapped back to the energy-conservative mode there, so the
@@ -47,7 +61,7 @@
  *
  * Usage
  *   uatimer_simulate <trace> <config> [--fixed-ms N] [--only COND] [--timeout N]
- *                                    [--force-mode M]
+ *                                    [--force-mode M] [--lambda X] [--alpha Y]
  *   output: CSV rows "condition,events,suspends,unprofitable,inhibited,
  *                     sleep_ms,idle_ms,awake_ms,energy_mj,mean_delay_ms"
  *
@@ -187,6 +201,82 @@ static res_t run_lr(const sim_cfg_t *c, const ua_ms_t *idle, int n)
     return r;
 }
 
+/* Clairvoyant lower bound. With the whole trace known, the best the modeled
+ * two-state device can do on one idle interval d is the cheaper of staying
+ * awake (P_i d) and suspending at once (E_tr + P_s d); a later suspension is
+ * never cheaper because the cost is linear in the waiting time. `double
+ * d_star` is the interval length at which the two are equal, i.e. Eq. (7)
+ * without the transition-time correction of Eq. (1). */
+static res_t run_oracle(const sim_cfg_t *c, const ua_ms_t *idle, int n)
+{
+    res_t r;
+    memset(&r, 0, sizeof(r));
+    double d_star = (c->p_idle_mw > c->p_sleep_mw)
+                  ? 1000.0 * c->e_tr_mj / (c->p_idle_mw - c->p_sleep_mw)
+                  : 1e18;
+    for (int i = 0; i < n; i++) {
+        double d = (double)idle[i];
+        r.events++;
+        r.idle_ms += d;
+        if (d > d_star) {
+            r.suspends++;
+            r.sleep_ms += d;
+            if (d < (double)c->t_be) r.unprofitable++;
+            r.energy_mj += c->e_tr_mj + c->p_sleep_mw * d / 1000.0;
+            r.delay_ms_sum += c->tau_tr_ms;   /* same delay rule as every row */
+        } else {
+            r.awake_ms += d;
+            r.energy_mj += c->p_idle_mw * d / 1000.0;
+        }
+    }
+    return r;
+}
+
+typedef struct { double saving, d; } interval_t;
+
+static int cmp_saving_desc(const void *a, const void *b)
+{
+    double x = ((const interval_t *)a)->saving, y = ((const interval_t *)b)->saving;
+    return (x < y) - (x > y);
+}
+
+/* Clairvoyant under a delay budget. Every suspension costs the same wake-up
+ * delay tau_tr, so the energy-optimal clairvoyant choice at no more than k
+ * suspensions is the baseline minus the k largest positive single-interval
+ * savings; k is the number of suspensions UATimer makes on the same trace, so
+ * the two share a mean wake-up delay. */
+static res_t run_oracle_dm(const sim_cfg_t *c, const ua_ms_t *idle, int n, uint64_t k)
+{
+    res_t r;
+    memset(&r, 0, sizeof(r));
+    static interval_t iv[MAX_EVENTS];
+    double base = 0.0;
+    for (int i = 0; i < n; i++) {
+        double d = (double)idle[i];
+        base += c->p_idle_mw * d / 1000.0;
+        iv[i].d = d;
+        iv[i].saving = (c->p_idle_mw - c->p_sleep_mw) * d / 1000.0 - c->e_tr_mj;
+    }
+    qsort(iv, (size_t)n, sizeof(iv[0]), cmp_saving_desc);
+    uint64_t use = 0;
+    double saved = 0.0, slept = 0.0;
+    for (int i = 0; i < n && use < k; i++) {
+        if (iv[i].saving <= 0.0) break;          /* "no more than k" suspensions */
+        saved += iv[i].saving;
+        slept += iv[i].d;
+        use++;
+    }
+    r.events    = (uint64_t)n;
+    r.idle_ms   = 0.0;
+    for (int i = 0; i < n; i++) r.idle_ms += (double)idle[i];
+    r.suspends  = use;
+    r.sleep_ms  = slept;
+    r.awake_ms  = r.idle_ms - slept;
+    r.energy_mj = base - saved;
+    r.delay_ms_sum = (double)use * c->tau_tr_ms;
+    return r;
+}
+
 static void emit(const char *cond, const res_t *r)
 {
     double delay = r->events ? r->delay_ms_sum / (double)r->events : 0.0;
@@ -259,6 +349,7 @@ int main(int argc, char **argv)
     sim_cfg_t c;
     ua_config_t ua_cfg;
     double fixed_ms = -1.0, only_timeout = -1.0;
+    double over_lambda = -1.0, over_alpha = -1.0;
     int force_mode = -1;
     const char *only = NULL;
 
@@ -282,8 +373,12 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[a], "--only") && a + 1 < argc) only = argv[++a];
         else if (!strcmp(argv[a], "--timeout") && a + 1 < argc) only_timeout = atof(argv[++a]);
         else if (!strcmp(argv[a], "--force-mode") && a + 1 < argc) force_mode = atoi(argv[++a]);
+        else if (!strcmp(argv[a], "--lambda") && a + 1 < argc) over_lambda = atof(argv[++a]);
+        else if (!strcmp(argv[a], "--alpha") && a + 1 < argc) over_alpha = atof(argv[++a]);
     }
     if (fixed_ms < 0.0) fixed_ms = c.fixed_ms;
+    if (over_lambda >= 0.0) c.lambda = over_lambda;
+    if (over_alpha >= 0.0) c.alpha = over_alpha;
 
     FILE *f = fopen(argv[1], "r");
     if (!f) { perror("open trace"); return 1; }
@@ -328,6 +423,12 @@ int main(int argc, char **argv)
     if (WANT("lr"))        { res_t r = run_lr(&c, idle, n);                          emit("lr", &r); }
     if (WANT("uatimer"))   { res_t r = run_uatimer(&c, &ua_cfg, idle, mode, n, true); emit("uatimer", &r); }
     if (WANT("duty_off"))  { res_t r = run_uatimer(&c, &ua_cfg, idle, mode_ec, n, true); emit("duty_off", &r); }
+    if (WANT("oracle"))    { res_t r = run_oracle(&c, idle, n);                    emit("oracle", &r); }
+    if (WANT("oracle_dm")) {
+        res_t u = run_uatimer(&c, &ua_cfg, idle, mode, n, true);
+        res_t r = run_oracle_dm(&c, idle, n, u.suspends);
+        emit("oracle_dm", &r);
+    }
 
     if (WANT("A0_ewma") || WANT("A1_floor") || WANT("A2_mode")) {
         ua_config_t a2 = ua_cfg, a1, a0;

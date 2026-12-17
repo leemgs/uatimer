@@ -140,3 +140,29 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
 4. Decide whether to add the follow-up measurements (ablation, break-even-tuned and cpuidle
    baselines, additional MCUs with BLE/LoRa/NB-IoT, tail latency, overhead). These are the
    remaining *scientific* desk-reject risks; formatting is now compliant.
+
+## What changed in the 2026-12-17 third pass (evidence, not format)
+
+The manuscript stayed at **8 pages, 0 overfull boxes, 0 undefined references, 245-word abstract**
+while the following were added; the page budget was held by compressing prose, folding the
+operating-mode table into the text, omitting the browsing rows of the ablation table (all five
+conditions coincide there; the values remain in `results/sim_ablation.csv`) and shrinking Fig. 1.
+
+- **Clairvoyant bounds** (M6/P1-1): two new conditions in `src/simulate.c` computed on the same
+  traces with the same accounting function --- the unconstrained oracle and the oracle held to
+  UATimer's mean wake-up delay. New Table IV and two marker types in Fig. 2. UATimer is within
+  **16.0 %** of the delay-matched bound on browsing and **24.2 %** on sensing; on AR/VR the
+  delay-matched bound is the baseline itself, which the inhibited mode matches.
+- **Hyperparameter sweep** (P1-5): `--lambda` / `--alpha` overrides and a nine-setting sweep of
+  the real policy core over all 20 traces of all three workloads (`results/sim_param_sweep.csv`).
+- **Policy overhead** (M7/P1-2): `tools/overhead.c`, `tools/elf_size.py`,
+  `tools/measure_overhead.sh`; 232 B of state, 3.73 ns per event on the host, 1,288 B (880 B with
+  `-Os`) of Thumb code. Environment recorded in `results/overhead_env.txt`; interpretation and
+  limits in `paper/OVERHEAD.md`.
+- **Claim hygiene**: "UATimer is on the Pareto front" is now qualified to the causal policies
+  compared, because the clairvoyant rows are deliberately below it; the conclusion's repeated
+  numbers were cut; three withdrawn claims of earlier versions remain stated in Section VII-C.
+
+Everything not closable without a device is listed separately in `REVIEWER_ACCEPT_TODO.md` §10.2
+(Monsoon/MCU calibration, OS-level baselines, real traces, battery life, platform diversity,
+tail latency).

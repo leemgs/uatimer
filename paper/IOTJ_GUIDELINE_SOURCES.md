@@ -39,6 +39,14 @@ Checked: 2026-09-24, re-checked: **2026-12-17**
    <https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/authoring-tools-and-templates/tools-for-ieee-authors/>
    - LaTeX Analyzer, Reference Preparation Assistant, PDF Checker (run these before upload)
 
-6. Cross-document check performed for this submission (2026-12-17)
-   - Compiled `paper/main.tex` with pdfLaTeX: 8 pages, abstract 245 words, no undefined references.
+6. Cross-document check performed for this submission (2026-12-17, third pass)
+   - Compiled `paper/main.tex` with pdfLaTeX (TeX Live 2025, three passes): **8 pages**, i.e. no
+     page charge; **0 overfull boxes**, **0 undefined references or citations**; abstract
+     **245 words**, one paragraph, no citations and no displayed equations.
    - Resolved every DOI in the reference list through Crossref (`REFERENCE_VERIFICATION.md`).
+   - Acknowledgment names both AI systems, the sections involved and the level of use (item 2/3),
+     and states that no reported number was produced by a model.
+   - Page budget held while adding evidence (clairvoyant bounds, hyperparameter sweep, measured
+     overhead); see `COMPLIANCE_REPORT.md`, third pass.
+   - Not yet closed, and not a format matter: prior-publication disclosure (item 2) and ORCID
+     (item 1) need the author; see `REVIEWER_ACCEPT_TODO.md` §10.2.

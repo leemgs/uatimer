@@ -26,6 +26,9 @@ actual low-power transition.
 | Trace-driven functional harness (policy counts) | ✅ `src/replay.c` |
 | Policy-level ablation replay | ✅ `src/ablate.c` |
 | **Energy/delay simulator behind the paper's tables** | ✅ `src/simulate.c` |
+| **Clairvoyant bounds (oracle, oracle at the same delay)** | ✅ `src/simulate.c --only oracle\|oracle_dm`, Table IV |
+| **Hyperparameter sweep (λ, α) over the real policy core** | ✅ `tools/sim_campaign.py` → `results/sim_param_sweep.csv` |
+| **Measured policy overhead (state, code size, ns per event)** | ✅ `tools/overhead.c`, `tools/elf_size.py`, `tools/measure_overhead.sh` → `paper/OVERHEAD.md` |
 | Unit tests for the paper's stated properties | ✅ `src/test_uatimer.c` |
 | Synthetic (modeled) power profiles used by the simulator | ✅ `data/synthetic_profiles/` |
 | Campaign driver → every table and figure of the paper | ✅ `tools/sim_campaign.py` |
@@ -63,7 +66,13 @@ make simulate   # profiles verification -> configs -> traces -> campaign -> tabl
 | 1 | `tools/verify_profiles.py` | `results/synthetic_profile_validation.csv` |
 | 2 | `tools/build_sim_configs.py` | `config/sim_{web,arvr,sensing}.cfg`, `results/sim_parameters.csv` |
 | 3 | `tools/gen_trace.py --campaign --runs 20 --seed 2026` | `traces/campaign/*.trace`, `index.csv` |
-| 4 | `tools/sim_campaign.py --runs 20` | `results/sim_runs.csv`, `sim_summary.csv`, `sim_ablation.csv`, `sim_sensitivity.csv`, `sim_sensing_comparison.csv`, `sim_mislabelled_context.csv`, `results/table_*.tex`, `results/fig_tradeoff.tex` (copied into `paper/`) |
+| 4 | `tools/sim_campaign.py --runs 20` | `results/sim_runs.csv`, `sim_summary.csv`, `sim_ablation.csv`, `sim_sensitivity.csv`, `sim_param_sweep.csv`, `sim_sensing_comparison.csv`, `sim_mislabelled_context.csv`, `results/table_*.tex`, `results/fig_tradeoff.tex` (copied into `paper/`) |
+
+Policy overhead is measured separately, because it needs no trace and no campaign:
+
+```sh
+tools/measure_overhead.sh     # -> results/overhead.csv, results/overhead_env.txt
+```
 
 Rebuild the PDF afterwards:
 
@@ -106,11 +115,12 @@ over the vendor timer and sleep interfaces; the policy core compiles unchanged.
 - **Eq. (3)** exponential-average update → `ua_on_event()`
 - **Eqs. (5)–(6)** `T_eff = clip(rho_m * T_hat, T_min, T_max)`, `rho_m = 1 + alpha_m (w_D - w_E)`, with `rho_m = 0` for `UA_MODE_DUTY` → `ua_effective_threshold()`, `ua_mode_scale()`, `immediate` in `ua_mode_cfg_t`
 - **Eq. (1)/(2)** break-even floor → enforced in `ua_effective_threshold()`
-- **Table I** operating modes → `ua_config_default()`
+- **Table I** operating modes and weights → `ua_config_default()`
+- **Table IV** clairvoyant bounds → `run_oracle()` / `run_oracle_dm()` in `src/simulate.c`
 - **Eq. (7)** energy accounting → `account()` in `src/simulate.c`
 - **Algorithm 1** event-driven control → `ua_on_event`/`ua_set_mode`/`ua_on_expiry`
 - **Proposition 1** mode ordering → checked in `src/test_uatimer.c`
-- **Table III/IV, Fig. 2** → `results/` and `paper/` (generated)
+- **Tables II–V, Fig. 2** → `results/` and `paper/` (generated)
 
 ## Repository layout
 
@@ -121,7 +131,8 @@ include/ src/      policy core, Linux layer, replay, ablation, simulator, tests
 notebooks/         legacy analysis notebooks (withdrawn pipeline)
 paper/             main.tex, generated tables/figures, provenance and review docs
 results/           simulation outputs that the paper reads
-tools/             profile verification, config builder, trace generator, campaign
+tools/             profile verification, config builder, trace generator, campaign,
+                   overhead measurement (overhead.c, elf_size.py, measure_overhead.sh)
 tools/legacy/      withdrawn hardware-pipeline tools (see its README)
 ```
 

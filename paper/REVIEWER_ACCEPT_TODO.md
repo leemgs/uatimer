@@ -7,6 +7,11 @@
 
 > **먼저 읽을 것:** `paper/DATA_PROVENANCE_REVIEW.md`.
 >
+> **2026-12-17 3차 패스 반영 (아래 §10 참조):** 이 패스에서 **오라클 하한(2종)·λ/α 민감도
+> 스윕·정책 오버헤드 실측**을 실제 C 코드로 수행해 원고에 반영했고, 원고는 8쪽·Overfull 0·
+> 초록 245단어를 유지한다. §9의 P1-2·P1-5는 **닫혔고**, P1-1은 오라클/튜닝 정적 baseline까지
+> 닫혔다. 남은 것은 **실기(Monsoon/MCU) 측정과 OS baseline**이며 §10.2에 별도로 분리했다.
+>
 > **2026-12-17 2차 패스 반영 (아래 §9 참조):** P0-1과 P0-2는 "실측 데이터 확보"가 아니라
 > **"실측 주장 철회 + 합성 프로파일 기반 모델 평가로 전환"** 으로 닫았다. 원고는 이제
 > `data/synthetic_profiles/`(합성·모델링)와 `tools/gen_trace.py`(합성 트레이스),
@@ -175,7 +180,7 @@ P0-4 ablation 있음? ── 예 ──> Major Revision 이상 진입 가능
 | P0-3 측정 정의 | 관리 저전력 상태·이벤트 경로·윈도 미확정 | 원고 §IV-D·§V에 회계식 (7), 이벤트 지연 정의(τ_tr × 취침 중 도착 비율), 워크로드별 창(300/60/600 s) 기재 | **닫힘(모델 정의로)**. 실기 측정 정의는 하드웨어 캠페인 과제 |
 | P0-4 ablation | 프로토콜만 있고 결과 없음 | A0-A3 + fixed T_be를 같은 트레이스에서 실행, Table IV·`results/sim_ablation.csv`로 보고. 음성 결과(web A1=A2=A3, sensing A0=A1)도 그대로 기재 | **닫힘(모델 수준)**. 실기 ablation은 미완 |
 | P0-5 선행 4쪽 논문 공개 | 미정 | 변동 없음 | **대기(저자)** |
-| P0-6 통계 설계 | run 순서 미기재 | 20개 트레이스·정책별 동일 트레이스 페어링·36개 대조 Holm 보정·Student-t CI를 §V-E에 기재 | **닫힘** |
+| P0-6 통계 설계 | run 순서 미기재 | 20개 트레이스·정책별 동일 트레이스 페어링·42개 대조 Holm 보정·Student-t CI를 §V-E에 기재 | **닫힘** |
 | P1-1 강한 baseline | cpuidle·Doze·TinyML 없음 | break-even 타임아웃 + in-sample 튜닝 정적 타임아웃을 모델로 추가 | **부분**. 실기·OS baseline은 후속 |
 | P1-2 정책 오버헤드 | 미측정 | 변동 없음(원고 §VII-C 한계로 유지) | **대기** |
 | P1-3 배터리 수명 | 없음 | 변동 없음 | **대기** |
@@ -195,3 +200,68 @@ P0-4 ablation 있음? ── 예 ──> Major Revision 이상 진입 가능
    주장은 데이터가 아니라 설계 의도다.
 3. **모델 파라미터 의존.** web의 break-even 타임아웃 대비 우위(−6.6 %)는 E_tr이 작아지면 역전된다
    (−19 %, E_tr=2 mJ). §VI-C에 명시했지만, 실측 E_tr 없이는 확정할 수 없다.
+
+---
+
+## 10. 2026-12-17 3차 패스 (`f06abc2` 이후) — 오라클 하한·λ/α 스윕·오버헤드 실측
+
+이 패스는 **원고를 투고 가능한 상태로 만드는 데 남은 "코드로 닫을 수 있는" 지적을 전부 닫고,
+"실기 없이는 못 닫는" 지적을 분리**하는 것을 목표로 했다. 새로 만든 숫자는 모두 공개된
+시뮬레이터/측정 하니스가 출력한 값이며, 손으로 채운 값은 없다.
+
+### 10.1 닫은 항목 (코드·문서로 해결, 재작업 불필요)
+
+| 지적 | 이전 상태 | 이번 조치 | 근거 파일·수치 |
+|---|---|---|---|
+| **M6/P1-1 "baseline이 약하다"** | break-even + in-sample 튜닝 정적 타임아웃만 | **Clairvoyant 하한 2종** 추가. `oracle` = 전체 트레이스를 아는 상태에서 구간별 (stay awake vs 즉시 suspend) 중 저렴한 쪽; `oracle_dm` = UATimer와 **같은 평균 wake-up 지연 예산**(서스펜드 횟수 동일)에서 최적. 둘 다 동일 트레이스·동일 회계식(Eq. 7)로 C에서 계산 | `src/simulate.c` (`--only oracle|oracle_dm`), `tools/sim_campaign.py`, 원고 Table IV·Fig. 2, `results/sim_runs.csv` |
+| ↑ 정량 결과 | 없음 | 웹: oracle 2,186.0 mJ@68.6 ms, 동일지연 2,306.0 mJ → **UATimer +22.3 % / +16.0 %**. AR/VR: 2,757.7 mJ@3.65 ms → +174.4 % / **+0.0 %**(0 지연에서는 baseline이 곧 최적). 센싱: 4.8 mJ@2.0 ms → **+24.2 % / +24.2 %**(= 바닥 T_be가 남기는 1주기당 2 ms) | `results/table_oracle.tex`, 원고 §VI-A |
+| **P1-5 "λ, α 민감도"** | 없음 | α∈{0.25,0.5,0.75} × λ∈{0.3,0.5,0.7} 9설정 × 3워크로드 × 20트레이스 × 3조건을 **실제 C 코어**로 실행(`--lambda`, `--alpha` 오버라이드) | `results/sim_param_sweep.csv` (81셀), 원고 §VI-C |
+| ↑ 정량 결과 | 없음 | 웹(균형 모드, α 소거): 2,674.2–2,784.5 mJ(**4.1 %**), 평균 지연 15.2–35.8 ms. AR/VR·센싱: 9설정 모두 **비트 동일**(inhibit는 T̂를 읽지 않고, duty 모드는 ρ=0). α는 energy-conservative 모드에서만 작용: 센싱 4,918.5 mJ(α=0.25) → 3,133.6 mJ(α=0.75) | 원고 §VI-C |
+| **M7/P1-2 "lightweight 미검증"** | `ua_timer_t` 200 B/232 B 주장만 | `sizeof`, ELF 섹션 크기(호스트·Cortex-M4), 이벤트당 실행시간을 실제 측정. 측정 환경·명령·컴파일러 버전 기록 | `tools/overhead.c`, `tools/elf_size.py`, `tools/measure_overhead.sh`, `results/overhead.csv`, `results/overhead_env.txt`, `paper/OVERHEAD.md` |
+| ↑ 정량 결과 | 232 B(미검증) | `sizeof(ua_timer_t)`=**232 B**(가변 64 B), `ua_config_t`=168 B, LR=56 B; 이벤트당 **3.73 ns**(중앙값, 9회×2,000,000), LR 4.25 ns, 모드 전환 1.80 ns (호스트: AMD EPYC 9R45 @2.6 GHz, clang 22.1.8 via zig cc); 오브젝트: Cortex-M4 **1,288 B text @ -O2 / 880 B @ -Os**, x86-64 1,239 B text + 48 B rodata | 원고 §IV-A, Table 없음(산문) |
+| Pareto 주장 정합성 | "UATimer is on the Pareto front" (오라클 추가 시 거짓) | **"causal policies 중에서"**로 한정 | 원고 §VI-A, §VII-D |
+| 형식 | 8쪽 | 8쪽 유지, Overfull **0**, undefined **0**, 초록 **245단어**. Fig. 1 압축, 모드 표(구 Table I)를 본문 서술로, 파라미터 표 2행·ablation 표 web행 축약 | `paper/main.pdf` |
+
+### 10.2 남은 약점 — **추가 실험·하드웨어 없이는 닫히지 않음**
+
+우선순위는 "리뷰어가 가장 먼저 공격할 것" 순이다. 아래는 원고 수정으로 해결할 수 없고,
+저자가 장비·시간을 투입해야 하는 항목이다.
+
+#### P0 (투고 전에 저자가 판단해야 하는 것)
+| # | 남은 약점 | 왜 P0인가 | 필요한 것 | 원고의 현재 방어 |
+|---|---|---|---|---|
+| H1 | **실기 측정 전무** — 모든 수치가 합성 트레이스+모델 전력 | IoT-J 리뷰어 1순위 공격. "model-only" 논문은 major revision 이상이 일반적 | 폰 1대 + MCU 1대에서 동일 트레이스 재생, Monsoon HVPM/애널라이저로 P_s·E_tr·τ_tr 실측 → 모델 캘리브레이션(§VII-D (i)) | §V·§VII-C에 "no device was measured" 명시, §VII-D에 순서까지 기재 |
+| H2 | **선행 4쪽 논문 미공개**(P0-5) | IEEE 중복투고·표절 스크리닝. 편집자가 반드시 확인 | 게재/심사 상태, DOI, 확장 내용(신규 실험·분석·결과) | `COVER_LETTER_TEMPLATE.md` Option B 템플릿, `SUBMISSION_CHECKLIST.md` |
+| H3 | **OS 수준 baseline 부재** — `cpuidle` menu/teo, Doze 미구현 | M6의 마지막 조각. 오라클은 "이론적 하한"이지 "경쟁 기법"이 아니다 | 동일 기기에서 `cpuidle` governor 및 break-even timeout 실측 구현 | §VII-D (iv)에 "measured implementations"로 명시 |
+
+#### P1 (Major Revision 통과를 위해 필요한 것)
+| # | 남은 약점 | 필요한 것 |
+|---|---|---|
+| H4 | **합성 트레이스** — 실제 사용 패턴과의 괴리 | 실사용 세션에서 inter-event 트레이스 기록 후 동일 캠페인 재실행 |
+| H5 | **배터리 수명 추정 없음** | 코인셀/배터리 용량 기반 수명 환산(듀티사이클 × 용량) |
+| H6 | **플랫폼·라디오 다양성 부족**(IoT-J scope) | MCU 2–3종 + BLE/LoRa/NB-IoT PSM·eDRX 워크로드 1종 이상 |
+| H7 | **tail latency·jitter·프레임드롭 없음** | 지연 분포(p95/p99)와 렌더링 프레임드롭 측정 |
+| H8 | **센싱에서 남은 24.2 % 갭** | 주기 기반 amortized floor(`T_min = max(T_be, P_obs - …)`) 설계 변경 + 재평가 — 이는 새 기여이므로 별도 판단 |
+
+#### P2 (게재 품질)
+| # | 항목 | 비고 |
+|---|---|---|
+| A1 | ORCID, 소속, funding, COI, reviewer 제안, 포털 분류 | 저자만 가능 |
+| A2 | AI 고지 최종 문구 확정(ChatGPT/Claude 명시 상태) | IEEE 규정상 시스템명·범위·수준 |
+| A3 | 영문 윤문(관사·시제) | 8쪽 예산 내 |
+| A4 | Fig. 2 마커 8종의 가독성(현재 open circle/cross 추가) | 선택 |
+
+### 10.3 이번 패스에서 **일부러 하지 않은 것**
+- 파라미터를 결과에 맞춰 조정하지 않았다. λ=0.5가 웹에서 에너지 최소였지만, 그것을 근거로
+  기본값을 바꾸지 않고 스윕 결과만 보고했다(기본값 변경은 과적합으로 읽힐 수 있다).
+- 오라클을 "policy"로 표에 넣지 않고 하한으로만 표기했다. 오라클 행을 정책처럼 비교하면
+  부당하게 유리한 주장이 된다.
+- AR/VR의 억제 비용(4.17 J/60 s)을 결론에서 삭제하고 §VI-A에만 남겼다(지면).
+
+### 10.4 갱신된 예상 심사 시나리오
+| 시나리오 | 조건 | 예상 |
+|---|---|---|
+| 현 상태(3차 패스 후) | 형식·데이터 출처·ablation·오라클·오버헤드·민감도 확보 | **Desk reject 위험 낮음 → Major Revision** (H1·H3 지적) |
+| H1만 닫음 | 실기 1회 캘리브레이션 | Major Revision → 수정 후 Accept 가능권 |
+| H1 + (H3 또는 H6) | 실기 + 경쟁 baseline 또는 라디오 워크로드 | Accept 권고 가능 |
+| H1…H7 전부 | 실기 + 실트레이스 + 다플랫폼 + 배터리 | Strong Accept 권고 |

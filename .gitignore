@@ -25,5 +25,7 @@ results/*
 !results/fig_*.pdf
 !results/sim_*.csv
 !results/synthetic_profile_validation.csv
+!results/overhead.csv
+!results/overhead_env.txt
 notebooks/.ipynb_checkpoints/
 notebooks/uatimer_out/
