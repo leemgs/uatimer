@@ -78,7 +78,7 @@ python3 tools/analyze.py data/raw_runs.csv
 
 ```bash
 python3 tools/analyze.py data/raw_runs.csv     # results/*.tex 갱신
-python3 tools/update_paper_tables.py           # main.tex의 Table V/VI 교체 + 캡션 n 갱신
+python3 tools/update_paper_tables.py           # main.tex의 결과표(tab:results) 교체 + 캡션 n 갱신
 cd paper && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
 ```
 

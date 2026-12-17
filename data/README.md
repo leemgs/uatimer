@@ -1,5 +1,10 @@
 # Measurement data
 
+> **Provenance warning (2026-12-17).** The tracked `raw_runs.csv` does not look like measurement: every
+> one of its 80 cell means equals the round target value to four decimals while the within-cell SD is a
+> plausible 2-5 %. See `../paper/DATA_PROVENANCE_REVIEW.md` before using or quoting it. `raw_runs.csv`
+> is listed in `.gitignore` on purpose; that it is tracked here is part of the same issue.
+
 Put your raw per-run measurements in `raw_runs.csv` (copy the header from
 `raw_runs_TEMPLATE.csv`). One row per run:
 

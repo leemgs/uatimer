@@ -1,0 +1,147 @@
+# IEEE IoT-J 엄격 리뷰어 관점 점검과 Accept를 위한 TODO (2026-12-17)
+
+대상: `paper/main.tex` (v6, 8쪽, 제목 변경·서사 보강 반영 후)
+기준: IEEE Internet of Things Journal 편집위원회의 desk screening + 탑티어 시스템/IoT 리뷰어
+(방법론 엄격형) 관점. "이 원고를 지금 투고하면 어떤 사유로 걸리는가"를 먼저 쓰고, 그 사유를
+없애는 순서로 우선순위를 매겼다.
+
+> **먼저 읽을 것:** `paper/DATA_PROVENANCE_REVIEW.md`. 현재 Table IV(`tab:results`)의 per-run
+> 값이 측정 로그가 아닌 것으로 판단되며, 이 항목이 해결되지 않으면 아래 P0-1이 다른 모든
+> 항목을 무의미하게 만든다.
+
+---
+
+## 0. 한 줄 판정
+
+**현 상태로 투고하면 desk reject 가능성이 높다.** 사유는 형식(이미 통과)이 아니라
+(i) 결과 수치의 출처와 인과 설명, (ii) "context-aware"라는 제목·기여 주장을 뒷받침하는
+ablation 부재, (iii) IoT-J 범위를 주장하는데 정량 결과가 사실상 모바일 1대 + MCU 1대라는 점이다.
+P0를 모두 닫고 P1의 절반 이상을 확보하면 Major Revision 진입, P0+P1을 모두 닫으면 Accept
+가능권으로 본다.
+
+---
+
+## 1. Desk Reject로 이어질 수 있는 사유
+
+| # | 사유 | 현재 원고의 상태 | 없애는 방법 |
+|---|---|---|---|
+| D1 | **결과 수치의 신뢰성** — 편집자가 표를 보고 "측정값이 맞나" 의심 | per-run 파일의 셀 평균이 목표값과 정확히 일치(`DATA_PROVENANCE_REVIEW.md`) | 실측 로그로 교체(P0-1). 교체 전에는 투고 금지 |
+| D2 | **범위(scope) 불일치** — "Heterogeneous IoT Systems"를 표방하나 실측은 모바일 1대+MCU 1대, 라디오·네트워크 실험 없음 | 이번 패스에서 제목을 `A Bounded Context-Aware Adaptive Timeout Policy for Energy–Latency Trade-offs in Mobile and IoT Devices`로 바꿔 과장을 제거했고 초록·§VII-D에 범위를 명시 | 제목 변경으로 절반 해소. 남은 절반은 P1-4(다중 MCU·라디오) |
+| D3 | **선행 4쪽 논문과의 관계 미공개** | 체크리스트에만 있음, 원고·cover letter는 미정 | P0-5 |
+| D4 | **재현 불가** — 코드는 있으나 측정 하니스·트레이스 없음, 하니스는 전력을 모델링하지 않음 | 원고에 명시됨, 트레이스는 `\authorcheck` | P1-7 (트레이스 + Zenodo DOI) |
+| D5 | **AI 사용 고지** — IEEE 규정: 시스템·영향 범위·수준 | 감사 절에 ChatGPT/Claude 명시. 이번 패스 도구는 미기재 | P2-4 |
+
+---
+
+## 2. Major Revision / Reject 사유 (기술)
+
+| # | 리뷰어가 쓸 지적 | 근거(현 원고) | 필요한 조치 |
+|---|---|---|---|
+| M1 | "제목·초록이 주장하는 context-aware 기여가 실험으로 분리되지 않았다. EWMA만으로 같은 결과가 나오는지 보이라" | §III-D 모드 스케일·floor·inhibit는 정의만 있고 ablation 없음 | **P0-4 ablation** |
+| M2 | "고정 3 s 타임아웃이 평균 이벤트 지연을 30→50 ms로 올린다는 것이 직관과 맞지 않는다. 어떤 이벤트를, 어떤 경로로 측정했나" | §VI-A 수치, §V-A 측정 설명 부족 | **P0-3** (측정 정의·이벤트 경로·윈도 길이) |
+| M3 | "비디오 재생·AI 추론에서 'suspend'가 무엇인가. 시스템 전체 suspend면 모순이고, 아니라면 무엇이 절전되는가" | §V-B에 `\authorcheck` | **P0-3** |
+| M4 | "컨텍스트 규칙표는 누가 어떻게 만들었고, 오탐 시 어떤 손실이 나는가" | §III-D `\authorcheck` | P1-6 |
+| M5 | "n=20, 15개 비교의 다중성·페어링·랜덤화가 어떻게 보장되었나" | §V-C에 Bonferroni·페어링은 있으나 run 순서 미기재 | **P0-6** |
+| M6 | "baseline이 약하다. break-even에 맞춘 타임아웃, Linux cpuidle `menu`/`teo`, Doze, TinyML과 비교하라" | §V-C에 "더 강한 baseline은 후속"으로 인정 | P1-1 |
+| M7 | "정책 자체의 오버헤드(CPU·메모리·추가 wakeup)가 측정되지 않아 'lightweight' 주장이 미검증" | §VII-C에 한계로 기재 | P1-2 |
+| M8 | "코인셀 노드라면 배터리 수명 추정이 가장 중요한데 없다" | §VII-C | P1-3 |
+| M9 | "Table IV의 값이 모두 10 mJ 단위로 떨어진다. 반올림 규칙과 측정 구간을 밝혀라" | 표·`\authorcheck` | P0-1 + P1-7 |
+| M10 | "AR/VR에서 추가 suspend를 하지 않는 baseline보다 드롭률이 낮다는 것이 설명되지 않는다" | §VI-B에서 "설명 못 함"으로 축소 | P1-8 |
+
+이미 v4/v5에서 닫힌 지적(신규성 서술, 알고리즘-주장 불일치, 원시 데이터 배포, 통계 보고 방식,
+참고문헌 검증, 재현성 코드)은 §4에 정리했다. **M1·M6·M9는 원고 수정만으로 닫히지 않는다.**
+
+---
+
+## 3. 우선순위 TODO
+
+### P0 — 이것 없이는 투고 불가
+
+| # | 항목 | 왜 P0인가 | 산출물 / 담당 | 상태 |
+|---|---|---|---|---|
+| P0-1 | **per-run 측정 데이터 출처 확정**: 실측 로그로 `data/raw_runs.csv` 교체 → `tools/analyze.py` → `tools/update_paper_tables.py` → 초록/§VI/§VII-D 숫자 확인 | 값이 조작으로 판명되면 그 자체로 desk reject·윤리 문제 (`DATA_PROVENANCE_REVIEW.md`) | 저자(측정 로그) / 도구는 준비됨 | **대기** (원고에 `\authorcheck` 경고 삽입) |
+| P0-2 | **`\authorcheck` 15곳 해결** | 빨간 표시가 남은 원고는 투고 불가. `paper/PLATFORM_SPECS.md` → `tools/fill_specs.py` | 저자(사실) / 도구 준비됨 | **대기** |
+| P0-3 | **측정 정의 보강**: 관리 대상 저전력 상태, 이벤트 종류·지연 측정 경로, 워크로드별 측정 윈도 길이, baseline 실체 | M2·M3·M9의 공통 원인. 리뷰어가 표를 신뢰하는 전제 | 저자 확인 후 §V-A/§V-B 문장 확정 | **대기** |
+| P0-4 | **Ablation**: (a) EWMA만 (b) +모드 스케일 (c) +break-even floor (d) +inhibit 각각 제거 | M1. 제목의 "Context-Aware"와 §I 기여 2번을 실험으로 지탱하는 유일한 방법 | 저자(새 실험) — 프로토콜은 §5에 제안 | **없음** |
+| P0-5 | **선행 4쪽 논문 공개**: 게재/심사 상태, 확장 내용(신규 실험·분석·결과), 원고 내 인용 | D3. IEEE 중복 투고·표절 스크리닝 | 저자 | **대기** |
+| P0-6 | **통계 설계 명시**: run 순서(교차/랜덤화), 페어링 단위, 15개 비교 다중성 처리, 검정 단위(워크로드별) | M5. 통계 리뷰어가 반드시 확인 | 저자 1문장 + §V-C 반영 | **대기** |
+
+### P1 — Major Revision을 통과하기 위해 필요
+
+| # | 항목 | 기대 효과 | 비고 |
+|---|---|---|---|
+| P1-1 | break-even 튜닝 타임아웃, Linux `cpuidle`(`menu`/`teo`), Android Doze, 경량 TinyML baseline 추가 | M6. "약한 baseline" 공격 차단 | 최소 2개는 필요(타임아웃 + cpuidle) |
+| P1-2 | 정책 오버헤드: 데몬 CPU 사용률, RSS, 추가 wakeup 수, per-event 비용 실측 | "lightweight" 주장 검증 | `ua_timer_t` 200 B는 이미 있음 |
+| P1-3 | 배터리 수명 추정(코인셀, 듀티사이클 기반) | IoT-J 독자에게 가장 직접적인 지표 | 노드 실측 + 계산 |
+| P1-4 | MCU 2~3종 + 라디오(BLE / LoRa / NB-IoT PSM·eDRX) 워크로드 | D2·M9 해소. "IoT" 범위 확보 | 1종 추가만으로도 심사 인상 개선 |
+| P1-5 | λ, α, T_min, T_max 민감도 + 워크로드 전환 후 수렴 이벤트 수(과도곡선) | 하이퍼파라미터 임의성 공격 차단 | 기존 데이터로도 일부 가능 |
+| P1-6 | 컨텍스트 규칙표 구현·오탐 분석(잘못된 모드 선택 시 손실) | M4 | 규칙표 확정 후 |
+| P1-7 | 원시 데이터·이벤트 트레이스 공개(Zenodo DOI) + 반올림 규칙 명시 | D4·M9 | 트레이스 저장소 추가는 이미 `\authorcheck` |
+| P1-8 | AR/VR 역설: 열 스로틀링·백그라운드 스케줄링 가설 검증 또는 해당 비교 문장 삭제 | M10 | 측정 1회로 정리 가능 |
+
+### P2 — 게재 품질·설득력
+
+| # | 항목 | 비고 |
+|---|---|---|
+| P2-1 | 참고문헌 28 → 32~40: 최근 3년 IoT-J/TMC/TII의 MCU sleep scheduling, radio PSM, edge 전력관리 | 이미 인용 순서·DOI 검증 체계 있음(`REFERENCE_VERIFICATION.md`) |
+| P2-2 | Fig. 2 라벨 겹침 정리, Table I 행 축약 | 8쪽 예산 내에서 |
+| P2-3 | 용어 통일: UATimer = "user-aware"(이번 패스에서 §I에 정의 추가), 제목은 context-aware → 본문 첫 등장에서 연결 | 리뷰어 혼동 방지 |
+| P2-4 | AI 고지에 이번 패스 도구 추가 여부 결정, ORCID·소속·분류·funding·COI | 포털 입력 |
+| P2-5 | 영문 윤문(관사·시제), 약어 첫 사용 정의 | — |
+| P2-6 | Cover letter에 페이지·참고문헌·코드/데이터 공개 위치 명시 | 편집자 편의 |
+
+---
+
+## 4. 이미 닫힌 항목 (v4/v5, 재작업 금지)
+
+- 신규성 서술: 고전 predictive shutdown(Hwang & Wu, Srivastava), break-even·2-competitive(Karlin),
+  OS idle governor(cpuidle)와의 관계 명시. 이번 패스에서 `menu` 거버너·wakelock/Doze까지 명시적
+  차별화를 추가(§II-B).
+- 알고리즘-주장 불일치: 매 이벤트 가중치 누적 → 모드별 고정 가중치 + `T_eff = clip(ρ_m T̂, T_min, T_max)`
+  + inhibit. Proposition 1로 모드 순서 정당화.
+- 원시 데이터·분석 파이프라인: `data/`, `notebooks/`, `tools/analyze.py`.
+- 통계: n=20, 95 % CI, 전파 오차, Bonferroni 보정 Wilcoxon. vs-LR 우위 주장 철회.
+- 참고문헌 28편 전수 검증(DOI 24편 Crossref, 4편 출판사 페이지), 잘못된 DOI 1건 수정.
+- 페이지 예산: 8쪽 유지(이번 패스에서 표 2개를 산문/표 1개로 압축해 확보).
+
+---
+
+## 5. P0-4 ablation 제안 프로토콜 (저자 실행용)
+
+같은 트레이스·같은 측정 하니스로 5개 조건 × 5워크로드 × 20회:
+
+1. `EWMA only`: `T_eff = clip(T̂, T_be, T_max)` (모드 스케일·inhibit 없음)
+2. `+ floor`: 위와 동일하되 `T_min = T_be`를 명시적으로 강제(1과의 차이는 floor 적용 여부만)
+3. `+ mode`: `T_eff = clip(ρ_m T̂, T_min, T_max)`, inhibit 없음
+4. `+ inhibit`: 완전한 UATimer (현재 표의 조건)
+5. `fixed T_be`: 참조용 정적 정책
+
+보고할 것: 에너지(평균±95 % CI), 평균/p95 지연, 전이 횟수, 워크로드별 (3)-(1) 차이의
+페어링 검정. **기대 결과를 미리 쓰지 말 것** — 이 실험이 음성이면 제목·기여 문장을 그에 맞게
+다시 써야 한다(현재 문장은 "bounded + context"를 기여로 주장).
+
+---
+
+## 6. 투고 판단 순서
+
+```
+P0-1 실측 데이터 확정? ── 아니오 ──> 투고 불가(측정 재수행 또는 원고 재작성)
+        │예
+P0-2 authorcheck 15곳 해결? ── 아니오 ──> 투고 불가(빌드에 빨간 표시)
+        │예
+P0-3·P0-6 문장 확정 + P0-5 선행논문 공개 ──> Desk screening 통과 가능
+        │
+P0-4 ablation 있음? ── 예 ──> Major Revision 이상 진입 가능
+        │아니오
+        └─> 제목·초록·기여에서 "context-aware"를 "bounded adaptive timeout"으로 낮추고
+            §VII-D에 ablation을 1순위 후속으로 명시(현재 상태)
+```
+
+## 7. 예상 심사 시나리오
+
+| 시나리오 | 조건 | 예상 |
+|---|---|---|
+| A | 현 상태 그대로 | Desk reject (D1·D2) 또는 Reject |
+| B | P0만 완료 | Major Revision (M1·M6·M8 지적) |
+| C | P0 + P1-1·P1-2·P1-4 | Major Revision → 수정 후 Accept 가능 |
+| D | P0 + P1 전체 + P2 | Accept 권고 가능 |

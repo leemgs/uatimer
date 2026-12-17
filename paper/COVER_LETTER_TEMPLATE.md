@@ -2,11 +2,11 @@
 
 Dear Editor-in-Chief,
 
-Please consider our manuscript, **"UATimer: Lightweight Context-Aware Power Management for Heterogeneous IoT Systems,"** for publication in the IEEE Internet of Things Journal.
+Please consider our manuscript, **"UATimer: A Bounded Context-Aware Adaptive Timeout Policy for Energy--Latency Trade-offs in Mobile and IoT Devices,"** for publication in the IEEE Internet of Things Journal.
 
-The manuscript presents a lightweight user-space power-management framework for heterogeneous IoT and mobile-edge systems. UATimer adapts idle thresholds from observed inter-event behavior while separating timeout smoothing from context-dependent energy-delay policy weights. The implementation requires fewer than 500 lines of code and less than 1 KB of policy state and does not require kernel modification. The evaluation reports energy, event latency, and AR/VR quality indicators across representative interactive and sensing workloads.
+The manuscript presents a portable, user-space policy layer for mobile and microcontroller IoT endpoints. UATimer adapts the idle threshold from observed inter-event behavior while separating timeout smoothing from context-dependent energy-delay policy weights, bounding the threshold below by the platform break-even time. The implementation requires fewer than 500 lines of code and less than 1 KB of policy state and does not require kernel modification on Linux or Android. The evaluation reports energy, event latency, and AR/VR rendering-quality indicators for interactive and sensing workloads on a smartphone and a Cortex-M4 sensor node, and states explicitly which conclusions the data do and do not support.
 
-The manuscript fits the journal's scope in IoT enabling technologies, systematic integration, constrained devices, and IoT trials/experiments. The work emphasizes deployability on resource-constrained devices and the energy-responsiveness trade-off of runtime power management.
+The manuscript targets the journal's scope in IoT enabling technologies, constrained devices, and IoT trials and experiments. Its contribution is deliberately bounded: the paper does not claim a new idle-interval predictor, and it reports no network-level or radio-protocol evaluation. Section VII states the measurements that would extend the claims beyond the two evaluated device classes.
 
 ## Originality / prior-work disclosure - SELECT AND EDIT ONE BEFORE SUBMISSION
 

@@ -1,7 +1,7 @@
 # 플랫폼 사양 기입 양식 (논문의 마지막 빈칸)
 
 논문 `main.tex`에는 저자만 알 수 있는 하드웨어/측정 사실이 빨간색
-`\authorcheck{...}`로 남아 있습니다(현재 14곳). 아래 `TODO`를 **실제 값으로
+`\authorcheck{...}`로 남아 있습니다(현재 15곳). 아래 `TODO`를 **실제 값으로
 바꾼 뒤** `python tools/fill_specs.py`를 실행하면 논문에 자동으로 채워지고
 빨간 표시와 `\authorcheck` 매크로가 함께 사라집니다.
 
@@ -56,6 +56,11 @@ LR_TRAIN: one model was fitted per workload on samples drawn from that workload'
 
 # 13) 기록된 이벤트 트레이스 공개 여부 (§VII-E)
 TRACES: are archived in the same repository under \texttt{traces/}
+
+# 14) per-run 측정값의 출처 (§V-A) — `paper/DATA_PROVENANCE_REVIEW.md`를 먼저 읽으세요.
+#     현재 data/raw_runs.csv는 셀 평균이 목표 표 값과 정확히 일치해 측정값이 아닌 것으로 보입니다.
+#     실측 로그로 교체한 뒤에만 아래 문장을 채우세요.
+DATA_PROVENANCE: TODO      # 예: The per-run values in \texttt{data/raw\_runs.csv} were logged by the measurement harness and are archived unchanged.
 ```
 
 기입 후:
