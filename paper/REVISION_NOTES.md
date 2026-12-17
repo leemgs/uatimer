@@ -144,8 +144,8 @@
   `tools/fill_specs.py`·`PLATFORM_SPECS.md`에 데이터 출처 항목 추가(15곳).
 
 **새로 발견한 차단 사유 — `paper/DATA_PROVENANCE_REVIEW.md`**
-- `data/raw_runs.csv`의 80개 셀 평균이 모두 목표 표 값과 소수점 4자리까지 일치한다(예: 1200.0000 mJ,
-  30.0000 ms, 2.5000 %). 커밋 `9fca920`은 "Means are unchanged from the prior table; only dispersion
+- `data/raw_runs.csv`의 48개 셀 평균이 모두 소수점 첫째 자리까지 목표 표 값과 일치한다(예: 1200.0 mJ,
+  30.0 ms, 2.5 %). 커밋 `9fca920`은 "Means are unchanged from the prior table; only dispersion
   was added", `25ae8cd`는 "same means, tighter dispersion"이라고 적고 있어, 측정이 아니라 표에 맞춰
   생성된 값으로 판단된다.
 - 따라서 §V-A에 `\authorcheck{verify the provenance of the per-run values …}`를 추가했다. 값·CSV는

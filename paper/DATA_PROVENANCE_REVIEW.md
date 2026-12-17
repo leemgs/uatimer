@@ -25,15 +25,15 @@ for k, v in g.items():
 EOF
 ```
 
-- `data/raw_runs.csv`는 400행 = 5워크로드 × 4정책 × 20회 × 4지표이며,
-  **80개 셀(에너지 20, 지연 20, AR/VR 프레임드롭 4, 지터 4 … 4지표 × 20셀)의 평균이
-  모두 소수점 넷째 자리까지 정확히 목표값과 일치**한다. 예:
-  - energy: Web 1200.0000 / 900.0000 / 780.0000 / 750.0000 mJ (Baseline/Fixed/LR/UATimer)
-  - delay: Web 30.0000 / 50.0000 / 47.0000 / 45.0000 ms
-  - AR/VR frame drop: 2.5000 / 3.2000 / 1.8000 / 0.5000 %
-  - AR/VR jitter: 3.0000 / 3.5000 / 2.7000 / 1.2000 ms
+- `data/raw_runs.csv`는 400행 = 5워크로드 × 4정책 × 20회 × 최대 4지표이며,
+  **48개 셀(에너지 20 + 지연 20 + AR/VR 프레임드롭 4 + 지터 4)의 평균이 모두 소수점
+  첫째 자리까지 정확히 목표값과 일치**한다(그중 41개는 정수). 예:
+  - energy: Web 1200.0 / 900.0 / 780.0 / 750.0 mJ (Baseline/Fixed/LR/UATimer)
+  - delay: Web 30.0 / 50.0 / 47.0 / 45.0 ms
+  - AR/VR frame drop: 2.5 / 3.2 / 1.8 / 0.5 %
+  - AR/VR jitter: 3.0 / 3.5 / 2.7 / 1.2 ms
 - 셀 내부 산포(SD)는 에너지 2~5 %, 지연 2~4 %로 그럴듯하게 들어가 있으나,
-  **20회 실측 평균이 80개 셀 전부에서 딱 떨어지는 값이 될 확률은 사실상 0**이다.
+  **20회 실측 평균이 48개 셀 전부에서 1자리 소수로 떨어지는 값이 될 확률은 사실상 0**이다.
 - 커밋 이력이 생성 순서를 보여준다.
   - `9fca920` (2026-09-24, author `Claude`): "**Means are unchanged from the prior table;
     only dispersion was added** from the supplied data." → 기존 표의 둥근 평균을 유지한 채

@@ -75,7 +75,7 @@ def main():
             v["BASELINE_DEF"],
         "add the recorded event traces to the repository before submission":
             v["TRACES"],
-        "verify the provenance of the per-run values in \\texttt{data/raw\\_runs.csv}: all 80 cell means equal round target values (e.g., 1200.0~mJ, 30.0~ms, 2.50\\%), so the file appears to have been derived from Table~\\ref{tab:results} rather than measured; replace it with the logged runs, or state that the table is illustrative":
+        "verify the provenance of the per-run values in \\texttt{data/raw\\_runs.csv}: all 48 cell means are exact at one decimal place (e.g., 1200.0~mJ, 30.0~ms, 2.50\\%), so the file appears to have been derived from Table~\\ref{tab:results} rather than measured; replace it with the logged runs, or state that the table is illustrative":
             v["DATA_PROVENANCE"],
     }
 

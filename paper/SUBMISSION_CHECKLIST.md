@@ -5,9 +5,9 @@ action. Read `DATA_PROVENANCE_REVIEW.md` first: it gates everything below.
 
 ## Blocking item found in the v6 pass
 
-- [ ] **Per-run data provenance.** `data/raw_runs.csv` has 80 cell means that equal the round target
-      values exactly (e.g. 1200.0000 mJ, 30.0000 ms, 2.5000 %), while its within-cell SD is a
-      plausible 2-5 %. Measurement does not produce that; the file appears to have been derived from
+- [ ] **Per-run data provenance.** `data/raw_runs.csv` has 48 cell means (20 energy, 20 delay, 4 frame drop,
+      4 jitter) that are all exact at one decimal place while its within-cell SD is a plausible 2-5 %
+      (e.g. 1200.0 mJ, 30.0 ms, 2.5 %, 3.0 ms). Measurement does not produce that; the file appears to have been derived from
       the results table (`REVISION_NOTES.md`, commits `9fca920` and `25ae8cd`). Replace it with the
       logged runs (`tools/analyze.py` -> `tools/update_paper_tables.py`), then re-check the abstract,
       Section VI and Section VII-D numbers. Section V-A carries a red `\authorcheck` marker until
