@@ -62,7 +62,7 @@ P0를 모두 닫고 P1의 절반 이상을 확보하면 Major Revision 진입, P
 | P0-1 | **per-run 측정 데이터 출처 확정**: 실측 로그로 `data/raw_runs.csv` 교체 → `tools/analyze.py` → `tools/update_paper_tables.py` → 초록/§VI/§VII-D 숫자 확인 | 값이 조작으로 판명되면 그 자체로 desk reject·윤리 문제 (`DATA_PROVENANCE_REVIEW.md`) | 저자(측정 로그) / 도구는 준비됨 | **대기** (원고에 `\authorcheck` 경고 삽입) |
 | P0-2 | **`\authorcheck` 15곳 해결** | 빨간 표시가 남은 원고는 투고 불가. `paper/PLATFORM_SPECS.md` → `tools/fill_specs.py` | 저자(사실) / 도구 준비됨 | **대기** |
 | P0-3 | **측정 정의 보강**: 관리 대상 저전력 상태, 이벤트 종류·지연 측정 경로, 워크로드별 측정 윈도 길이, baseline 실체 | M2·M3·M9의 공통 원인. 리뷰어가 표를 신뢰하는 전제 | 저자 확인 후 §V-A/§V-B 문장 확정 | **대기** |
-| P0-4 | **Ablation**: (a) EWMA만 (b) +모드 스케일 (c) +break-even floor (d) +inhibit 각각 제거 | M1. 제목의 "Context-Aware"와 §I 기여 2번을 실험으로 지탱하는 유일한 방법 | 저자(새 실험) — 프로토콜은 §5에 제안 | **없음** |
+| P0-4 | **Ablation** (실행 스크립트 준비됨: `ABLATION_PROTOCOL.md`, `tools/run_ablation.py`): (a) EWMA만 (b) +모드 스케일 (c) +break-even floor (d) +inhibit 각각 제거 | M1. 제목의 "Context-Aware"와 §I 기여 2번을 실험으로 지탱하는 유일한 방법 | 저자(새 실험) — 프로토콜은 §5에 제안 | **없음** |
 | P0-5 | **선행 4쪽 논문 공개**: 게재/심사 상태, 확장 내용(신규 실험·분석·결과), 원고 내 인용 | D3. IEEE 중복 투고·표절 스크리닝 | 저자 | **대기** |
 | P0-6 | **통계 설계 명시**: run 순서(교차/랜덤화), 페어링 단위, 15개 비교 다중성 처리, 검정 단위(워크로드별) | M5. 통계 리뷰어가 반드시 확인 | 저자 1문장 + §V-C 반영 | **대기** |
 
