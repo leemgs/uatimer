@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Inject freshly computed tables into paper/main.tex.
 
-Reads results/table_results.tex and results/table_reductions.tex (produced by
-tools/analyze.py) and replaces the bodies of Table V (tab:results) and
-Table VI (tab:derived) in paper/main.tex, and updates the "n=NN" in the
-Table V caption.
+Reads results/table_results.tex (produced by tools/analyze.py) and replaces the
+body of the results table (tab:results) in paper/main.tex, and updates the
+"n=NN" in its caption. results/table_reductions.tex is archived next to the
+figures but is no longer typeset as a separate table: the reduction percentages
+are quoted in the results text, so that the manuscript stays within the IEEE
+IoT-J eight-page allowance.
 
     python tools/analyze.py data/raw_runs.csv     # regenerate results/*.tex
     python tools/update_paper_tables.py           # inject into main.tex
 
-It only touches the two table bodies and the caption's n; the surrounding
-prose (e.g. mentions of "twenty runs") is left for you to check if the run
-count changed. Prints a reminder of those spots.
+It only touches the table body and the caption's n; the surrounding prose
+(e.g. mentions of "twenty runs") is left for you to check if the run count
+changed. Prints a reminder of those spots.
 
 SPDX-License-Identifier: Apache-2.0
 """
@@ -20,7 +22,6 @@ import re, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEX = os.path.join(ROOT, "paper", "main.tex")
 RES = os.path.join(ROOT, "results", "table_results.tex")
-RED = os.path.join(ROOT, "results", "table_reductions.tex")
 
 
 def body(path, start_marker, stop=r"\bottomrule"):
@@ -51,32 +52,33 @@ def swap(tex, first_row_prefix, new_body):
 
 
 def main():
-    for p in (RES, RED):
-        if not os.path.exists(p):
-            sys.exit(f"missing {p}; run tools/analyze.py first")
+    if not os.path.exists(RES):
+        sys.exit(f"missing {RES}; run tools/analyze.py first")
 
     tex = open(TEX, encoding="utf-8").read()
 
-    # Table V: rows begin at the first data row.
+    # tab:results: rows begin at the first data row.
     res_body = body(RES, "Web Browsing & Baseline")
     if "Web Browsing & Baseline" not in tex:
-        sys.exit("Table V anchor not found in main.tex")
-    tex = swap(tex, "Web Browsing & Baseline", res_body)
+        sys.exit("tab:results anchor not found in main.tex")
 
-    # Table VI: rows begin at "Web browsing &".
-    red_body = body(RED, "Web browsing &")
-    if "Web browsing &" not in tex:
-        sys.exit("Table VI anchor not found in main.tex")
-    tex = swap(tex, "Web browsing &", red_body)
+    # Only rewrite when the generated rows differ, so a no-op run leaves the
+    # file (and its git state) untouched.
+    a = tex.index("Web Browsing & Baseline")
+    b = tex.index(r"\bottomrule", a)
+    current = tex[a:b].rstrip("\n")
+    if current != res_body.rstrip("\n"):
+        tex = swap(tex, "Web Browsing & Baseline", res_body)
 
-    # Caption n=NN
     n = detect_n(RES)
     if n:
         tex = re.sub(r"\(Mean \$\\pm\$ 95\\% CI, \$n=\d+\$\)",
                      rf"(Mean $\\pm$ 95\\% CI, $n={n}$)", tex)
 
     open(TEX, "w", encoding="utf-8").write(tex)
-    print(f"Injected Table V and Table VI (n={n}) into paper/main.tex.")
+    print(f"Injected tab:results (n={n}) into paper/main.tex.")
+    print("results/table_reductions.tex is archived but not typeset; the "
+          "reduction percentages in Section VI-A are quoted in the prose.")
     print("If the run count changed, also check these prose spots for the old "
           "number:")
     print("  - Methodology: 'repeated twenty times', '$n=20$', Bonferroni "
