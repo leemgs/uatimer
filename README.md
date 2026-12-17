@@ -16,7 +16,7 @@ performs the actual low-power transition.
 
 | Item | Status |
 |---|---|
-| Portable policy core (Algorithm 1; Eqs. 3, 6, 7) | ✅ `src/uatimer.c`, `include/uatimer.h` |
+| Portable policy core (Algorithm 1; Eqs. 3, 5, 6) | ✅ `src/uatimer.c`, `include/uatimer.h` |
 | Linux `epoll`/`timerfd` backend | ✅ `src/platform_linux.c` |
 | Lightweight linear-regression baseline (§IV-C) | ✅ `src/lr_baseline.c` |
 | Trace-driven functional harness | ✅ `src/replay.c` |
@@ -80,7 +80,7 @@ policy core compiles unchanged.
 ## Mapping to the manuscript
 
 - **Eq. (3)** exponential-average update → `ua_on_event()`
-- **Eqs. (6)–(7)** `T_eff = clip(rho_m * T_hat, T_min, T_max)` → `ua_effective_threshold()`, `ua_mode_scale()`
+- **Eqs. (5)–(6)** `T_eff = clip(rho_m * T_hat, T_min, T_max)` → `ua_effective_threshold()`, `ua_mode_scale()`
 - **Eq. (1)/(2)** break-even floor → enforced in `ua_effective_threshold()`
 - **Table II** operating modes → `ua_config_default()`
 - **Algorithm 1** event-driven control → `ua_on_event`/`ua_set_mode`/`ua_on_expiry`

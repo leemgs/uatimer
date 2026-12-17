@@ -2,7 +2,7 @@
  * test_uatimer.c - Unit tests for the UATimer policy core.
  *
  * Verifies the properties the manuscript states: EWMA convergence
- * (Eq. 4), mode ordering (Proposition 1), the break-even floor (Eq. 2),
+ * (Eq. 3), mode ordering (Proposition 1), the break-even floor (Eq. 2),
  * and the latency-critical inhibit. Exits non-zero on any failure.
  *
  * SPDX-License-Identifier: Apache-2.0
@@ -32,7 +32,7 @@ int main(void)
         ua_timer_t t; ua_init(&t, &cfg, 0);
         ua_ms_t star = 4000, clk = 0;
         for (int i = 0; i < 40; i++) { clk += star; ua_on_event(&t, &plat, clk); }
-        CHECK(fabs(t.t_hat - (double)star) < 1.0, "EWMA converges to t* (Eq. 4)");
+        CHECK(fabs(t.t_hat - (double)star) < 1.0, "EWMA converges to t* (Eq. 3)");
     }
 
     /* 2. Mode ordering: rho_energy < rho_balanced < rho_latency (Prop. 1). */

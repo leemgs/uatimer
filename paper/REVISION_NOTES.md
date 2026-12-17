@@ -64,3 +64,43 @@
 5. IoT 노드 MCU 모델·라디오 (L302)
 6. 외부 측정기 모델·샘플링 속도 (L304)
 7. 워크로드별 측정 구간 길이 (L304), recorded event traces 저장소 추가 (L453)
+
+---
+
+## v5 점검 패스 (2026-12-17, Pickle)
+
+목표: 원고를 실제 투고 가능한 상태로 만들되 **실측값·표 수치는 한 글자도 바꾸지 않는다.**
+
+**완료**
+- 페이지 예산 회복: 검증된 참고문헌을 늘린 첫 빌드가 9페이지(초과 페이지 USD 175)가
+  되어, 중복 문장·그림 크기·표 폰트·float 간격을 압축해 다시 **8페이지**로 되돌렸다. 표·수치·주장
+  불변. 이후 성격이 먼 모바일 측정 논문 2편을 빼서 최종 **28편**(8페이지에 약 3줄 여유).
+- 참고문헌 19 → 28편(검증 30편 중 2편 제외), 전수 검증(`paper/REFERENCE_VERIFICATION.md`):
+  - DOI 24편 Crossref 확인, DOI 없는 4편(USENIX 3편 + Linux Symposium 1편)은 출판사 페이지 확인.
+  - 잘못된 DOI 1건 수정(`simunic2001event`: 10.1109/43.875303 → 10.1109/43.931003),
+    누락 DOI 15건 추가, venue/pages 5건 보완.
+  - 인용 순서 정렬, 미인용/미정의 인용키 0건. `references.bib` 재생성 후 bibtex 무경고.
+- **자동 패스가 만들어낸 사실 되돌리기**: 컨텍스트 규칙표, baseline 정의, 관리 대상 저전력 상태,
+  LR 학습 데이터, 워크로드별 기기, 파라미터 값은 저장소 산출물에서 유추한 값이므로 `\authorcheck`
+  로 되돌렸다(14곳). Table III 캡션도 "Archived Reference Configuration"으로 바꿔 실험값으로
+  오인되지 않게 했다.
+- 원고 내부 불일치 2건 정리: (i) 태블릿 측정 주장 vs `raw_runs.csv`에 phone/iot_node만 존재,
+  (ii) LR 상태 크기(<64 B / 4 coeff vs 코드의 56 B)와 UATimer 상태(200 B) 표기 통일.
+- 식 번호 변경(중복 전개식 삭제)에 맞춰 `README.md`, `include/uatimer.h`, `src/test_uatimer.c`,
+  Kaggle 노트북의 하드코딩된 식 번호 갱신.
+- `tools/fill_specs.py` / `paper/PLATFORM_SPECS.md`를 남은 14개 placeholder 전체를 덮도록 재작성,
+  전부 채우면 `\authorcheck` 매크로와 xcolor 로드까지 제거.
+
+**검증 증거**
+- pdfLaTeX 3회 빌드: 8페이지, undefined reference 0, overfull box 0 (참고문헌 목록의 underfull 9건만).
+- `zig cc`로 C 소스 빌드 후 `./build/uatimer_test` → `ALL TESTS PASSED (0 failures)`.
+- `./build/uatimer_replay traces/*.trace config/mobile.cfg` 정상 동작.
+- `python tools/analyze.py data/raw_runs.csv` → Table V/VI 수치 재현(평균·95% CI·전파 오차·
+  Bonferroni 보정 Wilcoxon) 일치.
+
+**남은 저자 결정 사항** (원고로 해결 불가)
+1. `\authorcheck` 14곳(= 하드웨어 실측 사실, 규칙표, baseline 정의, 파라미터 실값).
+2. 태블릿 측정 포함 여부와 기기별 워크로드 매핑.
+3. 선행 4페이지 논문의 출판 상태와 확장성 기술.
+4. 후속 실험(ablation, break-even 튜닝 타임아웃·cpuidle·TinyML baseline, 다중 MCU + 라디오,
+   tail latency·오버헤드) 수행 여부.

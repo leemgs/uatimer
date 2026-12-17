@@ -5,7 +5,7 @@
  * "UATimer: Lightweight Context-Aware Power Management for Heterogeneous
  * IoT Systems". The policy maintains an exponential-average idle estimate
  * (Eq. 3), scales it per context-selected mode and clips it to a
- * break-even floor and an upper bound (Eqs. 6-7), and exposes an inhibit
+ * break-even floor and an upper bound (Eqs. 5-6), and exposes an inhibit
  * flag for latency-critical sessions. It contains no OS-specific code: a
  * platform adaptation layer supplies timestamps and calls suspend().
  *
@@ -102,10 +102,10 @@ void ua_set_mode(ua_timer_t *t, const ua_platform_t *plat, ua_mode_t mode);
 bool ua_on_expiry(ua_timer_t *t, const ua_platform_t *plat,
                   ua_ms_t now_ms, bool has_pending);
 
-/* Recompute t_eff = clip(rho_m * t_hat, t_min^(m), t_max) (Eqs. 6-7). */
+/* Recompute t_eff = clip(rho_m * t_hat, t_min^(m), t_max) (Eqs. 5-6). */
 ua_ms_t ua_effective_threshold(const ua_timer_t *t);
 
-/* Scale factor rho for a given mode (Eq. 7). Exposed for testing. */
+/* Scale factor rho for a given mode (Eq. 6). Exposed for testing. */
 double ua_mode_scale(const ua_config_t *cfg, ua_mode_t mode);
 
 #ifdef __cplusplus
