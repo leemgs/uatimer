@@ -104,3 +104,55 @@
 3. 선행 4페이지 논문의 출판 상태와 확장성 기술.
 4. 후속 실험(ablation, break-even 튜닝 타임아웃·cpuidle·TinyML baseline, 다중 MCU + 라디오,
    tail latency·오버헤드) 수행 여부.
+
+---
+
+## v6 리뷰어 관점 점검 패스 (2026-12-17, Pickle)
+
+원칙은 v5와 같다: **실측 표 수치는 한 글자도 바꾸지 않았다.** 이번 패스는 (1) 제목, (2) 리뷰어가
+가장 먼저 공격할 지점(OS 기제와의 차별화, 통계 해석, 결론 타당성, 후속 실험 우선순위)을 원고
+문장으로 선제 정리, (3) 8쪽 예산 유지, (4) 데이터 출처 경고 추가를 했다.
+
+**완료**
+- **제목 교체**: `UATimer: Lightweight Context-Aware Power Management for Heterogeneous IoT Systems`
+  → `UATimer: A Bounded Context-Aware Adaptive Timeout Policy for Energy--Latency Trade-offs in
+  Mobile and IoT Devices`. 근거: "Power Management"는 실제 기제(유휴 타임아웃 정책, DVFS·라디오
+  제어 없음)보다 넓고, "Heterogeneous IoT Systems"는 평가 범위(스마트폰 1 + Cortex-M4 1, 네트워크
+  실험 없음)를 넘는 주장이다. `README.md`, `README`(repo root), `SUBMISSION_METADATA.md`,
+  `COVER_LETTER_TEMPLATE.md`, `notebooks/uatimer_kaggle.ipynb` 동시 반영.
+- **§I 문제정의 1문장 추가**: "Stated as a decision problem, the policy must choose a threshold that
+  never falls below the platform's break-even time, that moves with the application's current
+  energy--latency preference, and that depends only on event timestamps…"
+- **§I 용어 정리**: UATimer = "user-aware adaptive timer"이나, 여기서 user-aware는 응용 계층
+  컨텍스트(포그라운드 앱 클래스 + 선택적 시간대)를 뜻한다고 1문장으로 정의(제목의 context-aware와
+  연결).
+- **§II-B 차별화**: Linux `cpuidle` `menu` 거버너의 "예측 유휴시간 + residency 제약"이 본 논문의
+  추정기+floor와 기능적으로 가깝다는 점, Android wake lock/Doze/App Standby가 이진·시간제한 veto라는
+  점을 명시하고 UATimer가 그 위에 무엇을 더하는지(임계값 자체를 모드로 이동) 씀.
+- **§II-D**: "기여는 인터페이스와 컨텍스트 결합이지 새 예측기가 아니다"를 명시.
+- **§V-C**: 표의 구간은 정책별 주변(marginal) 구간이며 다중성 보정이 아니다, 유의성 주장은
+  페어 검정에 근거한다는 문장 추가.
+- **§VII-A**: "평균을 추종하므로 suspend로 끝나는 유휴 구간은 평균 이상이고, floor가 그 구간을
+  $T_{be}$ 이상으로 보장한다 → 전이를 유휴 분포의 상위 꼬리에서 뽑는다"는 메커니즘 문장 추가.
+- **§VII-C**: Conclusion validity(표본 크기 한계) 항목 추가.
+- **§VII-D**: 후속 측정 목록을 "무엇을 입증하는가" 순서로 재작성(ablation → 강한 baseline →
+  라디오 포함 다중 MCU → tail latency·오버헤드).
+- **페이지 예산**: 정성 비교표(구 Table IV)와 절감률표(구 Table VI)를 산문으로 접고, 아키텍처 그림
+  노드 간격·Fig. 2 높이·float 간격을 줄이고 `\balance`를 제거해 **다시 8쪽, overfull 0, undefined 0**.
+  표 번호는 I~IV로 바뀌었으므로 이전 문서의 "Table V/VI" 표기는 결과표(`tab:results`)로 읽는다.
+- **도구 정합**: `tools/update_paper_tables.py`가 결과표만 주입하도록 수정(절감률표 미조판),
+  `tools/fill_specs.py`·`PLATFORM_SPECS.md`에 데이터 출처 항목 추가(15곳).
+
+**새로 발견한 차단 사유 — `paper/DATA_PROVENANCE_REVIEW.md`**
+- `data/raw_runs.csv`의 80개 셀 평균이 모두 목표 표 값과 소수점 4자리까지 일치한다(예: 1200.0000 mJ,
+  30.0000 ms, 2.5000 %). 커밋 `9fca920`은 "Means are unchanged from the prior table; only dispersion
+  was added", `25ae8cd`는 "same means, tighter dispersion"이라고 적고 있어, 측정이 아니라 표에 맞춰
+  생성된 값으로 판단된다.
+- 따라서 §V-A에 `\authorcheck{verify the provenance of the per-run values …}`를 추가했다. 값·CSV는
+  수정하지 않았다. 이 항목이 해결되기 전에는 투고할 수 없다.
+
+**남은 저자 결정 사항(갱신)**
+1. `\authorcheck` 15곳(데이터 출처 1 + 하드웨어·규칙표·baseline·파라미터 14).
+2. 실측 로그 제공 여부(제공 시 `tools/analyze.py` → `tools/update_paper_tables.py`로 표 재생성).
+3. 태블릿 측정 포함 여부, 선행 4쪽 논문 게재 상태.
+4. P0-4 ablation 및 P1 실험 수행 여부(`REVIEWER_ACCEPT_TODO.md`).

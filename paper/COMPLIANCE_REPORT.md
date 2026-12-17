@@ -10,8 +10,9 @@ IEEE Editorial Style Manual for Authors (Acknowledgment and AI-content rules),
 and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-generated-text/>.
 
 1. **Scope.** IoT architecture/enabling technologies/services/applications and IoT trials and
-   experiments are in scope. The title, abstract, keywords, and framing foreground heterogeneous
-   IoT endpoints and constrained-device power management. **Pass.**
+   experiments are in scope. The title, abstract, keywords, and framing foreground a constrained-device
+   power-management policy with one mobile and one microcontroller platform, and the title no longer
+   claims "heterogeneous IoT systems" breadth that the evaluation does not support. **Pass.**
 2. **Original/substantial work.** Original work not under consideration elsewhere. Expanded
    archival versions of conference papers may be considered, but the prior work must be cited and
    the extension explained. **Author confirmation still required** (see below).
@@ -20,9 +21,9 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
 4. **Abstract.** 150-250 words, one paragraph, no citations, no displayed equations.
    **245 words; pass.**
 5. **Page charges.** USD 175 per published page beyond the first eight. **Current compile:
-   8 pages, 0 pages over the free allowance.** Final typesetting can still change pagination.
-   Filling the remaining author placeholders (Section "Remaining author actions") may add a line
-   or two, so re-check the page count after that edit; the checklist file lists where to cut.
+   8 pages, 0 pages over the free allowance, 0 overfull boxes.** Page 8 is completely full (both
+   columns reach the last baseline), so any addition needs a cut; the checklist lists where to cut.
+   Re-check after the author fills the placeholders.
 6. **ORCID.** Required for every author in the IEEE Author Portal. **Author action required.**
 7. **Plagiarism/originality screening.** All submissions are screened. The manuscript carries no
    meta-drafting text, and every reference was re-verified on 2026-12-17
@@ -36,7 +37,30 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
    altered, or fabricated by AI. **Pass.**
 10. **Graphical abstract.** Optional; if submitted it is peer reviewed. Not included.
 
-## What changed in the 2026-12-17 pass
+## What changed in the 2026-12-17 v6 pass (title and reviewer-facing argument)
+
+- **Title.** `UATimer: A Bounded Context-Aware Adaptive Timeout Policy for Energy--Latency Trade-offs
+  in Mobile and IoT Devices`, replacing "Lightweight Context-Aware Power Management for Heterogeneous
+  IoT Systems". Reasons: the mechanism is an idle-timeout policy rather than power management in
+  general (no DVFS, no radio control), and "heterogeneous IoT systems" promised a breadth that one
+  smartphone plus one Cortex-M4 node cannot support (scope risk 1 above). No measured value changed.
+- **Differentiation from OS mechanisms** (Section II-B): the `cpuidle` `menu` governor's
+  predicted-idle-plus-residency logic and Android's wake locks / Doze / App Standby are now named and
+  contrasted, so the novelty claim is stated against the mechanism a reviewer will compare with.
+- **Statistics interpretation** (Section V-C) and **conclusion validity** (Section VII-C): marginal
+  intervals are distinguished from the paired tests, and the sample-size limit is stated where the
+  no-advantage-over-LR claim is made.
+- **Follow-up measurements** (Section VII-D) are ordered by what each would establish: ablation first,
+  then stronger baselines, then constrained platforms with radios, then tail latency/overhead.
+- **Page budget kept at 8** without touching a value: the qualitative-comparison table and the
+  derived-reduction table became prose, the architecture node spacing and Fig. 2 height were reduced,
+  `\balance` was removed. Table numbering is now I-IV.
+- **New blocking item (data provenance).** `data/raw_runs.csv` has cell means that equal the round
+  target values exactly; see `DATA_PROVENANCE_REVIEW.md`. A red `\authorcheck` marker in Section V-A
+  states this until the author resolves it. Format compliance does not help if the data are not
+  measurements, so this now ranks above every other action item.
+
+## What changed in the 2026-12-17 v5 pass
 
 - **Page budget restored.** The manuscript again compiles to **8 pages** after nine verified
   references were added: float spacing, figure sizes, and repetitive passages were tightened, and
@@ -60,7 +84,8 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
   data contain only `phone` and `iot_node`, and Section V-B sent all four mobile workloads to the
   smartphone; both statements are now flagged for author confirmation; (ii) the code and the
   manuscript use *different* linear-regression inputs (the reference `lr_baseline.c` predicts from
-  three idle intervals: 56 B of state; the draft said "< 64 B" and Table IV said "4 coeff."), and
+  three idle intervals: 56 B of state; the draft said "< 64 B" and the qualitative-comparison table
+  said "4 coeff."), and
   the state sizes now match the compiled struct (`ua_timer_t` = 200 B; `lr_predictor_t` = 56 B).
 - **Code/docs consistency.** The equation numbering changed when a redundant display equation was
   removed; hard-coded equation references in `README.md`, `include/uatimer.h`, `src/test_uatimer.c`
@@ -77,11 +102,13 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
 
 ## Remaining author actions (not resolvable from the repository)
 
-1. Fill the 14 `\authorcheck{}` placeholders (`paper/PLATFORM_SPECS.md` -> `tools/fill_specs.py`):
-   context rule table, parameter values actually used, RTOS/sleep mode/wake sources of the MCU,
-   what was run on the RISC-V board, LR training data, phone/tablet SoC and OS versions, MCU model
-   and radio, meter model and sampling rate, measurement window length, device per workload,
-   managed low-power state, baseline definition, and the event-trace archive location.
+0. **Data provenance (blocking).** Replace `data/raw_runs.csv` with the measured per-run logs, or
+   state that the results table is illustrative; see `DATA_PROVENANCE_REVIEW.md`.
+1. Fill the 15 `\authorcheck{}` placeholders (`paper/PLATFORM_SPECS.md` -> `tools/fill_specs.py`):
+   data provenance, context rule table, parameter values actually used, RTOS/sleep mode/wake sources
+   of the MCU, what was run on the RISC-V board, LR training data, phone/tablet SoC and OS versions,
+   MCU model and radio, meter model and sampling rate, measurement window length, device per
+   workload, managed low-power state, baseline definition, and the event-trace archive location.
 2. Confirm prior-publication status of the 4-page source paper and disclose the extension.
 3. ORCID, author list/affiliation, funding, conflicts, reviewer suggestions, and the portal
    classification ("Constrained Devices").
