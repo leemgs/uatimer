@@ -29,6 +29,7 @@ actual low-power transition.
 | **Clairvoyant bounds (oracle, oracle at the same delay)** | ✅ `src/simulate.c --only oracle\|oracle_dm`, Table III |
 | **Hyperparameter sweep (λ, α) over the real policy core** | ✅ `tools/sim_campaign.py` → `results/sim_param_sweep.csv` |
 | **Measured policy overhead (state, code size, ns per event)** | ✅ `tools/overhead.c`, `tools/elf_size.py`, `tools/measure_overhead.sh` → `paper/OVERHEAD.md` |
+| **Provenance check on a power log (synthetic vs measured)** | ✅ `tools/check_log_provenance.py` |
 | Unit tests for the paper's stated properties | ✅ `src/test_uatimer.c` |
 | Synthetic (modeled) power profiles used by the simulator | ✅ `data/synthetic_profiles/` |
 | Campaign driver → every table and figure of the paper | ✅ `tools/sim_campaign.py` |
@@ -79,6 +80,29 @@ Rebuild the PDF afterwards:
 ```sh
 cd paper && pdflatex main.tex && pdflatex main.tex
 ```
+
+## Checking the provenance of a power log
+
+`tools/check_log_provenance.py` takes a CSV log with `timestamp_s` and `power_mw`
+columns and reports whether it carries the construction-level signature of this
+repository's synthetic profiles. It exists so that a modeled series cannot drift
+back into a paper or a dataset as a measured one.
+
+```sh
+tools/check_log_provenance.py LOG.csv            # verdict, evidence, flags
+tools/check_log_provenance.py --sweep LOG.csv    # how far each cue sits from its threshold
+tools/check_log_provenance.py --json LOG.csv     # machine-readable
+```
+
+Exit status is 1 when a log is rejected, 0 when no synthetic evidence is found,
+2 on error. The structural cues (share of power variance above 5 Hz; sign of the
+lag-1 autocorrelation of first differences) use no metadata and no absolute power
+level; the design-target cue compares the window integral with the documented
+profile energies, and the mobile-power cue is reported on its own axis so that
+the domain-size shortcut cannot be mistaken for a structural result. Section VII-C
+of the manuscript reports the 12-case check this tool was evaluated on; the case
+data itself is third-party measured data with unconfirmed licences and is not
+redistributed here.
 
 ## Using the policy in an application
 

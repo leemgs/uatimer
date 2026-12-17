@@ -29,3 +29,4 @@ results/*
 !results/overhead_env.txt
 notebooks/.ipynb_checkpoints/
 notebooks/uatimer_out/
+__pycache__/

@@ -1,5 +1,34 @@
 # Revision notes
 
+## 2026-12-17 (fourth pass) — public measured references and a provenance checker
+
+- **New tool `tools/check_log_provenance.py`** (standard library only): given a power log with
+  `timestamp_s,power_mw`, it reports whether the log carries the construction-level signature of this
+  repository's synthetic profiles. Three cue families are reported separately because they generalize
+  differently: structural and scale free (S1 share of power variance above 5 Hz, S2 sign of the lag-1
+  autocorrelation of first differences, S3 exact uniform grid as corroboration only), design-target match
+  (D1 window integral against 750/1800/290 mJ), and domain magnitude (P1 implausibly low mobile power).
+  Exit status 1 on rejection, 0 otherwise, 2 on error; `--json`, `--features`, `--sweep`.
+- **Blind check, 12 cases (6 synthetic L1/L2, 6 measured controls), 6/6 and 6/6.** Detection code reads
+  only `test_inputs/case_*.csv` (a path guard refuses the manifest, README and template). The measured
+  controls are Monsoon Power Monitor segments of a Galaxy smartphone in a screen-max 5G RRC loop
+  (SIGCOMM'21 artifact) and two Nordic PPK2 nRF9151 runs (Zenodo 24407093). The case data is third-party
+  material with unconfirmed licences and is **not** committed; only the tool is.
+- **§VII-C now compares the modeled levels with those public measurements and states the gap:** mobile
+  controls 2.3–3.2 W (2.5–3.1 W over the four segments used) against modeled 60/150 mW, IoT controls
+  41.7/138.0 mW against modeled 29 mW, i.e. 17–50× and 1.4–4.8×, so no single rescaling reconciles the
+  set. The same paragraph reports the separability result and its limit (thresholds fixed after
+  inspecting the same twelve cases; a 1 kHz statistic; two devices; six cases per class).
+- **Sampling-rate caveat recorded, not hidden:** on this repository's own 5 kHz profiles S1 does not fire
+  (share 0.12–0.40) while S2 and D1 still reject all three files; the paper names the test as a 1-kHz
+  result and the tool's docstring carries the same caveat.
+- **Page budget:** the added paragraph was paid for by folding redundant sentences in §I, §II-C, §III-C,
+  §V-B/D/E, §VI-B, §VII-B/D, by dropping the §I roadmap sentence, by reducing Fig. 2 height 3.0 → 2.5 cm,
+  and by trimming figure/table caption skips. **Rebuild: 8 pages, overfull 0, undefined 0, abstract 241
+  words** (`pdflatex` ×2, TinyTeX). No claim and no number was removed.
+- **Unit tests:** `build/uatimer_test` 12/12 pass (sources untouched; no compiler in this environment, so
+  the existing binary was run against unchanged `src/`).
+
 ## 2026-12-17 (third pass) — duty-cycled mode ($\rho_m\to0$) for periodic sensing
 
 - **New policy mode in the core:** `UA_MODE_DUTY` with `rho_m = 0` (`ua_mode_cfg_t.immediate`), the

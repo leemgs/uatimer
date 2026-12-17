@@ -270,7 +270,7 @@ def write_tables(cell, abl_records, summary_records, n_runs):
         "%         cross=clairvoyant at UATimer's mean delay",
         "\\begin{tikzpicture}",
         "\\begin{axis}[",
-        "    width=\\columnwidth, height=3.0cm,",
+        "    width=\\columnwidth, height=2.5cm,",
         "    xlabel={Mean event delay (ms)}, ylabel={Idle-state energy / baseline},",
         "    xmin=-6, xmax=132, ymin=0.0003, ymax=1.5, ymode=log,",
         "    grid=major, grid style={gray!22},",
