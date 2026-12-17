@@ -1,5 +1,16 @@
 # IEEE Internet of Things Journal — 리뷰어 보고서 (모의 심사)
 
+> **SUPERSEDED (2026-12-17, third pass).** This mock review was written against **v3** of the
+> manuscript, which still carried the withdrawn measurement claims (smartphone/tablet/Cortex-M4,
+> 20.5--37.5 % savings, "Lightweight Context-Aware Power Management for Heterogeneous IoT
+> Systems"). Those claims no longer exist: the dataset behind them was found not to be measurement
+> data, the manuscript now reports a modeled trace-driven evaluation with no device measured, and
+> every number in the text comes from the released simulator. The M1--M10 items below are kept for
+> the record; **the current state of each is in `REVIEWER_ACCEPT_TODO.md`** (section 9 for the
+> 2nd pass, section 10 for the 3rd pass, which closes the baseline, hyperparameter-sensitivity and
+> overhead items). Do not quote numbers from this file.
+
+
 **원고:** UATimer: Lightweight Context-Aware Power Management for Heterogeneous IoT Systems
 **검토 대상:** `paper/main.tex` (v3, 8페이지)
 **권고:** **Major Revision** (현재 형태로는 Reject에 가까운 Major Revision)
