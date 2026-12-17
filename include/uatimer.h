@@ -2,8 +2,8 @@
  * uatimer.h - User-Aware Adaptive Timer: portable power-management policy core.
  *
  * This header declares the platform-independent policy described in
- * "UATimer: Lightweight Context-Aware Power Management for Heterogeneous
- * IoT Systems". The policy maintains an exponential-average idle estimate
+ * "UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy-Latency
+ * Trade-offs on Mobile and IoT Devices". The policy maintains an exponential-average idle estimate
  * (Eq. 3), scales it per context-selected mode and clips it to a
  * break-even floor and an upper bound (Eqs. 5-6), and exposes an inhibit
  * flag for latency-critical sessions. It contains no OS-specific code: a

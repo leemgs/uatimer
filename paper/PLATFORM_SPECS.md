@@ -1,7 +1,7 @@
 # 플랫폼 사양 기입 양식 (논문의 마지막 빈칸)
 
 논문 `main.tex`에는 저자만 알 수 있는 하드웨어/측정 사실이 빨간색
-`\authorcheck{...}`로 남아 있습니다(현재 15곳). 아래 `TODO`를 **실제 값으로
+`\authorcheck{...}`로 남아 있습니다(현재 16곳). 아래 `TODO`를 **실제 값으로
 바꾼 뒤** `python tools/fill_specs.py`를 실행하면 논문에 자동으로 채워지고
 빨간 표시와 `\authorcheck` 매크로가 함께 사라집니다.
 
@@ -21,6 +21,9 @@ PARAMS: the values used were $\lambda=0.5$, $\alpha=0.5$, $\hat T_0=1$~s, $T_{be
 PHONE_SOC: TODO            # 예: Qualcomm Snapdragon 8 Gen 2
 PHONE_ANDROID: TODO        # 예: 14
 PHONE_KERNEL: TODO         # 예: 5.15
+
+# 3b) Android 통합 (§IV-A, "On Android, " 뒤에 들어감; 저장소에는 Linux 어댑터만 있음)
+ANDROID_IMPL: TODO         # 예: a user-space daemon observes input and wakelock activity through ... and requests suspend through ... (실제 구현을 기술)
 
 # 4) 태블릿 (측정에 포함되지 않았다면 이 문장을 지우라는 안내까지 함께 사라집니다)
 TABLET: TODO               # 예: 그 문장을 남길 경우: we additionally deployed the policy on it as a portability check   /  측정이 없으면 문장 삭제

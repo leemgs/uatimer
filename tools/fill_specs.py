@@ -57,6 +57,8 @@ def main():
             f", where we ran {v['RISCV_CHECK']}",
         "state the workload(s) the samples came from and whether one model was fitted per workload":
             v["LR_TRAIN"],
+        "describe the Android integration actually used (daemon, event hooks, permissions); the archived repository contains only the Linux adaptation layer":
+            v["ANDROID_IMPL"],
         "SoC model, Android and kernel versions":
             f"({v['PHONE_SOC']}, Android {v['PHONE_ANDROID']}, kernel {v['PHONE_KERNEL']})",
         "confirm whether the tablet contributed measurements; if so, add them to Table~\\ref{tab:results}; otherwise delete this sentence":
