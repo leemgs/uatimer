@@ -265,3 +265,23 @@ P0-4 ablation 있음? ── 예 ──> Major Revision 이상 진입 가능
 | H1만 닫음 | 실기 1회 캘리브레이션 | Major Revision → 수정 후 Accept 가능권 |
 | H1 + (H3 또는 H6) | 실기 + 경쟁 baseline 또는 라디오 워크로드 | Accept 권고 가능 |
 | H1…H7 전부 | 실기 + 실트레이스 + 다플랫폼 + 배터리 | Strong Accept 권고 |
+
+---
+
+## 11. 2026-12-18 5차 패스 — IoT-J 스코프 프레이밍과 리뷰어 관점 보강
+
+이번 패스는 **새 실험이나 새 수치 없이** 이미 확보된 증거를 IoT-J 독자·리뷰어가 읽는 순서로 다시 배치했다.
+(상세 변경 내역: `REVISION_NOTES.md` 2026-12-18 항목)
+
+| 지적 | 이전 상태 | 이번 조치 | 상태 |
+|---|---|---|---|
+| **D2 범위(scope)** — "이기종 IoT를 표방하나 실측 범위가 좁다" | 제목 변경으로 절반만 해소 | 초록·§I·§II-D·§VII에서 기여를 **"이기종 IoT·모바일 단말의 유휴 구간을 단일 경량 C 상태머신(232 B 상태, 880 B Cortex-M4 Thumb, 3.73 ns/event)으로 제어하는 시스템 계층 타임아웃 정책"**으로 명시. 이기종성은 Table I의 break-even time(2/120/226 ms)과 suspend power 633배 차이로만 정량화(새 측정 없음) | **원고 수준 닫힘**. 실기·라디오 다양화(H1·H6)는 여전히 필요 |
+| **M1 기여 설득력** — "고정/선형 예측이 왜 실패하는가" | ablation 수치만 제시 | §VII-A에 물리적 직관 3단: (i) 단일 파라미터 대 두 시간규모, (ii) ρ_m=0이 주기 스트림에서 이기면서 다른 워크로드를 해치지 않는 이유(라벨이 ρ_m을 고르므로 browsing은 ρ_m=1, AR/VR은 inhibit 유지, Table IV의 A3−duty 행이 불변), (iii) 풋프린트의 배포 의미 | **닫힘(원고)** |
+| **3-way 비교(Adaptive vs Duty-cycled vs Offline bound)** | 표에 흩어져 있음 | §VII-A에 3,986.9 / 6.0 / 4.8 mJ로 한 문단에 정리, 잔차가 정확히 주기당 `T_be`임을 명시 | **닫힘(원고)** |
+| **§VII-C가 변명처럼 읽힘** | "Threats to Validity" 단일 문단 | **"Evidence Boundaries and Threats to Validity"**로 재구성: (i) 이론 → (ii) 구현 실측 → (iii) 결정론적 C 엔진(재생성 가능) → (iv) 엔진이 못 주는 것(스케일). 공개 실측 대조군(17–50×, 1.4–4.8×)은 그대로 두고 "동일 트레이스를 하드웨어에서 재생하면 Table I의 네 스칼라만 교체된다"는 다리로 마무리 | **닫힘(원고)** |
+| **P2-3 용어·기호 일관성** | duty/duty-cycled/duty-gated 혼용, 3.7 vs 3.73 ns | 전부 **duty-cycled**로 통일, `UA_MODE_*` 열거자를 §III-D에 1회 명시, 3.73 ns로 통일, Table I 모드 순서 표기, Table III 캡션 자기완결화, Fig. 1 캡션 축약 | **닫힘** |
+| 형식 | 8쪽/Overfull 0/초록 245 | **8쪽, Overfull 0, Undefined 0, 초록 246단어**, C 테스트 12/12 | **유지** |
+
+### 11.1 이번 패스가 건드리지 않은 것
+- `results/`, `traces/`, `data/`, `src/`, `config/` 는 무변경(수치·코드 불변). 원고 산문만 수정.
+- H1(실기 측정)·H2(선행 논문 공개)·H3(OS baseline)·H4–H8 은 그대로 남아 있다(§10.2).

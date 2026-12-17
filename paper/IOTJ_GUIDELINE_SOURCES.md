@@ -1,6 +1,6 @@
 # IEEE Internet of Things Journal submission sources checked
 
-Checked: 2026-09-24, re-checked: **2026-12-17**
+Checked: 2026-09-24, re-checked: **2026-12-17**, re-checked after the fifth pass: **2026-12-18**
 
 1. IEEE Internet of Things Journal - Guidelines for Authors
    <https://ieee-iotj.org/guidelines-for-authors/>
@@ -39,14 +39,18 @@ Checked: 2026-09-24, re-checked: **2026-12-17**
    <https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/authoring-tools-and-templates/tools-for-ieee-authors/>
    - LaTeX Analyzer, Reference Preparation Assistant, PDF Checker (run these before upload)
 
-6. Cross-document check performed for this submission (2026-12-17, third pass)
-   - Compiled `paper/main.tex` with pdfLaTeX (TeX Live 2025, three passes): **8 pages**, i.e. no
-     page charge; **0 overfull boxes**, **0 undefined references or citations**; abstract
-     **245 words**, one paragraph, no citations and no displayed equations.
+6. Cross-document check performed for this submission (2026-12-17, third pass; re-run after the
+   fifth pass on 2026-12-18)
+   - Compiled `paper/main.tex` with pdfLaTeX (TinyTeX, TeX Live 2026, two to three passes): **8 pages**,
+     i.e. no page charge; **0 overfull boxes**, **0 undefined references or citations**; abstract
+     **246 words**, one paragraph, no citations and no displayed equations.
    - Resolved every DOI in the reference list through Crossref (`REFERENCE_VERIFICATION.md`).
    - Acknowledgment names both AI systems, the sections involved and the level of use (item 2/3),
      and states that no reported number was produced by a model.
    - Page budget held while adding evidence (clairvoyant bounds, hyperparameter sweep, measured
-     overhead); see `COMPLIANCE_REPORT.md`, third pass.
+     overhead, fifth-pass IoT-J framing); see `COMPLIANCE_REPORT.md` and `REVISION_NOTES.md`.
+   - Scope statement: abstract, §I, §II-D and §VII now frame the contribution as a system-layer
+     idle-timeout policy for heterogeneous IoT/mobile endpoints with one 232 B state machine; the
+     evaluation scope (three modeled workloads, no device measured) is stated in §V and §VII-C.
    - Not yet closed, and not a format matter: prior-publication disclosure (item 2) and ORCID
      (item 1) need the author; see `REVIEWER_ACCEPT_TODO.md` §10.2.

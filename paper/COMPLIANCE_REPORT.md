@@ -27,7 +27,7 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
 3. **Format.** IEEE double-column journal style (`IEEEtran`, journal mode). **Pass** (verified by
    compiling with pdfLaTeX on 2026-12-17).
 4. **Abstract.** 150-250 words, one paragraph, no citations, no displayed equations.
-   **245 words; pass.**
+   **246 words; pass** (fifth pass, 2026-12-18: abstract re-framed for IoT-J scope; still one paragraph, no citations, no displayed equations).
 5. **Page charges.** USD 175 per published page beyond the first eight. **Current compile:
    8 pages, 0 pages over the free allowance, 0 overfull boxes.** Page 8 is completely full (both
    columns reach the last baseline), so any addition needs a cut; the checklist lists where to cut.
@@ -143,7 +143,7 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
 
 ## What changed in the 2026-12-17 third pass (evidence, not format)
 
-The manuscript stayed at **8 pages, 0 overfull boxes, 0 undefined references, 245-word abstract**
+The manuscript stayed at **8 pages, 0 overfull boxes, 0 undefined references, 245-word abstract** (246 words after the fifth pass)
 while the following were added; the page budget was held by compressing prose, folding the
 operating-mode table into the text, omitting the browsing rows of the ablation table (all five
 conditions coincide there; the values remain in `results/sim_ablation.csv`) and shrinking Fig. 1.

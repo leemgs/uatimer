@@ -1,5 +1,68 @@
 # Revision notes
 
+## 2026-12-18 (fifth pass) — IoT-J scope framing and reviewer-level tightening
+
+Scope of this pass: make the manuscript read as an IoT-J paper (system-layer policy across heterogeneous
+endpoints) and pre-empt the reviewer objections, **without adding any number that the released
+pipeline does not produce**. Every figure quoted below already existed in `results/`; the pass only
+re-argues and re-positions it.
+
+### Framing (abstract, §I, §II, §VII)
+- **Abstract rewritten** (246 words, one paragraph, no citations or equations): IoT nodes, wearables and
+  mobile edge gateways; idle windows from radio/sensor/peripheral activity; **one event-driven state
+  machine — 232 B of state (64 B mutable), 880 B of Cortex-M4 Thumb at `-Os`, 3.7 ns per event — with
+  four platform parameters differing**. The modeled-not-measured statement and the 76.7 / 33.8 / 16 /
+  99.9 / 99.8 % results are unchanged.
+- **New §I paragraph** quantifies the heterogeneity the policy has to span using Table I only: break-even
+  time 2 ms (modeled sensor node) / 120 ms (mobile class) / 226 ms (browsing profile) and suspend power
+  varying **633-fold** (3.8 mW vs 6.0 µW). No new measurement is implied.
+- **New §II-D paragraph** separates the protocol layer (PSM/eDRX windows, paging, MAC duty cycles) from
+  the device layer: UATimer's duty-cycled mode reproduces a duty cycle at the device layer from a context
+  label, so one mechanism serves a dormant node and a busy gateway.
+- **§I contributions** now carry the footprint (`232 B`, `880 B` Thumb at `-Os`) and name the three-way
+  comparison (mean-tracking vs duty-cycled vs offline bound).
+
+### Reviewer-facing argument (§VII)
+- **§VII-A restructured** into three run-in paragraphs:
+  (i) *one parameter against two timescales* — why a fixed timeout fails on both sides of a bimodal idle
+  distribution (break-even timeout: 90 transitions, 73 unprofitable; 3-s default: 73.5 % asleep vs 87.8 %)
+  and why three-lag linear prediction cannot extrapolate a 17-s pause (24.5 % asleep, 50/131 unprofitable);
+  (ii) *why ρ_m = 0 pays on a periodic stream and costs nothing elsewhere* — the **three-way comparison**
+  mean-tracking 3,986.9 mJ / duty-cycled 6.0 mJ / delay-matched bound 4.8 mJ, the residual being exactly
+  the per-period `T_be` the floor costs, plus the label argument (browsing keeps ρ_m = 1, AR/VR keeps the
+  inhibit flag, and Table IV shows both rows unchanged when the duty label is mapped back);
+  (iii) *footprint and deployment* — 232 B of state as the whole RAM cost on a node whose memory belongs to
+  the radio stack, 880 B of Thumb as a constant independent of endpoints/sessions/modes, 3.73 ns per event
+  being 4 × 10⁶ below the shortest interval decided on.
+- **§VII-C retitled “Evidence Boundaries and Threats to Validity” and rebuilt as an evidence chain**: (i)
+  the theory (break-even bound, Proposition 1, geometric convergence) holds independently of any workload;
+  (ii) the implementation is measured as an object; (iii) the evaluation is one deterministic engine whose
+  accounting is closed-form and whose traces are seeded, so numbers can be regenerated rather than believed;
+  (iv) the engine cannot supply scale — provenance, two-state abstraction, in-sample baselines, delay metric.
+  The public measured controls and the 17–50× / 1.4–4.8× absolute gaps are unchanged and now read as the
+  bridge to hardware: *replaying the same traces on hardware replaces four scalars in Table I and nothing
+  else*.
+
+### Consistency and captions
+- Duty terminology harmonised to **duty-cycled** (mode, label) everywhere; `UA_MODE_DUTY` / `UA_MODE_ENERGY` /
+  `UA_MODE_BALANCED` / `UA_MODE_LATENCY` are named once in §III-D so mode claims are traceable to `src/uatimer.c`.
+- Per-event cost quoted as **3.73 ns** consistently (§IV-A, §VII-A, §VII-C).
+- Table I floor row now spells out the mode order (`duty/energy/bal./lat.`); Table III caption self-contained;
+  Fig. 1 caption shortened; Fig. 1 bent-arrow label kept inside the column (removes a 1 pt overfull box).
+- Prose tightened throughout (§I–§VII, conclusion) to pay for the additions: every paragraph that was cut
+  lost words, not facts; every reported number is identical to the previous pass.
+
+### Verification
+- **Build:** pdfLaTeX ×2 (TinyTeX, TeX Live 2026), **8 pages**, **0 overfull boxes**, **0 undefined
+  references/citations**, abstract **246 words**; page 8 fully filled (references start in its left column).
+- **Unit tests:** rebuilt from the current `src/` with `python3 -m ziglang cc -std=c11 -O2` and run:
+  **12/12 pass** (`ALL TESTS PASSED (0 failures)`), including the four duty-mode tests.
+- **No experiment was added and no number was invented.** The only new quantities are ratios computed
+  from Table I (633-fold suspend-power spread) and from the timing measurement (4 × 10⁶), both stated as
+  such.
+- **Still open and unchanged:** hardware validation, OS-level baselines, recorded traces, prior-publication
+  disclosure and ORCID (`REVIEWER_ACCEPT_TODO.md` §10.2).
+
 ## 2026-12-17 (fourth pass) — public measured references and a provenance checker
 
 - **New tool `tools/check_log_provenance.py`** (standard library only): given a power log with
