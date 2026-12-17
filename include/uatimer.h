@@ -80,10 +80,11 @@ typedef struct {
     void   *ctx;
 } ua_platform_t;
 
-/* Return a default configuration matching Table II with placeholder
- * timing parameters. Callers MUST override the timing parameters
- * (lambda, alpha, t_be, t_min, t_max, t_hat0) with values measured on
- * the target platform before use; the defaults are not tuned. */
+/* Return a default configuration matching the operating-mode weights of the
+ * paper with placeholder timing parameters. Callers MUST override the timing
+ * parameters (lambda, alpha, t_be, t_min, t_max, t_hat0) with values for the
+ * target platform before use; the defaults are not tuned, and t_be is only a
+ * placeholder until Eq. (1) is evaluated for that platform. */
 void ua_config_default(ua_config_t *cfg);
 
 /* Initialise the timer. now_ms is the current monotonic time. */

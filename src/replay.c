@@ -9,10 +9,11 @@
  * mechanism-level comparison.
  *
  * IMPORTANT: this harness is a functional model of the CONTROL LOGIC. It
- * does not model device power and therefore does NOT reproduce the energy
- * (mJ) figures in the manuscript, which come from hardware measurement.
- * Its purpose is to make the algorithm runnable and inspectable and to
- * let the sleep-opportunity behaviour be checked without a device.
+ * does not model device power and produces no energy (mJ) number; the paper's
+ * energy figures come from src/simulate.c, which applies a two-state power
+ * model to the same traces (see paper/main.tex Section IV-D). Its purpose is
+ * to make the algorithm runnable and inspectable and to let the
+ * sleep-opportunity behaviour be checked without a power model.
  *
  * Trace format (one event per line): "<idle_ms> [mode]"
  *   idle_ms : integer milliseconds since the previous event
