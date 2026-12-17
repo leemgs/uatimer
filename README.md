@@ -26,7 +26,7 @@ actual low-power transition.
 | Trace-driven functional harness (policy counts) | ✅ `src/replay.c` |
 | Policy-level ablation replay | ✅ `src/ablate.c` |
 | **Energy/delay simulator behind the paper's tables** | ✅ `src/simulate.c` |
-| **Clairvoyant bounds (oracle, oracle at the same delay)** | ✅ `src/simulate.c --only oracle\|oracle_dm`, Table IV |
+| **Clairvoyant bounds (oracle, oracle at the same delay)** | ✅ `src/simulate.c --only oracle\|oracle_dm`, Table III |
 | **Hyperparameter sweep (λ, α) over the real policy core** | ✅ `tools/sim_campaign.py` → `results/sim_param_sweep.csv` |
 | **Measured policy overhead (state, code size, ns per event)** | ✅ `tools/overhead.c`, `tools/elf_size.py`, `tools/measure_overhead.sh` → `paper/OVERHEAD.md` |
 | Unit tests for the paper's stated properties | ✅ `src/test_uatimer.c` |
@@ -116,11 +116,11 @@ over the vendor timer and sleep interfaces; the policy core compiles unchanged.
 - **Eqs. (5)–(6)** `T_eff = clip(rho_m * T_hat, T_min, T_max)`, `rho_m = 1 + alpha_m (w_D - w_E)`, with `rho_m = 0` for `UA_MODE_DUTY` → `ua_effective_threshold()`, `ua_mode_scale()`, `immediate` in `ua_mode_cfg_t`
 - **Eq. (1)/(2)** break-even floor → enforced in `ua_effective_threshold()`
 - **Table I** operating modes and weights → `ua_config_default()`
-- **Table IV** clairvoyant bounds → `run_oracle()` / `run_oracle_dm()` in `src/simulate.c`
+- **Table III** clairvoyant bounds → `run_oracle()` / `run_oracle_dm()` in `src/simulate.c`
 - **Eq. (7)** energy accounting → `account()` in `src/simulate.c`
 - **Algorithm 1** event-driven control → `ua_on_event`/`ua_set_mode`/`ua_on_expiry`
 - **Proposition 1** mode ordering → checked in `src/test_uatimer.c`
-- **Tables II–V, Fig. 2** → `results/` and `paper/` (generated)
+- **Tables I–IV, Fig. 2** → `results/` and `paper/` (generated)
 
 ## Repository layout
 

@@ -150,7 +150,7 @@ conditions coincide there; the values remain in `results/sim_ablation.csv`) and 
 
 - **Clairvoyant bounds** (M6/P1-1): two new conditions in `src/simulate.c` computed on the same
   traces with the same accounting function --- the unconstrained oracle and the oracle held to
-  UATimer's mean wake-up delay. New Table IV and two marker types in Fig. 2. UATimer is within
+  UATimer's mean wake-up delay. New Table III and two marker types in Fig. 2. UATimer is within
   **16.0 %** of the delay-matched bound on browsing and **24.2 %** on sensing; on AR/VR the
   delay-matched bound is the baseline itself, which the inhibited mode matches.
 - **Hyperparameter sweep** (P1-5): `--lambda` / `--alpha` overrides and a nine-setting sweep of

@@ -213,7 +213,7 @@ P0-4 ablation 있음? ── 예 ──> Major Revision 이상 진입 가능
 
 | 지적 | 이전 상태 | 이번 조치 | 근거 파일·수치 |
 |---|---|---|---|
-| **M6/P1-1 "baseline이 약하다"** | break-even + in-sample 튜닝 정적 타임아웃만 | **Clairvoyant 하한 2종** 추가. `oracle` = 전체 트레이스를 아는 상태에서 구간별 (stay awake vs 즉시 suspend) 중 저렴한 쪽; `oracle_dm` = UATimer와 **같은 평균 wake-up 지연 예산**(서스펜드 횟수 동일)에서 최적. 둘 다 동일 트레이스·동일 회계식(Eq. 7)로 C에서 계산 | `src/simulate.c` (`--only oracle|oracle_dm`), `tools/sim_campaign.py`, 원고 Table IV·Fig. 2, `results/sim_runs.csv` |
+| **M6/P1-1 "baseline이 약하다"** | break-even + in-sample 튜닝 정적 타임아웃만 | **Clairvoyant 하한 2종** 추가. `oracle` = 전체 트레이스를 아는 상태에서 구간별 (stay awake vs 즉시 suspend) 중 저렴한 쪽; `oracle_dm` = UATimer와 **같은 평균 wake-up 지연 예산**(서스펜드 횟수 동일)에서 최적. 둘 다 동일 트레이스·동일 회계식(Eq. 7)로 C에서 계산 | `src/simulate.c` (`--only oracle|oracle_dm`), `tools/sim_campaign.py`, 원고 Table III·Fig. 2, `results/sim_runs.csv` |
 | ↑ 정량 결과 | 없음 | 웹: oracle 2,186.0 mJ@68.6 ms, 동일지연 2,306.0 mJ → **UATimer +22.3 % / +16.0 %**. AR/VR: 2,757.7 mJ@3.65 ms → +174.4 % / **+0.0 %**(0 지연에서는 baseline이 곧 최적). 센싱: 4.8 mJ@2.0 ms → **+24.2 % / +24.2 %**(= 바닥 T_be가 남기는 1주기당 2 ms) | `results/table_oracle.tex`, 원고 §VI-A |
 | **P1-5 "λ, α 민감도"** | 없음 | α∈{0.25,0.5,0.75} × λ∈{0.3,0.5,0.7} 9설정 × 3워크로드 × 20트레이스 × 3조건을 **실제 C 코어**로 실행(`--lambda`, `--alpha` 오버라이드) | `results/sim_param_sweep.csv` (81셀), 원고 §VI-C |
 | ↑ 정량 결과 | 없음 | 웹(균형 모드, α 소거): 2,674.2–2,784.5 mJ(**4.1 %**), 평균 지연 15.2–35.8 ms. AR/VR·센싱: 9설정 모두 **비트 동일**(inhibit는 T̂를 읽지 않고, duty 모드는 ρ=0). α는 energy-conservative 모드에서만 작용: 센싱 4,918.5 mJ(α=0.25) → 3,133.6 mJ(α=0.75) | 원고 §VI-C |
