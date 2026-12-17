@@ -2,7 +2,7 @@
 
 **Article type:** Regular Paper / Original Article (select the closest current portal option)
 
-**Title:** UATimer: Lightweight Context-Aware Power Management for Heterogeneous IoT Systems
+**Title:** UATimer: A Bounded Context-Aware Adaptive Timeout Policy for Energy--Latency Trade-offs in Mobile and IoT Devices
 
 **Suggested journal classifications/keywords:**
 - Constrained Devices (if available in the current portal)

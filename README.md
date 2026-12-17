@@ -1,8 +1,9 @@
 # UATimer
 
 Reference implementation of **UATimer**, the user-aware adaptive timer
-described in *"UATimer: Lightweight Context-Aware Power Management for
-Heterogeneous IoT Systems"* (manuscript in [`paper/`](paper/)).
+described in *"UATimer: A Bounded Context-Aware Adaptive Timeout Policy for
+Energy--Latency Trade-offs in Mobile and IoT Devices"* (manuscript in
+[`paper/`](paper/)).
 
 UATimer is a portable power-management **policy layer**. It keeps an
 exponential-average estimate of recent idle intervals, scales that
