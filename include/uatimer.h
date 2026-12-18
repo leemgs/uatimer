@@ -24,7 +24,7 @@ extern "C" {
 /* Time is expressed in milliseconds throughout the policy core. */
 typedef int64_t ua_ms_t;
 
-/* Context-selected operating modes (Table II of the manuscript). */
+/* Context-selected operating modes (Section III-D of the manuscript). */
 typedef enum {
     UA_MODE_ENERGY = 0,   /* w_E=0.8, w_D=0.2  -> shorter threshold */
     UA_MODE_BALANCED,     /* w_E=0.5, w_D=0.5  -> rho = 1          */

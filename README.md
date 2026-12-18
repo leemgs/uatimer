@@ -124,7 +124,7 @@ redistributed here.
 #include "uatimer.h"
 
 ua_config_t cfg;
-ua_config_default(&cfg);          /* Table I weights + placeholder timing */
+ua_config_default(&cfg);          /* mode weights (Section III-D) + placeholder timing */
 cfg.lambda = /* platform value */;
 cfg.t_be   = /* break-even from Eq. (1) */;
 
@@ -153,7 +153,8 @@ over the vendor timer and sleep interfaces; the policy core compiles unchanged.
 - **Eq. (3)** exponential-average update → `ua_on_event()`
 - **Eqs. (5)–(6)** `T_eff = clip(rho_m * T_hat, T_min, T_max)`, `rho_m = 1 + alpha_m (w_D - w_E)`, with `rho_m = 0` for `UA_MODE_DUTY` → `ua_effective_threshold()`, `ua_mode_scale()`, `immediate` in `ua_mode_cfg_t`
 - **Eq. (1)/(2)** break-even floor → enforced in `ua_effective_threshold()`
-- **Table I** operating modes and weights → `ua_config_default()`
+- **Section III-D** operating modes and weights → `ua_config_default()`
+- **Table I** modeled platform parameters → `config/sim_*.cfg`
 - **Table III** clairvoyant bounds → `run_oracle()` / `run_oracle_dm()` in `src/simulate.c`
 - **Eq. (7)** energy accounting → `account()` in `src/simulate.c`
 - **Algorithm 1** event-driven control → `ua_on_event`/`ua_set_mode`/`ua_on_expiry`

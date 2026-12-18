@@ -19,7 +19,7 @@ static ua_ms_t clip(ua_ms_t v, ua_ms_t lo, ua_ms_t hi)
 
 void ua_config_default(ua_config_t *cfg)
 {
-    /* Weights from Table II. Timing values are placeholders and MUST be
+    /* Weights of Section III-D. Timing values are placeholders and MUST be
      * replaced with platform measurements (see header contract). */
     cfg->lambda = 0.5;
     cfg->alpha  = 0.5;

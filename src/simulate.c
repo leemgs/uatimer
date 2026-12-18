@@ -420,7 +420,7 @@ static void cfg_to_ua(const sim_cfg_t *c, ua_config_t *cfg)
     cfg->t_max  = c->t_max;
     cfg->amort_k   = (uint8_t)c->amort_k;
     cfg->amort_tol = c->amort_tol;
-    /* Energy/delay weights of Table II, as in ua_config_default(). */
+    /* Energy/delay weights of Section III-D, as in ua_config_default(). */
     static const double w_e[UA_MODE_COUNT] = {0.8, 0.5, 0.2, 1.0};
     static const double w_d[UA_MODE_COUNT] = {0.2, 0.5, 0.8, 0.0};
     for (int m = 0; m < UA_MODE_COUNT; m++) {

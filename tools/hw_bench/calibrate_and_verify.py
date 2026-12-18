@@ -6,8 +6,7 @@ Input: a config/hw_<device>.cfg produced by tools/hw_bench/extract_scalars.py
 
 What it does:
   1. Parses the parameter table of paper/main.tex (\\label{tab:params}; "Policy
-     and Modeled Platform Parameters Used Here", Table I in earlier numbering /
-     Table III in the current numbering) and reports the difference between the
+     and Modeled Platform Parameters Used Here", Table I) and reports the difference between the
      paper's modeled scalars and the hardware-calibrated config (p_idle_mw,
      p_sleep_mw, e_tr_mj, tau_tr_ms, t_be, lambda, alpha, t_max, t_min_*).
   2. Re-runs build/uatimer_simulate with the hardware-calibrated config on the

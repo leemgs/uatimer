@@ -422,7 +422,7 @@ def param_sweep(runs, lambdas=(0.3, 0.5, 0.7), alphas=(0.25, 0.5, 0.75)):
     """Sweep the two policy hyperparameters with the real policy core.
 
     The shipped setting is (lambda, alpha) = (0.5, 0.5) on the mobile class and
-    (0.7, 0.5) on the IoT class (Table II). Three conditions are swept so that
+    (0.7, 0.5) on the IoT class (Section III-D). Three conditions are swept so that
     the answer is informative where a coefficient can matter at all: the full
     policy (A3), the mean-tracking ladder with inhibit disabled (A2), and A3
     with the duty-cycled label remapped to the energy-conservative mode, whose
