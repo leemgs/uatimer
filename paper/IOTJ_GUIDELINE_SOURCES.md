@@ -40,11 +40,12 @@ Checked: 2026-09-24, re-checked: **2026-12-17**, re-checked after the fifth pass
    - LaTeX Analyzer, Reference Preparation Assistant, PDF Checker (run these before upload)
 
 6. Cross-document check performed for this submission (2026-12-17, third pass; re-run after the
-   fifth pass on 2026-12-18)
+   fifth and eighth passes on 2026-12-18)
    - Compiled `paper/main.tex` with pdfLaTeX (TinyTeX, TeX Live 2026, two to three passes): **8 pages**,
      i.e. no page charge; **0 overfull boxes**, **0 undefined references or citations**; abstract
-     **246 words**, one paragraph, no citations and no displayed equations.
-   - Resolved every DOI in the reference list through Crossref (`REFERENCE_VERIFICATION.md`).
+     **247 words**, one paragraph, no citations and no displayed equations.
+   - Resolved every DOI in the reference list through Crossref (`REFERENCE_VERIFICATION.md`, 29
+     entries; the preliminary IEEE ESL letter was verified at doi:10.1109/LES.2025.3643620).
    - Acknowledgment names both AI systems, the sections involved and the level of use (item 2/3),
      and states that no reported number was produced by a model.
    - Page budget held while adding evidence (clairvoyant bounds, hyperparameter sweep, measured

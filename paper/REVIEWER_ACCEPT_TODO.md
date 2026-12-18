@@ -311,3 +311,64 @@ P0-4 ablation 있음? ── 예 ──> Major Revision 이상 진입 가능
   프레임드롭은 Monsoon/PPK2 재생 후에만 측정 가능하다. 원고 §VI-A 마지막 문장이 이를 명시한다.
 - **H8** 주기 기반 amortized floor(새 기여) — 설계 변경이므로 별도 판단.
 - **H2** 선행 4쪽 논문 공개, **A1** ORCID·소속·funding·COI·심사위원 추천·포털 분류.
+
+---
+
+## 13. 2026-12-18 8차 패스 — 최종 IoT-J Accept 점검·재정비 (참고문헌 감사·정합성·H8 지터 스윕)
+
+이번 패스는 **새 실기 측정 없이**, 7차 패스(`c39fe8e`, Linux OS 테스트베드) 원고를 IEEE IoT-J 편집자·리뷰어
+관점에서 전수 재감사해 (i) 투고 즉시 치명적인 참고문헌 오류와 (ii) 수치·방향·표현 불일치를 닫고,
+(iii) 코드로 닫을 수 있는 마지막 한계(H8의 지터 검증)를 실제 C 엔진으로 실행해 반영했다.
+물리 전력계(Monsoon/PPK2) 수치는 전혀 새로 만들지 않았다.
+
+### 13.1 이번 패스에서 닫은 항목
+
+| 지적 | 이전 상태 | 조치 | 근거 |
+|---|---|---|---|
+| **참고문헌 자리표시자 DOI** | 2026-12-18 아침 커밋 `852af2d`가 선행 ESL letter의 DOI를 `10.1109/LES.2025.1234567`로 기입. Crossref에서 해석되지 않는 전형적 자리표시자로, 편집·리뷰 단계에서 즉시 신뢰 타격 | Crossref API로 실제 레코드 확인(제목·저자·권·호·쪽·연도 일치): *IEEE Embedded Syst. Lett.*, vol. 18, no. 6, pp. 646–649, Dec. 2026 (early access 2025-12-12), **doi: 10.1109/LES.2025.3643620**. `main.tex` ref. [23], `references.bib`, `COVER_LETTER_TEMPLATE.md`, `REFERENCE_VERIFICATION.md` 모두 수정 | `api.crossref.org/works/10.1109/LES.2025.3643620` |
+| **참고문헌 번호 순서** | 첫 인용 순서와 `\bibitem` 순서가 불일치(`safaei2021elite`, ESL letter) | 29개 `\bibitem`을 첫 인용 순서로 재정렬, 프로그램으로 "첫 `\cite` 순서 == `\bibitem` 순서" 확인; `references.bib`도 같은 순서로 재생성 | `paper/main.tex`, `paper/references.bib` |
+| **H2/P0-5 선행 4쪽 논문 공개** | "상태 미확인"으로 대기 | Crossref로 출판 확인(2026-12-18): vol. 18, no. 6, pp. 646–649, Dec. 2026(early access 2025-12-12). §I 인용 문장과 cover letter의 확장 목록을 실제 서지에 맞춰 갱신. 남은 것은 저자의 확장 목록 문구 최종 확인뿐 | 위 Crossref 레코드 |
+| **튜닝 정적 비교 방향 오류** | `tuned static ... (13.2% below)`라 적었으나 실제 2,674.20 vs 2,361.35 mJ → tuned가 UATimer보다 **11.7% 낮음**(13.2%는 UATimer가 tuned보다 높은 값) | "11.7% below UATimer", §VII-D "(11.7% cheaper at 1 ms, ...)"로 정정 | `results/sim_runs.csv` (`fixed_oracle` 2,361.35, `uatimer` 2,674.20) |
+| **break-even 비교 기준 반대** | "2,863.7 mJ (6.6% above)" — 6.6%는 UATimer가 break-even보다 낮은 값 | "UATimer 6.6% below it"로 정정 | `results/sim_runs.csv` (2,863.71 vs 2,674.20) |
+| **§V-A 모순** | $P_s$·$E_{tr}$·$\tau_{tr}$을 "§VI-C에서 sweep"이라 했으나 §VI-C는 $E_{tr}$·$P_i$만 sweep | "Section VI-C sweeps $E_{tr}$ and $P_i$ only"로 수정; §VII-C의 "not swept" 문장 유지 | `results/sim_sensitivity.csv` |
+| **§VI-C 감도 범위 기준** | "break-even becomes cheaper by 0.5–23.4%" — 기준 혼용(23.4%는 UATimer가 break-even보다 높은 최대치) | "0.5–19.0% cheaper than UATimer (UATimer 0.5–23.4% above it)"로 기준 명시 | `results/sim_sensitivity.csv` 재계산 |
+| **Table IV 캡션 과장** | "all five conditions coincide" — 실제 A0–A3는 0.1% 이내 차이 | "A0–A3 lie within 0.1% of one another"로 수정 | `results/sim_ablation.csv`, `sim_runs.csv` |
+| **원고 내부 이력 표현** | §VII-C "Earlier claims ... are withdrawn"는 새 독자에게 맥락 없는 문장 | "no hardware power, cpuidle/Doze/TinyML comparison, or frame-drop measurement is reported"라는 범위 진술로 교체 | — |
+| **`battery_projection.csv` stale** | untracked 파일이 7차 패스 이전 값(6.01 mJ, 7.51 yr) 유지; 원고는 4.9 mJ·8.2 µW·9.2 yr | `tools/battery_projection.py` 재실행으로 4.92 mJ, 8.20 µW, 3,352.9 d, 9.18 yr로 갱신. `.gitignore` 예외로 저장소에 추적하고 `make simulate`에 포함 | `results/battery_projection.csv` |
+| **H8 잔여 한계 — $\delta$가 ±2% 지터에서만 검증됨** | §VII-D 한계로 기재 | 0–30% 지터 스윕 신설(20 트레이스/레벨, 시드 2026–2045, 실제 `build/uatimer_simulate`): ±0–5%에서 4.88–4.93 mJ(oracle 대비 1.59–1.66%), ±10% 5.52 mJ(14.4%), ±20% 5.92 mJ(22.1%), ±30% 5.97 mJ(23.3%). 전 구간에서 무조건 floor 정책(no_amort, 5.96–6.02 mJ)을 넘지 않음(fail-safe). ±2% 값은 캠페인 sensing 행과 일치 | `tools/amort_jitter_sweep.py`, `tools/verify_amort_jitter.py`, `results/sim_jitter_robustness.csv`; 원고 §VI-C |
+| **초록 표현** | "four platform parameters differing" (표 I에는 λ·$T_{max}$도 달라 모호) | "differing only in four platform parameters $P_i$, $P_s$, $E_{tr}$, $\tau_{tr}$", "24 ms" → "24.5 ms"; 초록 247단어(≤250) | `paper/main.tex` |
+| **표현·문서 정합성** | "provenance-audited C core" 등 내부 용어 | 일반 저널 표현으로 정리, `SUBMISSION_CHECKLIST.md`·`COMPLIANCE_REPORT.md`·`paper/README.md`·`REFERENCE_VERIFICATION.md`·`REVISION_NOTES.md`의 낡은 개수(28편/246단어 등) 갱신 | 해당 문서 |
+
+### 13.2 남은 항목 — **저자 필수(장비·정보 필요)** vs **선택**
+
+#### 저자 필수 — P0 (장비 없이는 원고만으로 닫을 수 없음; 투고 전 판단)
+| # | 항목 | 필요한 것 |
+|---|---|---|
+| H1 | **실기 전력·지연 캘리브레이션 부재** — 모든 에너지·지연 수치가 합성 트레이스 + 모델 전력 | 폰 1대 + MCU 1대에서 같은 트레이스를 재생, Monsoon HVPM/PPK2로 $P_i$, $P_s$, $E_{tr}$, $\tau_{tr}$ 4스칼라 실측 → Table I 대체(`tools/hw_bench/`의 추출·캘리브레이션 도구 사용). IoT-J 리뷰어 1순위 공격 지점 |
+| H3 | **실기 OS baseline 부재** — `cpuidle` `menu`/`teo`, Doze 미측정 | 동일 기기에서 `cpuidle` governor 및 break-even timeout 실측 비교 (`tools/hw_bench/run_linux_os_baseline.sh`, `run_android_adb.sh`). 현재 Linux OS testbed는 컨테이너 호스트(timerfd/epoll)로 RAPL/cpuidle 미가용 |
+
+#### 저자 필수 — P1 (Major Revision 통과를 위해 필요)
+| # | 항목 | 필요한 것 |
+|---|---|---|
+| H4 | **합성 트레이스** | 실사용 세션의 inter-event 트레이스 기록 후 동일 캠페인 재실행 |
+| H5 | **배터리 수명 실측** | 코인셀/배터리 부하 시험(현재는 모델 듀티사이클 × CR2032 용량의 계산만) |
+| H6 | **플랫폼·라디오 다양성** | MCU 2–3종 + BLE/LoRa/NB-IoT PSM·eDRX 워크로드 1종 이상 |
+| H7 | **실기 tail latency·프레임드롭** | 모델은 지연을 0/$\tau_{tr}$의 이산 상한으로만 줌; 연속 지연 분포·프레임드롭은 하드웨어 재생 필요 |
+
+*(H8은 이번 패스에서 합성 지터 0–30% robustness sweep으로 부분 닫힘. 기록 트래픽에서의 검증은 H4와 함께 한다.
+H2는 Crossref 서지 확인으로 닫힘 — 저자는 cover letter 확장 목록 문구만 최종 확인하면 된다.)*
+
+#### 선택 — P2 (게재 품질·포털 입력)
+| # | 항목 |
+|---|---|
+| A1 | ORCID, 소속, funding, COI, reviewer 제안, 포털 분류("Constrained Devices") — 저자만 가능 |
+| A2 | AI 고지 최종 문구 확정(OpenAI ChatGPT, Anthropic Claude 명시 상태) |
+| A3 | graphical abstract(선택) |
+| A4 | 최종 포털 도구 실행(IEEE LaTeX Analyzer, Reference Preparation Assistant, PDF Checker) |
+
+### 13.3 이번 패스의 검증 상태
+- `paper/main.pdf`: **8쪽, Overfull 0, Undefined 0, abstract 247단어**, `tools/check_pdf_layout.py`(여백·거터) 위반 0
+- `./build/uatimer_test`: **20/20 통과**; `tools/hw_bench` unittests **16/16 통과**; `verify_os_testbed.py` OK(54행, 49/54 완전 일치); `verify_amort_jitter.py` OK; `verify_tail_delay.py` OK
+- 참고문헌 29편: 첫 인용 순서 == `\bibitem` 순서, 미인용/미정의 0, 25편 Crossref DOI + 4편 출판사 페이지 검증
+- H1·H3(및 H4–H7)이 남아 있는 한 예상 심사는 **Desk reject 위험 낮음 → Major Revision** 수준이며,
+  H1 1회 캘리브레이션으로 Major Revision → 수정 후 Accept 가능권, H1+H3/H6이면 Accept 권고 가능권이다(§10.4 유지).

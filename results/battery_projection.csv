@@ -1,0 +1,5 @@
+condition,window_s,mean_idle_energy_mj,mean_idle_power_uw,cr2032_idle_days,cr2032_idle_years
+baseline,600,5852.98,9754.97,2.8,0.01
+fixed,600,2929.65,4882.75,5.6,0.02
+lr,600,47.30,78.83,348.8,0.96
+uatimer,600,4.92,8.20,3352.9,9.18

@@ -1,5 +1,61 @@
 # Revision notes
 
+## 2026-12-18 (eighth pass) — final IoT-J Accept audit: reference fix, consistency, jitter robustness
+
+Scope: a clean-room strict-reviewer audit of the current manuscript against the CSVs, the code and
+the OS testbed, closing the issues that would draw an immediate editor/reviewer objection without
+inventing any measurement. Eight pages, 0 overfull, 0 undefined, layout clean, abstract 247 words.
+
+### Reference defect and ordering
+- The preliminary IEEE Embedded Systems Letters article (`lim2025uatimer`) had been entered with the
+  placeholder DOI `10.1109/LES.2025.1234567` (commit `852af2d`). Crossref resolves the article at
+  **`10.1109/LES.2025.3643620`** (G. Lim, IEEE Embedded Syst. Lett., vol. 18, no. 6, pp. 646–649,
+  Dec. 2026; early access 2025-12-12). The `\bibitem`, `references.bib`, cover letter and
+  `REFERENCE_VERIFICATION.md` were corrected, and the 29 `\bibitem` entries were re-sorted into
+  first-citation order (an earlier pass had them out of order; a script now checks that the first
+  `\cite` sequence equals the `\bibitem` sequence). The §I sentence introducing the letter now lists
+  the actual additions, and the cover-letter extension paragraph matches the letter's published
+  abstract rather than a placeholder.
+- H2 (prior publication disclosure) is therefore resolved at the bibliographic level; the author
+  only confirms the wording of the extension list.
+
+### Consistency and wording (no result changed)
+- §VI-A: tuned static timeout is **11.7 % below UATimer** (2,361.35 vs 2,674.20 mJ; the old text said
+  "13.2 % below", which is UATimer's excess over tuned), and the break-even timeout is described as
+  "UATimer 6.6 % below it" (2,863.71 mJ). §VII-D follows (11.7 % cheaper).
+- §V-A: the text said $P_s$, $E_{tr}$, $\tau_{tr}$ were varied in §VI-C; §VI-C sweeps $E_{tr}$ and
+  $P_i$ only. Corrected; §VII-C keeps the "not swept" statement for $P_s$, $\tau_{tr}$ and trace shapes.
+- §VI-C: the sensitivity range now states its basis (break-even 0.5–19.0 % cheaper than UATimer,
+  UATimer 0.5–23.4 % above it), recomputed from `results/sim_sensitivity.csv`.
+- Table IV caption: "all five conditions coincide" → "A0–A3 lie within 0.1 % of one another".
+- §VII-C: the self-referential "Earlier claims ... are withdrawn" sentence became a scope statement
+  (no hardware power, cpuidle/Doze/TinyML comparison, or frame-drop measurement is reported).
+- Abstract: "24 ms" → "24.5 ms"; "with four platform parameters differing" → "differing only in
+  four platform parameters $P_i$, $P_s$, $E_{tr}$, $\tau_{tr}$" (matching Table I's four physical
+  platform scalars). Internal-sounding "provenance-audited" removed from §I.
+
+### New verified model result: amortized-floor jitter robustness
+- New `tools/amort_jitter_sweep.py` generates periodic sensing traces with uniform jitter 0–30 % of
+  the 10 s period (20 traces per level, seeds 2026–2045; the ±2 % level reproduces the campaign's
+  sensing traces exactly), runs the production simulator for `uatimer`, `no_amort` (unconditional
+  $T_{be}$ floor) and `oracle`, and writes `results/sim_jitter_robustness.csv`.
+  `tools/verify_amort_jitter.py` re-runs the sweep and checks the CSV, the 2 ms delay, the ordering
+  oracle ≤ uatimer ≤ no_amort, and the ±2 % tie to `results/sim_runs.csv`.
+- Result: UATimer stays within 1.7 % of the oracle up to ±5 % jitter (4.9 mJ), 5.52 mJ at ±10 %
+  (14.4 % above oracle), 5.92 mJ at ±20 %, 5.97 mJ at ±30 %, and never exceeds the unconditional
+  floor policy (5.96–6.02 mJ): a failed verification falls back to $T_{be}$ and is bounded. One
+  sentence added to §VI-C; §VII-D now says the tolerance was exercised on synthetic jitter only.
+
+### Stale artifact fixed
+- `results/battery_projection.csv` (untracked) still held the pre-H8 6.01 mJ / 7.51 yr row while the
+  manuscript used 4.92 mJ / 8.20 µW / 9.18 yr. Regenerated with `tools/battery_projection.py`, added
+  to `.gitignore` exceptions and to `make simulate`; both files are now consistent.
+
+### Checks
+- pdfLaTeX ×2: **8 pages, 0 overfull, 0 undefined**, abstract 247 words; `tools/check_pdf_layout.py`
+  clean; C unit tests 20/20; hw_bench unittests 16/16; `verify_os_testbed.py` OK (54 rows, 49/54
+  exact transitions); `verify_amort_jitter.py` OK; `verify_tail_delay.py` OK.
+
 ## 2026-12-18 (sixth pass) — model-level delay distribution, figure legibility, AI disclosure
 
 Scope: close as much of H7 as a simulator honestly can, finish A2/A3/A4, and keep the eight-page

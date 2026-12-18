@@ -30,6 +30,7 @@ actual low-power transition.
 | **Hyperparameter sweep (λ, α) over the real policy core** | ✅ `tools/sim_campaign.py` → `results/sim_param_sweep.csv` |
 | **Measured policy overhead (state, code size, ns per event)** | ✅ `tools/overhead.c`, `tools/elf_size.py`, `tools/measure_overhead.sh` → `paper/OVERHEAD.md` |
 | **Delay/sleep-duration distributions (model level, §VI-A)** | ✅ `src/simulate.c` → `results/sim_tail_delay.csv`, checked by `tools/verify_tail_delay.py` |
+| **Amortized-floor jitter robustness, 0–30 % (§VI-C)** | ✅ `tools/amort_jitter_sweep.py` → `results/sim_jitter_robustness.csv`, checked by `tools/verify_amort_jitter.py` |
 | **Provenance check on a power log (synthetic vs measured)** | ✅ `tools/check_log_provenance.py` |
 | **Real-time Linux OS testbed runner** (`timerfd`/`epoll`, `CLOCK_MONOTONIC`, `getrusage`, RAPL/cpuidle telemetry when present) | ✅ `src/realtime.c` → `build/uatimer_realtime` |
 | **Measured Linux OS testbed campaign** (3 workloads × 3 traces × 6 policies, wake-up jitter/residence/CPU/RSS vs. simulator) | ✅ `tools/hw_bench/run_linux_os_testbed.py` → `results/linux_os_testbed.csv`, verified by `tools/hw_bench/verify_os_testbed.py` |
@@ -78,7 +79,9 @@ make simulate   # profiles verification -> configs -> traces -> campaign -> tabl
 | 1 | `tools/verify_profiles.py` | `results/synthetic_profile_validation.csv` |
 | 2 | `tools/build_sim_configs.py` | `config/sim_{web,arvr,sensing}.cfg`, `results/sim_parameters.csv` |
 | 3 | `tools/gen_trace.py --campaign --runs 20 --seed 2026` | `traces/campaign/*.trace`, `index.csv` |
-| 4 | `tools/sim_campaign.py --runs 20` | `results/sim_runs.csv`, `sim_summary.csv`, `sim_ablation.csv`, `sim_sensitivity.csv`, `sim_param_sweep.csv`, `sim_tail_delay.csv`, `sim_sensing_comparison.csv`, `sim_mislabelled_context.csv`, `results/table_*.tex`, `results/fig_tradeoff.tex` (copied into `paper/`), then `tools/verify_tail_delay.py` cross-checks the distribution file against the per-run rows |
+| 4 | `tools/sim_campaign.py --runs 20` | `results/sim_runs.csv`, `sim_summary.csv`, `sim_ablation.csv`, `sim_sensitivity.csv`, `sim_param_sweep.csv`, `sim_tail_delay.csv`, `sim_sensing_comparison.csv`, `sim_mislabelled_context.csv`, `results/table_*.tex`, `results/fig_tradeoff.tex` (copied into `paper/`); `tools/verify_tail_delay.py` cross-checks the distribution file against the per-run rows |
+| 5 | `tools/amort_jitter_sweep.py` + `tools/verify_amort_jitter.py` | `results/sim_jitter_robustness.csv` (0–30 % jitter, 20 traces per level) and its re-run check |
+| 6 | `tools/battery_projection.py` | `results/battery_projection.csv` (CR2032 projection from the sensing runs) |
 
 Policy overhead is measured separately, because it needs no trace and no campaign:
 

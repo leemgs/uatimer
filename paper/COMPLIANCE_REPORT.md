@@ -8,7 +8,7 @@
 > `REVIEWER_ACCEPT_TODO.md` §9 for the current state. Items about format, references, and structure
 > still apply.
 
-Last checked: **2026-12-18** (sixth pass; previous check: 2026-12-17)
+Last checked: **2026-12-18** (eighth pass; previous checks: 2026-12-17, 2026-12-18 fifth–seventh passes)
 
 ## Official IoT-J/IEEE rules checked
 
@@ -27,7 +27,7 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
 3. **Format.** IEEE double-column journal style (`IEEEtran`, journal mode). **Pass** (verified by
    compiling with pdfLaTeX on 2026-12-17).
 4. **Abstract.** 150-250 words, one paragraph, no citations, no displayed equations.
-   **246 words; pass** (fifth pass, 2026-12-18: abstract re-framed for IoT-J scope; still one paragraph, no citations, no displayed equations).
+   **247 words; pass** (eighth pass, 2026-12-18: abstract re-framed for IoT-J scope; still one paragraph, no citations, no displayed equations).
 5. **Page charges.** USD 175 per published page beyond the first eight. **Current compile (2026-12-18):
    8 pages, 0 pages over the free allowance, 0 overfull boxes, 0 undefined references; page 8 ends at
    y = 747.8 pt of 792, i.e. both columns reach the last baseline.** Any addition needs a cut; the
@@ -35,8 +35,9 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
    and the column gutter in one run (`make layout`): 0 violations.
 6. **ORCID.** Required for every author in the IEEE Author Portal. **Author action required.**
 7. **Plagiarism/originality screening.** All submissions are screened. The manuscript carries no
-   meta-drafting text, and every reference was re-verified on 2026-12-17
-   (`REFERENCE_VERIFICATION.md`).
+   meta-drafting text, and every reference was re-verified on 2026-12-17 (the 29th entry, the author's
+   preliminary IEEE ESL letter, was verified through Crossref on 2026-12-18 and the list re-sorted
+   into first-citation order; `REFERENCE_VERIFICATION.md`).
 8. **Human-subject research.** Requires an IRB/ethics statement plus consent statement when human
    subjects are reported. This version reports **no human-subject data** (the earlier 10-person
    QoE/MOS subsection was removed), and the methodology section says so explicitly.
@@ -47,6 +48,24 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
    parameters or experiments), that the author verified every generated passage against the released
    pipeline, and that no reported number came from a model. **Pass.**
 10. **Graphical abstract.** Optional; if submitted it is peer reviewed. Not included.
+
+## What changed in the 2026-12-18 eighth pass (final IoT-J Accept audit)
+
+- **Reference defect fixed.** The preliminary IEEE ESL letter added in the morning pass carried the
+  placeholder DOI `10.1109/LES.2025.1234567`. Crossref resolves it at `10.1109/LES.2025.3643620`
+  (IEEE Embedded Systems Letters, vol. 18, no. 6, pp. 646–649, Dec. 2026; early access
+  2025-12-12); `main.tex`, `references.bib`, the cover letter and `REFERENCE_VERIFICATION.md` were
+  corrected, and all 29 entries were re-sorted into first-citation order.
+- **Consistency fixes without changing any result:** tuned-static/break-even comparison directions
+  (11.7 % below UATimer; UATimer 6.6 % below the break-even timeout), the §V-A sweep statement,
+  the sensitivity range basis (0.5–19.0 % cheaper than UATimer; UATimer 0.5–23.4 % above it),
+  Table IV caption, and the §VII-C scope sentence.
+- **New verified model result:** a 0–30 % jitter-robustness sweep of the amortized floor
+  (`tools/amort_jitter_sweep.py`, `tools/verify_amort_jitter.py`,
+  `results/sim_jitter_robustness.csv`); the manuscript stays at **8 pages, 0 overfull, 0 undefined,
+  247-word abstract** and the layout gate passes.
+- **Stale CSV corrected:** `results/battery_projection.csv` regenerated (4.92 mJ, 8.20 µW,
+  9.18 yr) and now tracked.
 
 ## What changed in the 2026-12-17 v7 pass (re-audit; title and verification)
 

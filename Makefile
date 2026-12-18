@@ -61,6 +61,9 @@ simulate: $(BUILD)/uatimer_simulate
 	python3 tools/gen_trace.py --campaign --runs 20 --seed 2026
 	python3 tools/sim_campaign.py --runs 20
 	python3 tools/verify_tail_delay.py
+	python3 tools/amort_jitter_sweep.py
+	python3 tools/verify_amort_jitter.py
+	python3 tools/battery_projection.py
 
 # Layout gate: page limit, print area and column gutter of the built PDF.
 layout:
@@ -85,13 +88,15 @@ verify-os-testbed:
 #  (2) unittest suite for tools/hw_bench (extract_scalars, calibrate_and_verify,
 #      realtime runner, run_linux_os_baseline.sh, run_android_adb.sh),
 #  (3) verifier for the committed Linux OS testbed measurements,
-#  (4) existing C unit tests (15 checks) and PDF layout gate (8 pages).
+#  (4) verifier for the amortized-floor jitter-robustness sweep re-run,
+#  (5) existing C unit tests (20 checks) and PDF layout gate (8 pages).
 hw-test: $(BUILD)/uatimer_test $(BUILD)/uatimer_realtime $(BUILD)/uatimer_simulate
 	./$(BUILD)/uatimer_realtime traces/campaign/sensing_r01.trace config/sim_sensing.cfg \
 	  --time-scale 0.01 --max-events 6 --policy all \
 	  --out $(BUILD)/hw_smoke_events.csv --summary $(BUILD)/hw_smoke_summary.csv --quiet
 	python3 -m unittest discover -s tools/hw_bench/tests -v
 	python3 tools/hw_bench/verify_os_testbed.py results/linux_os_testbed.csv
+	python3 tools/verify_amort_jitter.py
 	./$(BUILD)/uatimer_test
 	python3 tools/check_pdf_layout.py paper/main.pdf
 

@@ -28,6 +28,7 @@ results/*
 !results/overhead.csv
 !results/overhead_env.txt
 !results/linux_os_testbed.csv
+!results/battery_projection.csv
 notebooks/.ipynb_checkpoints/
 notebooks/uatimer_out/
 __pycache__/

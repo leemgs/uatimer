@@ -1,15 +1,16 @@
-# Reference verification record (28 references in the submission)
+# Reference verification record (29 references in the submission)
 
-Checked: 2026-12-17 (Asia/Seoul). Each DOI in `paper/main.tex` was resolved through the Crossref
+Checked: 2026-12-17 (Asia/Seoul), re-checked 2026-12-18 (Asia/Seoul; 29th entry added and all entries re-sorted into first-citation order). Each DOI in `paper/main.tex` was resolved through the Crossref
 REST API (`api.crossref.org/works/<doi>`) and its title, venue, volume, issue, pages, year and
 author list were compared with the `\bibitem` entry. The four entries without a DOI were checked
 against the publisher's own pages (USENIX proceedings, Linux Symposium proceedings, HotPower).
 `paper/references.bib` carries the same data and passes a `bibtex` run without warnings.
 
-**Result: 28 references, 24 resolved by DOI, 4 verified from the publisher page, 0 unresolved.**
+**Result: 29 references, 25 resolved by DOI, 4 verified from the publisher page, 0 unresolved.**
 Thirty entries were verified in this pass; two of them (`shye2009wild`, `balasubramanian2009energy`,
 both mobile-measurement studies that are tangential to the argument) were dropped afterwards to keep
-the manuscript within the eight-page limit. The remaining 28 are listed here.
+the manuscript within the eight-page limit. The remaining 28 are listed here, together with the 29th entry (the author's preliminary IEEE
+Embedded Systems Letters article) added on 2026-12-18.
 
 | # | key | entry (short title) | DOI | verification basis |
 |---|---|---|---|---|
@@ -25,22 +26,23 @@ the manuscript within the eight-page limit. The remaining 28 are listed here.
 | 10 | `raghunathan2002energy` | Energy-aware wireless microsensor networks | `10.1109/79.985679` | Crossref: IEEE Signal Processing Magazine; vol.19 no.2 pp.40-50; 2002 |
 | 11 | `sinha2001dynamic` | Dynamic power management in wireless sensor networks | `10.1109/54.914626` | Crossref: IEEE Design & Test of Computers; vol.18 no.2 pp.62-74; 2001 |
 | 12 | `rault2014energy` | Energy efficiency in wireless sensor networks: A top-down survey | `10.1016/j.comnet.2014.03.027` | Crossref: Computer Networks; vol.67 no.None pp.104-122; 2014 |
-| 13 | `michelinakis2021nbiot` | Dissecting energy consumption of NB-IoT devices empirically | `10.1109/JIOT.2020.3013949` | Crossref: IEEE Internet of Things Journal; vol.8 no.2 pp.1224-1242; 2021 |
-| 14 | `eaps2022` | EAPS: Edge-assisted predictive sleep scheduling for 802.11 IoT stations | `10.1109/JSYST.2021.3063922` | Crossref: IEEE Systems Journal; vol.16 no.1 pp.591-602; 2022 |
-| 15 | `carroll2010power` | An analysis of power consumption in a smartphone | — | Publisher page: USENIX ATC 2010, pp. 271-284 (USENIX conference page; author BibTeX) |
-| 16 | `pathak2011finegrained` | Fine-grained power modeling for smartphones using system call tracing | `10.1145/1966445.1966460` | Crossref: Proceedings of the sixth conference on Computer systems; vol.None no.None pp.153-168; 2011 |
-| 17 | `lin2017survey` | A survey on Internet of Things: Architecture, enabling technologies, security and privacy, and applications | `10.1109/JIOT.2017.2683200` | Crossref: IEEE Internet of Things Journal; vol.4 no.5 pp.1125-1142; 2017 |
-| 18 | `lee2017cas` | CAS: Context-aware background application scheduling in interactive mobile systems | `10.1109/JSAC.2017.2676918` | Crossref: IEEE Journal on Selected Areas in Communications; vol.35 no.5 pp.1013-1029; 2017 |
-| 19 | `ko2025rass` | Restoration-aware sleep scheduling framework in energy harvesting Internet of Things: A deep reinforcement learning approach | `10.1109/TSUSC.2024.3442918` | Crossref: IEEE Transactions on Sustainable Computing; vol.10 no.1 pp.190-198; 2025 |
-| 20 | `ruiz2026wakeup` | Energy management and wakeup for IoT networks powered by energy harvesting | `10.1109/JIOT.2026.3664201` | Crossref: IEEE Internet of Things Journal; vol.13 no.9 pp.18574-18591; 2026 |
-| 21 | `mohammadi2023rls2` | RLS2: An energy efficient reinforcement learning-based sleep scheduling for energy harvesting WBANs | `10.1016/j.comnet.2023.109781` | Crossref: Computer Networks; vol.229 no.None pp.109781; 2023 |
-| 22 | `karlin1994competitive` | Competitive randomized algorithms for nonuniform problems | `10.1007/BF01189993` | Crossref: Algorithmica; vol.11 no.6 pp.542-571; 1994 |
-| 23 | `irani2003online` | Online strategies for dynamic power management in systems with multiple power-saving states | `10.1145/860176.860180` | Crossref: ACM Transactions on Embedded Computing Systems; vol.2 no.3 pp.325-346; 2003 |
-| 24 | `pefkianakis2014idle` | User-driven idle energy save for 802.11x mobile devices | `10.1109/MASS.2014.50` | Crossref: 2014 IEEE 11th International Conference on Mobile Ad Hoc and Sensor Systems; vol.None no.None pp.282-290; 2014 |
-| 25 | `kim2012diapause` | Personalized Diapause: Reducing radio energy consumption of smartphones by network-context aware dormancy predictions | — | Publisher page: USENIX HotPower 2012, Hollywood, CA, Oct. 2012 (USENIX conference page, paper PDF) |
-| 26 | `safaei2021elite` | ELITE: An elaborated cross-layer RPL objective function to achieve energy efficiency in Internet-of-Things devices | `10.1109/JIOT.2020.3011968` | Crossref: IEEE Internet of Things Journal; vol.8 no.2 pp.1169-1182; 2021 |
-| 27 | `sang2024qos` | QoS-aware power management via scheduling and governing co-optimization on mobile devices | `10.1109/TMC.2024.3438267` | Crossref: IEEE Transactions on Mobile Computing; vol.23 no.12 pp.13654-13669; 2024 |
-| 28 | `saha2022tinyml` | Machine learning for microcontroller-class hardware: A review | `10.1109/JSEN.2022.3210773` | Crossref: IEEE Sensors Journal; vol.22 no.22 pp.21362-21390; 2022 |
+| 13 | `safaei2021elite` | ELITE: An elaborated cross-layer RPL objective function to achieve energy efficiency in Internet-of-Things devices | `10.1109/JIOT.2020.3011968` | Crossref: IEEE Internet of Things Journal; vol.8 no.2 pp.1169-1182; 2021 |
+| 14 | `michelinakis2021nbiot` | Dissecting energy consumption of NB-IoT devices empirically | `10.1109/JIOT.2020.3013949` | Crossref: IEEE Internet of Things Journal; vol.8 no.2 pp.1224-1242; 2021 |
+| 15 | `eaps2022` | EAPS: Edge-assisted predictive sleep scheduling for 802.11 IoT stations | `10.1109/JSYST.2021.3063922` | Crossref: IEEE Systems Journal; vol.16 no.1 pp.591-602; 2022 |
+| 16 | `carroll2010power` | An analysis of power consumption in a smartphone | — | Publisher page: USENIX ATC 2010, pp. 271-284 (USENIX conference page; author BibTeX) |
+| 17 | `pathak2011finegrained` | Fine-grained power modeling for smartphones using system call tracing | `10.1145/1966445.1966460` | Crossref: Proceedings of the sixth conference on Computer systems; vol.None no.None pp.153-168; 2011 |
+| 18 | `lin2017survey` | A survey on Internet of Things: Architecture, enabling technologies, security and privacy, and applications | `10.1109/JIOT.2017.2683200` | Crossref: IEEE Internet of Things Journal; vol.4 no.5 pp.1125-1142; 2017 |
+| 19 | `lee2017cas` | CAS: Context-aware background application scheduling in interactive mobile systems | `10.1109/JSAC.2017.2676918` | Crossref: IEEE Journal on Selected Areas in Communications; vol.35 no.5 pp.1013-1029; 2017 |
+| 20 | `ko2025rass` | Restoration-aware sleep scheduling framework in energy harvesting Internet of Things: A deep reinforcement learning approach | `10.1109/TSUSC.2024.3442918` | Crossref: IEEE Transactions on Sustainable Computing; vol.10 no.1 pp.190-198; 2025 |
+| 21 | `ruiz2026wakeup` | Energy management and wakeup for IoT networks powered by energy harvesting | `10.1109/JIOT.2026.3664201` | Crossref: IEEE Internet of Things Journal; vol.13 no.9 pp.18574-18591; 2026 |
+| 22 | `mohammadi2023rls2` | RLS2: An energy efficient reinforcement learning-based sleep scheduling for energy harvesting WBANs | `10.1016/j.comnet.2023.109781` | Crossref: Computer Networks; vol.229 no.None pp.109781; 2023 |
+| 23 | `lim2025uatimer` | User-aware adaptive timer for low-overhead power management in mobile/IoT systems | `10.1109/LES.2025.3643620` | Crossref: IEEE Embedded Systems Letters; vol.18 no.6 pp.646-649; published print Dec. 2026, created (early access) 2025-12-12; author Geunsik Lim, Sungkyunkwan University; title matches |
+| 24 | `karlin1994competitive` | Competitive randomized algorithms for nonuniform problems | `10.1007/BF01189993` | Crossref: Algorithmica; vol.11 no.6 pp.542-571; 1994 |
+| 25 | `irani2003online` | Online strategies for dynamic power management in systems with multiple power-saving states | `10.1145/860176.860180` | Crossref: ACM Transactions on Embedded Computing Systems; vol.2 no.3 pp.325-346; 2003 |
+| 26 | `pefkianakis2014idle` | User-driven idle energy save for 802.11x mobile devices | `10.1109/MASS.2014.50` | Crossref: 2014 IEEE 11th International Conference on Mobile Ad Hoc and Sensor Systems; vol.None no.None pp.282-290; 2014 |
+| 27 | `kim2012diapause` | Personalized Diapause: Reducing radio energy consumption of smartphones by network-context aware dormancy predictions | — | Publisher page: USENIX HotPower 2012, Hollywood, CA, Oct. 2012 (USENIX conference page, paper PDF) |
+| 28 | `sang2024qos` | QoS-aware power management via scheduling and governing co-optimization on mobile devices | `10.1109/TMC.2024.3438267` | Crossref: IEEE Transactions on Mobile Computing; vol.23 no.12 pp.13654-13669; 2024 |
+| 29 | `saha2022tinyml` | Machine learning for microcontroller-class hardware: A review | `10.1109/JSEN.2022.3210773` | Crossref: IEEE Sensors Journal; vol.22 no.22 pp.21362-21390; 2022 |
 
 ## Corrections and additions in this pass (2026-12-17)
 
@@ -61,6 +63,21 @@ the manuscript within the eight-page limit. The remaining 28 are listed here.
    (`pathak2011finegrained`), an IoT survey (`lin2017survey`), an RL sleep-scheduling study
    (`mohammadi2023rls2`), and a microcontroller-class ML review (`saha2022tinyml`). The list grew
    from 19 to 30 entries and then to the final 28 after the two drops described above.
+
+## Addendum (2026-12-18)
+
+- **29th entry added and its DOI corrected.** `lim2025uatimer` is the author's preliminary letter:
+  G. Lim, "User-Aware Adaptive Timer for Low-Overhead Power Management in Mobile/IoT Systems,"
+  *IEEE Embedded Systems Letters*, vol. 18, no. 6, pp. 646-649, Dec. 2026 (early access
+  Dec. 12, 2025). The DOI written in the 2026-12-18 morning commit was the placeholder
+  `10.1109/LES.2025.1234567`; Crossref resolves the article at `10.1109/LES.2025.3643620`
+  (title, author, volume 18, issue 6, pages 646-649, published 2026-12). The placeholder was
+  replaced everywhere (`main.tex`, `COVER_LETTER_TEMPLATE.md`, `references.bib`).
+- **Reference list re-sorted into first-citation order.** The 29 `\bibitem` entries are now in
+  the order in which their keys are first cited in the text (programmatic check: the sequence of
+  first `\cite` keys equals the `\bibitem` sequence). Earlier passes had placed `safaei2021elite`
+  and the letter out of order.
+- `references.bib` was regenerated in the same order with the new entry.
 
 ## Notes
 

@@ -5,10 +5,13 @@ Primary manuscript: `main.tex` / `main.pdf`
 Title: **UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy--Latency Trade-offs on
 Mobile and IoT Devices**
 
-Current state (2026-12-18, sixth pass): 8 pages, 0 overfull, 0 undefined references; every reported
+Current state (2026-12-18, eighth pass): 8 pages, 0 overfull, 0 undefined references, 29 references
+in first-citation order, abstract 247 words, 0 `\authorcheck` markers; every reported energy/delay
 number is a modeled simulation output. Recent passes added the clairvoyant bounds, the overlap-free
 ablation, the sensitivity sweeps, the measured policy overhead, the model-level delay/sleep-duration
-distributions (`results/sim_tail_delay.csv`) and the IoT-J framing; see `REVISION_NOTES.md`. The
+distributions (`results/sim_tail_delay.csv`), the measured Linux OS timer testbed
+(`results/linux_os_testbed.csv`), the 0–30 % amortized-floor jitter sweep
+(`results/sim_jitter_robustness.csv`) and the IoT-J framing; see `REVISION_NOTES.md`. The
 measured numbers of the pre-2026-12-17 draft were withdrawn (they were not measurements) and nothing
 in the current manuscript depends on them.
 
@@ -37,8 +40,8 @@ The v6 notes below (2026-12-17) record the title change and the review-facing ar
   marker until the author resolves it.
 
 Before submission read, in this order: `DATA_PROVENANCE_REVIEW.md` (data), `SUBMISSION_CHECKLIST.md`
-and `COMPLIANCE_REPORT.md` (format/portal), `REVIEWER_ACCEPT_TODO.md` (P0/P1/P2 scientific gaps),
-`PLATFORM_SPECS.md` + `../tools/fill_specs.py` (the 15 `\authorcheck` markers).
+and `COMPLIANCE_REPORT.md` (format/portal), `REVIEWER_ACCEPT_TODO.md` (P0/P1/P2 scientific gaps and
+§13), `PLATFORM_SPECS.md` (the hardware-campaign sheet; no `\authorcheck` markers remain).
 
 Build:
 
