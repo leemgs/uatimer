@@ -14,8 +14,8 @@ endif
 CORE    := src/uatimer.c src/lr_baseline.c
 BUILD   := build
 
-.PHONY: all test replay clean demo ablate simulate layout
-all: $(BUILD)/uatimer_replay $(BUILD)/uatimer_test $(BUILD)/uatimer_ablate $(BUILD)/uatimer_simulate
+.PHONY: all test replay clean demo ablate simulate layout realtime hw-test os-testbed verify-os-testbed
+all: $(BUILD)/uatimer_replay $(BUILD)/uatimer_test $(BUILD)/uatimer_ablate $(BUILD)/uatimer_simulate $(BUILD)/uatimer_realtime
 
 $(BUILD):
 	mkdir -p $(BUILD)
@@ -31,6 +31,10 @@ $(BUILD)/uatimer_ablate: $(CORE) src/ablate.c | $(BUILD)
 
 # Energy/delay simulator used for the paper's modeled results.
 $(BUILD)/uatimer_simulate: $(CORE) src/simulate.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+# Real-time Linux OS testbed runner (timerfd/epoll, getrusage; no energy model).
+$(BUILD)/uatimer_realtime: $(CORE) src/realtime.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
 test: $(BUILD)/uatimer_test
@@ -60,6 +64,35 @@ simulate: $(BUILD)/uatimer_simulate
 
 # Layout gate: page limit, print area and column gutter of the built PDF.
 layout:
+	python3 tools/check_pdf_layout.py paper/main.pdf
+
+# Real-time wall-clock replay of one trace through every policy (OS testbed).
+realtime: $(BUILD)/uatimer_realtime
+	./$(BUILD)/uatimer_realtime traces/campaign/sensing_r01.trace config/sim_sensing.cfg \
+	  --time-scale 0.05 --policy all \
+	  --out results/rt_sensing_events.csv --summary results/rt_sensing_summary.csv
+
+# Regenerate the measured Linux OS testbed CSV (3 workloads x 3 traces x 6 policies).
+os-testbed: $(BUILD)/uatimer_realtime $(BUILD)/uatimer_simulate
+	python3 tools/hw_bench/run_linux_os_testbed.py --traces-per-workload 3 \
+	  --out results/linux_os_testbed.csv --raw-dir results/linux_os_testbed_raw
+
+verify-os-testbed:
+	python3 tools/hw_bench/verify_os_testbed.py results/linux_os_testbed.csv
+
+# Hardware/OS experiment harness gate:
+#  (1) real-time C runner smoke replay on a short wall-clock slice,
+#  (2) unittest suite for tools/hw_bench (extract_scalars, calibrate_and_verify,
+#      realtime runner, run_linux_os_baseline.sh, run_android_adb.sh),
+#  (3) verifier for the committed Linux OS testbed measurements,
+#  (4) existing C unit tests (15 checks) and PDF layout gate (8 pages).
+hw-test: $(BUILD)/uatimer_test $(BUILD)/uatimer_realtime $(BUILD)/uatimer_simulate
+	./$(BUILD)/uatimer_realtime traces/campaign/sensing_r01.trace config/sim_sensing.cfg \
+	  --time-scale 0.01 --max-events 6 --policy all \
+	  --out $(BUILD)/hw_smoke_events.csv --summary $(BUILD)/hw_smoke_summary.csv --quiet
+	python3 -m unittest discover -s tools/hw_bench/tests -v
+	python3 tools/hw_bench/verify_os_testbed.py results/linux_os_testbed.csv
+	./$(BUILD)/uatimer_test
 	python3 tools/check_pdf_layout.py paper/main.pdf
 
 clean:

@@ -1,8 +1,12 @@
 # IEEE Internet of Things Journal submission checklist
 
-> **Status banner (2026-12-18, sixth pass).** The manuscript is now **8 pages, 0 overfull boxes,
-> 0 undefined references, 0 `\authorcheck` markers, 28 verified references, abstract 247 words,
-> C unit tests 20/20**, and every reported number is a modeled simulation output. Items below that
+> **Status banner (2026-12-18, seventh pass).** The manuscript is now **8 pages, 0 overfull boxes,
+> 0 undefined references, 0 `\authorcheck` markers, 29 references, abstract 242 words,
+> C unit tests 20/20, hw_bench tests 16/16**. Energy/delay numbers remain modeled simulation
+> outputs; Section VI-D adds a **measured Linux OS wall-clock testbed** (real timerfd/epoll
+> timers: 54 runs of 3 workloads × 3 traces × 6 policies in `results/linux_os_testbed.csv`,
+> verified by `tools/hw_bench/verify_os_testbed.py`) — measured OS wake-ups, sleep residence,
+> jitter, CPU and RSS, explicitly **not** device power (mW/mJ). Items below that
 > mention 15 `\authorcheck` placeholders, Table III/IV numbering, or a 244-word abstract predate the
 > 2026-12-17/18 passes and are kept only as history; the live list is
 > `REVIEWER_ACCEPT_TODO.md` §10.2 (H1–H8) and §12 (sixth pass); the author's step-by-step action plan

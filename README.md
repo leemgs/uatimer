@@ -31,17 +31,24 @@ actual low-power transition.
 | **Measured policy overhead (state, code size, ns per event)** | ✅ `tools/overhead.c`, `tools/elf_size.py`, `tools/measure_overhead.sh` → `paper/OVERHEAD.md` |
 | **Delay/sleep-duration distributions (model level, §VI-A)** | ✅ `src/simulate.c` → `results/sim_tail_delay.csv`, checked by `tools/verify_tail_delay.py` |
 | **Provenance check on a power log (synthetic vs measured)** | ✅ `tools/check_log_provenance.py` |
+| **Real-time Linux OS testbed runner** (`timerfd`/`epoll`, `CLOCK_MONOTONIC`, `getrusage`, RAPL/cpuidle telemetry when present) | ✅ `src/realtime.c` → `build/uatimer_realtime` |
+| **Measured Linux OS testbed campaign** (3 workloads × 3 traces × 6 policies, wake-up jitter/residence/CPU/RSS vs. simulator) | ✅ `tools/hw_bench/run_linux_os_testbed.py` → `results/linux_os_testbed.csv`, verified by `tools/hw_bench/verify_os_testbed.py` |
+| **Hardware/OS experiment harness** (Linux cpuidle baseline, Android ADB replay, Monsoon/PPK2 scalar extraction, paper-table calibration diff) | ✅ `tools/hw_bench/` (`make hw-test`) |
 | **PDF layout check (page limit, print area, column gutter)** | ✅ `tools/check_pdf_layout.py` (PyMuPDF) |
 | Unit tests for the paper's stated properties | ✅ `src/test_uatimer.c` |
 | Synthetic (modeled) power profiles used by the simulator | ✅ `data/synthetic_profiles/` |
 | Campaign driver → every table and figure of the paper | ✅ `tools/sim_campaign.py` |
-| **Hardware measurements (Monsoon HVPM, phone, MCU)** | ❌ not in this repo, and not in the paper |
+| **Hardware power measurements (Monsoon HVPM, phone, MCU)** | ❌ not in this repo, and not in the paper (the Linux OS testbed measures OS timer behaviour, not mW/mJ) |
 
-> **Every number in the paper is a simulation output.** The traces are synthetic
+> **Every energy/delay number in the paper is a simulation output; the OS testbed numbers are measured-but-not-power metrics.** The traces are synthetic
 > (`tools/gen_trace.py`, seeded), the power profiles are synthetic and modeled to
 > hit target energies (`data/synthetic_profiles/README.md`), and the low-power-state
 > constants are modeled platform assumptions (`paper/PLATFORM_SPECS.md`). No
-> device was measured. The previous version of this project reported per-run
+> device power (mW/mJ) was measured. Section VI-D additionally reports measured
+> Linux OS wall-clock testbed values (timerfd wake-up jitter, active-wait vs.
+> sleep residence, CPU time, RSS; `results/linux_os_testbed.csv`) — those are
+> real host-OS measurements of the control logic, not hardware power or hardware
+> suspend latency. The previous version of this project reported per-run
 > "measurements"; that dataset was found not to be measurement data, has been
 > moved to `data/deprecated/`, and none of its numbers appear in the manuscript
 > any more (`paper/DATA_PROVENANCE_REVIEW.md`).
@@ -52,8 +59,10 @@ actual low-power transition.
 is installed):
 
 ```sh
-make all        # core, unit tests, policy replay, ablation replay, simulator
+make all        # core, unit tests, policy replay, ablation replay, simulator, realtime runner
 make test       # unit tests: EWMA convergence, mode order, floor, inhibit, duty mode, T_max, lambda = 0
+make hw-test    # hardware/OS harness: real-time smoke replay, hw_bench unittests, OS testbed check, C tests, PDF layout
+make os-testbed # regenerate results/linux_os_testbed.csv (real Linux timerfd/epoll replays, ~3-4 min)
 ```
 
 Reproduce the paper end to end:
@@ -159,6 +168,9 @@ paper/             main.tex, generated tables/figures, provenance and review doc
 results/           simulation outputs that the paper reads
 tools/             profile verification, config builder, trace generator, campaign,
                    overhead measurement (overhead.c, elf_size.py, measure_overhead.sh)
+tools/hw_bench/    Linux OS testbed orchestrator + verifier, Linux cpuidle baseline script,
+                   Android ADB replay script, HVPM/PPK2 scalar extraction and calibration diff
+                   (see tools/hw_bench/README.md)
 tools/legacy/      withdrawn hardware-pipeline tools (see its README)
 ```
 
