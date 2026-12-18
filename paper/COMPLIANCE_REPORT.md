@@ -27,7 +27,7 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
 3. **Format.** IEEE double-column journal style (`IEEEtran`, journal mode). **Pass** (verified by
    compiling with pdfLaTeX on 2026-12-17).
 4. **Abstract.** 150-250 words, one paragraph, no citations, no displayed equations.
-   **247 words; pass** (eighth pass, 2026-12-18: abstract re-framed for IoT-J scope; still one paragraph, no citations, no displayed equations).
+   **236 words; pass** (best-paper pass, 2026-12-18: abstract re-framed around the single break-even bound and the 264-byte core; still one paragraph, no citations, no displayed equations).
 5. **Page charges.** USD 175 per published page beyond the first eight. **Current compile (2026-12-18):
    8 pages, 0 pages over the free allowance, 0 overfull boxes, 0 undefined references; page 8 ends at
    y = 747.8 pt of 792, i.e. both columns reach the last baseline.** Any addition needs a cut; the
@@ -48,6 +48,23 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
    parameters or experiments), that the author verified every generated passage against the released
    pipeline, and that no reported number came from a model. **Pass.**
 10. **Graphical abstract.** Optional; if submitted it is peer reviewed. Not included.
+
+## What changed in the 2026-12-18 Best-Paper pass
+
+- **Title → `UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy With a 264-Byte C Core for
+  Mobile and IoT Devices`**, placing the two claims the evaluation sustains (the break-even bound
+  and the portable 264-byte core) in the title.
+- **Abstract (236 words), §I, Fig. 1 + §III-A, §IV-A, §VI-A and §VIII** were rewritten around one
+  thread: one break-even-bounded principle across the IoT spectrum → one allocation-free,
+  deterministic C core (264 B state, 80 B mutable, 1,084 B Cortex-M4 Thumb at -Os, 5.58 ns/event,
+  2.0–2.2 MB Linux RSS) → cross-validated evidence (780-run model campaign with two clairvoyant
+  bounds, sweeps and jitter robustness; 54-run Linux timer testbed; provenance screen). The
+  modeled status of the energy/latency numbers is stated throughout; no hardware power was invented.
+- `paper/BEST_PAPER_ANALYSIS.md` records the recent IoT-J Best Paper / ComSoc Outstanding Paper
+  benchmarks and their common traits; `REVIEWER_ACCEPT_TODO.md` §14 maps the remaining Best-Paper
+  gap (hardware power replay H1, OS baseline H3, recorded traces H4, platform diversity H6,
+  hardware tail latency H7).
+- Final build: **8 pages, 0 overfull, 0 undefined, layout clean, abstract 236 words** (pdfLaTeX ×2).
 
 ## What changed in the 2026-12-18 eighth pass (final IoT-J Accept audit)
 

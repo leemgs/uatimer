@@ -372,3 +372,49 @@ H2는 Crossref 서지 확인으로 닫힘 — 저자는 cover letter 확장 목�
 - 참고문헌 29편: 첫 인용 순서 == `\bibitem` 순서, 미인용/미정의 0, 25편 Crossref DOI + 4편 출판사 페이지 검증
 - H1·H3(및 H4–H7)이 남아 있는 한 예상 심사는 **Desk reject 위험 낮음 → Major Revision** 수준이며,
   H1 1회 캘리브레이션으로 Major Revision → 수정 후 Accept 가능권, H1+H3/H6이면 Accept 권고 가능권이다(§10.4 유지).
+
+---
+
+## 14. 2026-12-18 Best Paper 도약 패스 — IoT-J 수상작 공통점 반영과 물리 실측 로드맵
+
+사용자의 추가 목표("Accept + Best Paper")에 따라 최근 IEEE IoT-J Best Paper / ComSoc Outstanding Paper
+수상작을 분석하고, 그 공통점을 원고 서사에 반영했다. 상세 분석표와 출처는 `paper/BEST_PAPER_ANALYSIS.md`.
+(요지: (1) 뾰족한 문제·파급, (2) 이론적 경계·원리, (3) 실제 구현·실물 검증과의 일체화,
+(4) 엄격한 다중 교차검증+정직한 한계, (5) 극한 자원 제약에서의 즉시 배포성, (6) 명료한 이름·서사.)
+
+### 14.1 이번 패스에서 원고에 반영한 것 (측정값 새로 만들지 않음)
+- **Title**: `UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy With a 264-Byte C Core for
+  Mobile and IoT Devices` — 이론 경계(Break-Even-Bounded)와 경량 코어(264-Byte C Core)를 제목에 전면 배치.
+- **Abstract** (236단어, ≤250): "IoT 스펙트럼 전역을 하나의 bounded principle로 통합"을 첫 문단
+  중심에 두고, 264 B / 80 B mutable / 1,084 B Thumb / 5.58 ns/event / 2.0–2.2 MB RSS와
+  oracle·jitter·OS testbed 교차검증, 모델링 결과 라벨을 한 흐름으로 연결.
+- **§I**: (i) 문제 훅(break-even 2→226 ms, suspend power 633×), (ii) 기존 휴리스틱/OS governor/학습
+  정책이 스펙트럼의 한쪽만 잡는다는 3-문장 진단, (iii) "one boundary principle" 명제, (iv) 3개 기여:
+  break-even-bounded policy / one allocation-free C core / cross-validated evidence(780-run × 3 workloads
+  × 20 traces × 13 conditions + 54-run Linux timer testbed). 선행 letter 확장 목록 유지.
+- **Fig. 1 + §III-A**: 하나의 allocation-free C core(264 B state, 5.58 ns/event)가 Linux(epoll/timerfd)과
+  MCU sleep API에 공유된다는 점을 그림 캡션과 본문에 명시.
+- **§IV-A / §VI-A / §VIII**: 동적 할당·시계·난수원 없음(이벤트 타임스탬프와 고정 상태만 의존) 명시,
+  780-run 캠페인 수치 명시, 결론을 "하나의 break-even 경계 원리 → 하나의 경량 C 코어 → 교차검증"의
+  구조로 재작성. §VIII에 물리 실측이 다음 단계임을 명시.
+- **문서 정합성**: 제목 변경에 따른 `SUBMISSION_METADATA.md`·`COVER_LETTER_TEMPLATE.md`·
+  `paper/README.md`·`README.md`·`SUBMISSION_CHECKLIST.md` 동기화. `paper/BEST_PAPER_ANALYSIS.md` 신설.
+- 8쪽 예산 유지: 서사 강화와 함께 §I·§VII-C 등을 압축해 **8 pages, 0 overfull, 0 undefined, layout ok**
+  유지. Abstract word count ≤250.
+
+### 14.2 Best Paper까지 남은 로드맵 (저자·장비 필수)
+
+| 우선 | 항목 | 왜 Best Paper에 필요한가 | 준비된 도구/경로 |
+|---|---|---|---|
+| **BP-0 = H1** | **실기 전력·지연 캘리브레이션**: 스마트폰 1 + MCU 1에서 같은 트레이스 재생, Monsoon HVPM / PPK2로 $P_i, P_s, E_{tr}, \tau_{tr}$ 실측 → Table I 4스칼라 교체·§VI 수치 재생성 | 수상작 전부가 예외 없이 "실제 기기에서 end-to-end 검증". 현재 원고의 유일한 큰 격차(모델링 수치) | `tools/hw_bench/extract_scalars.py`, `calibrate_and_verify.py`, `../paper/HARDWARE_REPLAY_GUIDE.md` |
+| **BP-1 = H3** | 실기 OS baseline: Linux `cpuidle` `menu`/`teo`, Android Doze/break-even timeout 실측 비교 | "기존 OS 기법보다 왜 나은가"에 대한 실측 대조. 현재는 컨테이너 호스트(timerfd/epoll)만 | `tools/hw_bench/run_linux_os_baseline.sh`, `run_android_adb.sh` |
+| BP-2 = H4 | 기록 트레이스: 실제 사용 세션 inter-event 트레이스로 합성 트레이스 대체, 0–30% jitter sweep 재검증 | 실사용 분포에서도 같은 결론임을 보임 | `tools/gen_trace.py` 대체·`amort_jitter_sweep.py` 재실행 |
+| BP-3 = H6 | MCU 2–3종 + BLE/LoRa/NB-IoT PSM·eDRX 워크로드 | "이기종 IoT" 스펙트럼 주장을 실측으로 완성 | `config/hw_*.cfg` 확장 |
+| BP-4 = H7 | 실기 tail latency·frame drop 측정 | 모델의 이산 0/τ 상한을 실측 연속 분포로 대체 | realtime 하네스 + 하드웨어 재생 |
+| BP-5 | 현장 데모·아티팩트: 실제 응용에 UATimer 탑재 데모, Zenodo DOI 아카이브, 독립 재현 보고서 | 재현성·영향력(수상 기준: originality, impact, clarity) | repo + `make` 타깃·시드 고정 |
+
+### 14.3 Best Paper 관점의 잔여 약점 (정직 기록)
+- 여전히 실측 전력(mW/mJ)은 0건이다. 모델·OS 타이머 실측·오버헤드 실측만으로는 "실물 검증" 몫이
+  부족하다. BP-0(H1) 없이는 Best Paper를 주장할 수 없다(현 상태는 Major Revision → 수정 후 Accept 가능권).
+- §VII-C의 "monsoon segments" 등 외부 실측 대조는 있어도 우리 기기 측정이 아니다(있는 그대로 명시).
+- 실기 없이 이번 패스에서 더 할 수 있는 것은 서사·정합성·교차검증뿐이며, 그 이상의 수치를 지어내지 않는다.

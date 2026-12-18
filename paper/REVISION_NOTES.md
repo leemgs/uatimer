@@ -1,5 +1,38 @@
 # Revision notes
 
+## 2026-12-18 (Best-Paper pass) — one boundary principle, one 264-byte core, cross-validated evidence
+
+Scope: after the eighth-pass audit, apply the common traits of recent IEEE IoT-J Best Paper and
+ComSoc Outstanding Paper recipients (benchmark table and sources in `BEST_PAPER_ANALYSIS.md`) to the
+manuscript and record the remaining Best-Paper gap as a roadmap (`REVIEWER_ACCEPT_TODO.md` §14).
+No measurement was invented; every number quoted is one already verified in `results/`.
+
+- **Title** → `UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy With a 264-Byte C Core for
+  Mobile and IoT Devices` (break-even bound + lightweight core; synced to metadata, cover letter,
+  READMEs).
+- **Abstract rewritten** (236 words): opens with the spectrum (2–226 ms break-even, 633× suspend
+  power) and the one bounded principle, then the single allocation-free C core and its measured
+  footprint (264 B state / 80 B mutable / 1,084 B Thumb `-Os` / 5.58 ns per event / 2.0–2.2 MB RSS),
+  the modeled results against the clairvoyant bounds, and an explicit statement that the numbers are
+  model outputs cross-checked by ablation, sensitivity/jitter sweeps and the Linux OS testbed.
+- **§I rewritten** around three questions: why prior mechanisms capture one timescale only (fixed
+  timeout, break-even timeout, OS governors, learned predictors), the single boundary principle,
+  and three contributions — break-even-bounded policy, one allocation-free C core across the
+  spectrum, cross-validated evidence (780-run matrix, two clairvoyant bounds, sweeps, 54-run timer
+  testbed).
+- **Fig. 1 + §III-A:** power-controller node names the Linux `epoll`/`timerfd` and MCU sleep-API
+  boundary; the caption and §III-A state that one compiled, allocation-free C core with a fixed
+  264 B state serves both endpoints and the OS testbed.
+- **§IV-A:** adds that the core is deterministic — no dynamic allocation, no clock or random
+  source; decisions depend only on event timestamps and fixed-size state.
+- **§VI-A / §VI-D:** names the 780-run matrix (3 workloads × 20 seeded traces × 13 conditions); the
+  OS-testbed sentence now says it cross-checks the simulator.
+- **§VIII:** rewritten to close on the break-even principle → allocation-free core → 780-run +
+  54-run + jitter-sweep cross-validation, and to name measured device power (phone + MCU) as the
+  decisive next step for the Best-Paper gap.
+- Page budget: **8 pages, 0 overfull, 0 undefined, layout clean; abstract 236 words; 29 references in
+  first-citation order** (verified after the edits).
+
 ## 2026-12-18 (eighth pass) — final IoT-J Accept audit: reference fix, consistency, jitter robustness
 
 Scope: a clean-room strict-reviewer audit of the current manuscript against the CSVs, the code and

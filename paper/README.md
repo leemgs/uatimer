@@ -2,11 +2,10 @@
 
 Primary manuscript: `main.tex` / `main.pdf`
 
-Title: **UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy--Latency Trade-offs on
-Mobile and IoT Devices**
+Title: **UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy With a 264-Byte C Core for Mobile and IoT Devices**
 
 Current state (2026-12-18, eighth pass): 8 pages, 0 overfull, 0 undefined references, 29 references
-in first-citation order, abstract 247 words, 0 `\authorcheck` markers; every reported energy/delay
+in first-citation order, abstract 236 words, 0 `\authorcheck` markers; every reported energy/delay
 number is a modeled simulation output. Recent passes added the clairvoyant bounds, the overlap-free
 ablation, the sensitivity sweeps, the measured policy overhead, the model-level delay/sleep-duration
 distributions (`results/sim_tail_delay.csv`), the measured Linux OS timer testbed

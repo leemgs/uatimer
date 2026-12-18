@@ -43,7 +43,7 @@ Checked: 2026-09-24, re-checked: **2026-12-17**, re-checked after the fifth pass
    fifth and eighth passes on 2026-12-18)
    - Compiled `paper/main.tex` with pdfLaTeX (TinyTeX, TeX Live 2026, two to three passes): **8 pages**,
      i.e. no page charge; **0 overfull boxes**, **0 undefined references or citations**; abstract
-     **247 words**, one paragraph, no citations and no displayed equations.
+     **236 words**, one paragraph, no citations and no displayed equations.
    - Resolved every DOI in the reference list through Crossref (`REFERENCE_VERIFICATION.md`, 29
      entries; the preliminary IEEE ESL letter was verified at doi:10.1109/LES.2025.3643620).
    - Acknowledgment names both AI systems, the sections involved and the level of use (item 2/3),

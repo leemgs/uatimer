@@ -1,8 +1,7 @@
 # UATimer
 
 Reference implementation and evaluation harness of **UATimer**, the bounded
-adaptive idle-timeout policy described in *"UATimer: A Bounded Adaptive
-Idle-Timeout Policy for Energy–Latency Trade-offs on Mobile and IoT Devices"*
+adaptive idle-timeout policy described in *"UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy with a 264-Byte C core for Mobile and IoT Devices"*
 (manuscript in [`paper/`](paper/)).
 
 UATimer is a portable power-management **policy layer**. It keeps an

@@ -2,7 +2,7 @@
 
 Dear Editor-in-Chief,
 
-Please consider our manuscript, **"UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy--Latency Trade-offs on Mobile and IoT Devices,"** for publication in the IEEE Internet of Things Journal.
+Please consider our manuscript, **"UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy With a 264-Byte C Core for Mobile and IoT Devices,"** for publication in the IEEE Internet of Things Journal.
 
 The manuscript presents a portable policy layer for mobile and microcontroller IoT endpoints. UATimer adapts the idle threshold from observed inter-event behavior while separating timeout smoothing from context-dependent energy-delay policy weights, bounding the threshold below by the platform break-even time. The implementation is under 400 lines of C with 264~B of policy state, 1{,}084~B of Thumb code at \texttt{-Os}, and 5.6~ns of CPU per event on the reference host, and needs no kernel modification on Linux. The evaluation is an executable trace-driven simulation over synthetic inter-event traces and modeled power profiles for three workload classes --- web browsing, 60-Hz AR/VR gaming and periodic sensing --- reporting modeled idle-state energy and wake-up delay against five policies, a tuned static reference and two clairvoyant bounds, plus a measured Linux wall-clock timer testbed (Section VI-D) that checks the control logic on real kernel timers without claiming device power. Section VII states explicitly that no device power was measured and which conclusions the model does and does not support.
 

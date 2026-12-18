@@ -2,7 +2,7 @@
 
 > **Status banner (2026-12-18, eighth pass).** The manuscript is **8 pages, 0 overfull boxes,
 > 0 undefined references, 0 `\authorcheck` markers, 29 references (all cited, first-citation order),
-> abstract 247 words, C unit tests 20/20, hw_bench tests 16/16, `make layout` clean**. Energy/delay
+> abstract 236 words, C unit tests 20/20, hw_bench tests 16/16, `make layout` clean**. Energy/delay
 > numbers remain modeled simulation outputs; Section VI-D adds a **measured Linux OS wall-clock
 > testbed** (real timerfd/epoll timers: 54 runs of 3 workloads × 3 traces × 6 policies in
 > `results/linux_os_testbed.csv`, verified by `tools/hw_bench/verify_os_testbed.py`) — measured OS
@@ -34,10 +34,9 @@ action. Read `DATA_PROVENANCE_REVIEW.md` first: it gates everything below.
 ## Manuscript compliance already addressed
 
 - [x] IEEE two-column journal class (`IEEEtran`, journal mode); compiles with pdfLaTeX.
-- [x] **Title (v7).** `UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy--Latency
-      Trade-offs on Mobile and IoT Devices` ("Context-Aware" dropped: the ablation now isolates the
-      context modes, and the title stays descriptive of the bounded adaptive policy).
-- [x] Abstract: one paragraph, **247 words**, no citations, no displayed equations (IoT-J: 150-250).
+- [x] **Title (eighth pass).** `UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy With a 264-Byte C Core for Mobile and IoT Devices`: the break-even bound and the 264-byte portable core
+      are the two claims the evaluation actually sustains.
+- [x] Abstract: one paragraph, **236 words**, no citations, no displayed equations (IoT-J: 150-250).
 - [x] Keywords include IoT and constrained-device/power-management terminology.
 - [x] PDF compiles to **8 pages**, no undefined references, no overfull boxes. Page 8 is full;
       any addition needs a cut. Cut order if the page count grows to 9 (USD 175): Fig. 2 (its content
