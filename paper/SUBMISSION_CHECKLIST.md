@@ -1,4 +1,14 @@
-# IEEE Internet of Things Journal submission checklist (re-checked 2026-12-17, v8 — modeled evaluation)
+# IEEE Internet of Things Journal submission checklist
+
+> **Status banner (2026-12-18, sixth pass).** The manuscript is now **8 pages, 0 overfull boxes,
+> 0 undefined references, 0 `\authorcheck` markers, 28 verified references, abstract 246 words,
+> C unit tests 15/15**, and every reported number is a modeled simulation output. Items below that
+> mention 15 `\authorcheck` placeholders, Table III/IV numbering, or a 244-word abstract predate the
+> 2026-12-17/18 passes and are kept only as history; the live list is
+> `REVIEWER_ACCEPT_TODO.md` §10.2 (H1–H8) and §12 (sixth pass); the author's step-by-step action plan
+> lives outside this repository (a Korean .docx prepared for the author on 2026-12-18). Model-level delay/sleep-duration distributions
+> are in `results/sim_tail_delay.csv` (checked by `tools/verify_tail_delay.py`), and
+> `tools/check_pdf_layout.py` checks the page limit, print area and column gutter.
 
 This checklist separates manuscript items already addressed from items that require the author's
 action. Read `DATA_PROVENANCE_REVIEW.md` first: it gates everything below.
