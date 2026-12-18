@@ -29,7 +29,9 @@ actual low-power transition.
 | **Clairvoyant bounds (oracle, oracle at the same delay)** | ✅ `src/simulate.c --only oracle\|oracle_dm`, Table III |
 | **Hyperparameter sweep (λ, α) over the real policy core** | ✅ `tools/sim_campaign.py` → `results/sim_param_sweep.csv` |
 | **Measured policy overhead (state, code size, ns per event)** | ✅ `tools/overhead.c`, `tools/elf_size.py`, `tools/measure_overhead.sh` → `paper/OVERHEAD.md` |
+| **Delay/sleep-duration distributions (model level, §VI-A)** | ✅ `src/simulate.c` → `results/sim_tail_delay.csv`, checked by `tools/verify_tail_delay.py` |
 | **Provenance check on a power log (synthetic vs measured)** | ✅ `tools/check_log_provenance.py` |
+| **PDF layout check (page limit, print area, column gutter)** | ✅ `tools/check_pdf_layout.py` (PyMuPDF) |
 | Unit tests for the paper's stated properties | ✅ `src/test_uatimer.c` |
 | Synthetic (modeled) power profiles used by the simulator | ✅ `data/synthetic_profiles/` |
 | Campaign driver → every table and figure of the paper | ✅ `tools/sim_campaign.py` |
@@ -51,7 +53,7 @@ is installed):
 
 ```sh
 make all        # core, unit tests, policy replay, ablation replay, simulator
-make test       # unit tests (EWMA convergence, mode order, floor, inhibit, rho_m = 0 duty mode)
+make test       # unit tests: EWMA convergence, mode order, floor, inhibit, duty mode, T_max, lambda = 0
 ```
 
 Reproduce the paper end to end:
@@ -67,7 +69,7 @@ make simulate   # profiles verification -> configs -> traces -> campaign -> tabl
 | 1 | `tools/verify_profiles.py` | `results/synthetic_profile_validation.csv` |
 | 2 | `tools/build_sim_configs.py` | `config/sim_{web,arvr,sensing}.cfg`, `results/sim_parameters.csv` |
 | 3 | `tools/gen_trace.py --campaign --runs 20 --seed 2026` | `traces/campaign/*.trace`, `index.csv` |
-| 4 | `tools/sim_campaign.py --runs 20` | `results/sim_runs.csv`, `sim_summary.csv`, `sim_ablation.csv`, `sim_sensitivity.csv`, `sim_param_sweep.csv`, `sim_sensing_comparison.csv`, `sim_mislabelled_context.csv`, `results/table_*.tex`, `results/fig_tradeoff.tex` (copied into `paper/`) |
+| 4 | `tools/sim_campaign.py --runs 20` | `results/sim_runs.csv`, `sim_summary.csv`, `sim_ablation.csv`, `sim_sensitivity.csv`, `sim_param_sweep.csv`, `sim_tail_delay.csv`, `sim_sensing_comparison.csv`, `sim_mislabelled_context.csv`, `results/table_*.tex`, `results/fig_tradeoff.tex` (copied into `paper/`), then `tools/verify_tail_delay.py` cross-checks the distribution file against the per-run rows |
 
 Policy overhead is measured separately, because it needs no trace and no campaign:
 

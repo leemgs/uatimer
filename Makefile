@@ -14,7 +14,7 @@ endif
 CORE    := src/uatimer.c src/lr_baseline.c
 BUILD   := build
 
-.PHONY: all test replay clean demo ablate simulate
+.PHONY: all test replay clean demo ablate simulate layout
 all: $(BUILD)/uatimer_replay $(BUILD)/uatimer_test $(BUILD)/uatimer_ablate $(BUILD)/uatimer_simulate
 
 $(BUILD):
@@ -56,6 +56,11 @@ simulate: $(BUILD)/uatimer_simulate
 	python3 tools/build_sim_configs.py
 	python3 tools/gen_trace.py --campaign --runs 20 --seed 2026
 	python3 tools/sim_campaign.py --runs 20
+	python3 tools/verify_tail_delay.py
+
+# Layout gate: page limit, print area and column gutter of the built PDF.
+layout:
+	python3 tools/check_pdf_layout.py paper/main.pdf
 
 clean:
 	rm -rf $(BUILD)

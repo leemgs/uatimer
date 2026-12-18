@@ -129,6 +129,38 @@ int main(void)
               "duty-cycled mode sleeps almost the whole period");
     }
 
+    /* 8. The upper bound clips the threshold whatever the estimate is. */
+    {
+        ua_config_t c6 = cfg; c6.t_max = 5000;
+        ua_timer_t t; ua_init(&t, &c6, 0);
+        ua_ms_t clk = 0;
+        for (int i = 0; i < 60; i++) { clk += 60000; ua_on_event(&t, &plat, clk); }
+        CHECK(t.t_hat > 59000.0 && ua_effective_threshold(&t) == 5000,
+              "threshold is clipped at T_max (Eq. 7)");
+    }
+
+    /* 9. lambda = 0 makes the estimate the last observed interval, the
+     * adaptation-speed limit of Eq. 3. */
+    {
+        ua_config_t c7 = cfg; c7.lambda = 0.0;
+        ua_timer_t t; ua_init(&t, &c7, 0);
+        ua_on_event(&t, &plat, 1200);
+        ua_on_event(&t, &plat, 1200 + 3700);
+        CHECK(fabs(t.t_hat - 3700.0) < 1e-9,
+              "lambda = 0 tracks the most recent idle interval exactly");
+    }
+
+    /* 10. At alpha = 1 the mode scale stays inside [0, 1+0.6] and the duty mode
+     * stays at rho_m = 0, so Eq. 6 has no negative multiplier. */
+    {
+        ua_config_t c8 = cfg; c8.alpha = 1.0;
+        double re = ua_mode_scale(&c8, UA_MODE_ENERGY);
+        double rl = ua_mode_scale(&c8, UA_MODE_LATENCY);
+        double rd = ua_mode_scale(&c8, UA_MODE_DUTY);
+        CHECK(re >= 0.0 && fabs(re - 0.4) < 1e-9 && fabs(rl - 1.6) < 1e-9 && rd == 0.0,
+              "alpha = 1 keeps the mode scale non-negative (Eq. 6)");
+    }
+
     printf("\n%s (%d failure%s)\n", failures ? "TESTS FAILED" : "ALL TESTS PASSED",
            failures, failures == 1 ? "" : "s");
     return failures ? 1 : 0;

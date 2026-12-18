@@ -8,7 +8,7 @@
 > `REVIEWER_ACCEPT_TODO.md` §9 for the current state. Items about format, references, and structure
 > still apply.
 
-Last checked: **2026-12-17** (previous check: 2026-09-24)
+Last checked: **2026-12-18** (sixth pass; previous check: 2026-12-17)
 
 ## Official IoT-J/IEEE rules checked
 
@@ -28,10 +28,11 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
    compiling with pdfLaTeX on 2026-12-17).
 4. **Abstract.** 150-250 words, one paragraph, no citations, no displayed equations.
    **246 words; pass** (fifth pass, 2026-12-18: abstract re-framed for IoT-J scope; still one paragraph, no citations, no displayed equations).
-5. **Page charges.** USD 175 per published page beyond the first eight. **Current compile:
-   8 pages, 0 pages over the free allowance, 0 overfull boxes.** Page 8 is completely full (both
-   columns reach the last baseline), so any addition needs a cut; the checklist lists where to cut.
-   Re-check after the author fills the placeholders.
+5. **Page charges.** USD 175 per published page beyond the first eight. **Current compile (2026-12-18):
+   8 pages, 0 pages over the free allowance, 0 overfull boxes, 0 undefined references; page 8 ends at
+   y = 747.8 pt of 792, i.e. both columns reach the last baseline.** Any addition needs a cut; the
+   checklist lists where to cut. `tools/check_pdf_layout.py` now checks the page limit, the print area
+   and the column gutter in one run (`make layout`): 0 violations.
 6. **ORCID.** Required for every author in the IEEE Author Portal. **Author action required.**
 7. **Plagiarism/originality screening.** All submissions are screened. The manuscript carries no
    meta-drafting text, and every reference was re-verified on 2026-12-17
@@ -40,9 +41,11 @@ and <https://open.ieee.org/author-guidelines-for-artificial-intelligence-ai-gene
    subjects are reported. This version reports **no human-subject data** (the earlier 10-person
    QoE/MOS subsection was removed), and the methodology section says so explicitly.
 9. **AI-generated content.** IEEE requires disclosure in the Acknowledgment, naming the system, the
-   affected sections, and the level of use. The Acknowledgment names OpenAI ChatGPT and Anthropic
-   Claude, the sections involved, and states that no experimental data or result was generated,
-   altered, or fabricated by AI. **Pass.**
+   affected sections, and the level of use. The Acknowledgment (rewritten 2026-12-18) names OpenAI
+   ChatGPT and Anthropic Claude, says what they were used for (manuscript text, evaluation tooling),
+   how extensively (extensive for wording and code scaffolding, not at all for the choice of claims,
+   parameters or experiments), that the author verified every generated passage against the released
+   pipeline, and that no reported number came from a model. **Pass.**
 10. **Graphical abstract.** Optional; if submitted it is peer reviewed. Not included.
 
 ## What changed in the 2026-12-17 v7 pass (re-audit; title and verification)

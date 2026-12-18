@@ -1,12 +1,18 @@
-# UATimer - IEEE Internet of Things Journal submission package (v6)
+# UATimer - IEEE Internet of Things Journal submission package (2026-12-18)
 
 Primary manuscript: `main.tex` / `main.pdf`
 
 Title: **UATimer: A Bounded Adaptive Idle-Timeout Policy for Energy--Latency Trade-offs on
 Mobile and IoT Devices**
 
-v6 (2026-12-17, second pass) changes the title and tightens the review-facing argument; the measured
-numbers were not touched.
+Current state (2026-12-18, sixth pass): 8 pages, 0 overfull, 0 undefined references; every reported
+number is a modeled simulation output. Recent passes added the clairvoyant bounds, the overlap-free
+ablation, the sensitivity sweeps, the measured policy overhead, the model-level delay/sleep-duration
+distributions (`results/sim_tail_delay.csv`) and the IoT-J framing; see `REVISION_NOTES.md`. The
+measured numbers of the pre-2026-12-17 draft were withdrawn (they were not measurements) and nothing
+in the current manuscript depends on them.
+
+The v6 notes below (2026-12-17) record the title change and the review-facing argument of that pass;
 
 - **Title.** The old title claimed "Lightweight Context-Aware Power Management for Heterogeneous IoT
   Systems". "Power management" overstated the mechanism (an idle-timeout policy, not DVFS or radio

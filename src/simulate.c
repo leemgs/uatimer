@@ -59,16 +59,30 @@
  * contrasts A1-A0, A2-A1 measure the same components as in the earlier
  * revision. The duty mode itself enters at A3 and is isolated by duty_off.
  *
+ * Delay and sleep-duration distributions
+ *   Every policy row also reports the distribution of the two random quantities
+ *   this model produces, not only their means: the per-event wake-up delay (the
+ *   event either finds the device awake, 0 ms, or asleep, tau_tr) and the length
+ *   of each suspension. Percentiles use the nearest-rank definition on the
+ *   per-run samples, so a p95 of 0 ms means that no more than 5 % of the events
+ *   paid a resume. These are MODEL-level distributions: the two-state abstraction
+ *   yields a delay that is a multiple of tau_tr, so it bounds the tail and does
+ *   not measure continuous latency or frame drops.
+ *
  * Usage
  *   uatimer_simulate <trace> <config> [--fixed-ms N] [--only COND] [--timeout N]
  *                                    [--force-mode M] [--lambda X] [--alpha Y]
  *   output: CSV rows "condition,events,suspends,unprofitable,inhibited,
- *                     sleep_ms,idle_ms,awake_ms,energy_mj,mean_delay_ms"
+ *                     sleep_ms,idle_ms,awake_ms,energy_mj,mean_delay_ms,
+ *                     delayed,p50_delay_ms,p95_delay_ms,p99_delay_ms,
+ *                     max_delay_ms,delay_std_ms,sleep_p50_ms,sleep_p95_ms,
+ *                     sleep_p99_ms,sleep_max_ms"
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 #include "uatimer.h"
 #include "lr_baseline.h"
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -86,9 +100,44 @@ typedef struct {
 } sim_cfg_t;
 
 typedef struct {
-    uint64_t events, suspends, unprofitable, inhibited;
-    double   energy_mj, sleep_ms, idle_ms, awake_ms, delay_ms_sum;
+    uint64_t events, suspends, unprofitable, inhibited, delayed;
+    double   energy_mj, sleep_ms, idle_ms, awake_ms, delay_ms_sum, delay_ms_sq;
 } res_t;
+
+/* Per-suspension sleep durations, kept only to take percentiles at emit time.
+ * One trace at a time is simulated, so one buffer is enough. */
+static double   g_sleep[MAX_EVENTS];
+static uint64_t g_sleep_n;
+
+static int cmp_double(const void *a, const void *b)
+{
+    double x = *(const double *)a, y = *(const double *)b;
+    return (x > y) - (x < y);          /* ascending */
+}
+
+/* Nearest-rank percentile of a sorted sample; q in (0,1]. */
+static double pctl_sorted(const double *v, uint64_t n, double q)
+{
+    if (!n) return 0.0;
+    double  idx = q * (double)n;
+    uint64_t k = (uint64_t)idx;
+    if ((double)k < idx) k++;          /* ceil, nearest rank */
+    if (k < 1) k = 1;
+    if (k > n) k = n;
+    return v[k - 1];
+}
+
+/* Percentile of a sample that takes only the values 0 and `hi`, given the
+ * number of samples at `hi`: no sorting needed. */
+static double pctl_two_point(uint64_t n, uint64_t at_hi, double hi, double q)
+{
+    if (!n) return 0.0;
+    double  idx = q * (double)n;
+    uint64_t k = (uint64_t)idx;
+    if ((double)k < idx) k++;
+    if (k > n - at_hi) return hi;
+    return 0.0;
+}
 
 static ua_ms_t sim_suspend(void *ctx) { return *(ua_ms_t *)ctx; }
 
@@ -106,11 +155,15 @@ static void account(res_t *r, const sim_cfg_t *c, double d, double thr)
     r->awake_ms += thr;
     r->sleep_ms += d - thr;
     r->suspends++;
+    if (g_sleep_n < MAX_EVENTS) g_sleep[g_sleep_n++] = d - thr;
     if (d - thr < (double)c->t_be) r->unprofitable++;
     r->energy_mj += c->p_idle_mw * thr / 1000.0
                   + c->e_tr_mj
                   + c->p_sleep_mw * (d - thr) / 1000.0;
-    r->delay_ms_sum += c->tau_tr_ms;   /* the event arrives while suspended */
+    /* the event arrives while suspended: it pays exactly tau_tr */
+    r->delayed++;
+    r->delay_ms_sum += c->tau_tr_ms;
+    r->delay_ms_sq  += c->tau_tr_ms * c->tau_tr_ms;
 }
 
 /* UATimer and its ablation variants share this loop. */
@@ -120,6 +173,7 @@ static res_t run_uatimer(const sim_cfg_t *c, const ua_config_t *cfg,
 {
     res_t r;
     memset(&r, 0, sizeof(r));
+    g_sleep_n = 0;
     ua_ms_t clock = 0, sleep_left = 0;
     ua_platform_t plat = { sim_suspend, NULL, NULL, &sleep_left };
     ua_timer_t t;
@@ -150,6 +204,7 @@ static res_t run_fixed(const sim_cfg_t *c, double timeout,
 {
     res_t r;
     memset(&r, 0, sizeof(r));
+    g_sleep_n = 0;
     for (int i = 0; i < n; i++) account(&r, c, (double)idle[i], timeout);
     return r;
 }
@@ -160,6 +215,7 @@ static res_t run_baseline(const sim_cfg_t *c, const ua_ms_t *idle, int n)
 {
     res_t r;
     memset(&r, 0, sizeof(r));
+    g_sleep_n = 0;
     for (int i = 0; i < n; i++) account(&r, c, (double)idle[i], -1.0);
     return r;
 }
@@ -171,6 +227,7 @@ static res_t run_lr(const sim_cfg_t *c, const ua_ms_t *idle, int n)
 {
     res_t r;
     memset(&r, 0, sizeof(r));
+    g_sleep_n = 0;
     static double d[MAX_EVENTS];
     lr_predictor_t lr;
     lr_init(&lr, NULL);
@@ -188,10 +245,15 @@ static res_t run_lr(const sim_cfg_t *c, const ua_ms_t *idle, int n)
             r.sleep_ms += slept;
             r.awake_ms += gap - slept;
             if (gap < (double)c->t_be) r.unprofitable++;
+            if (g_sleep_n < MAX_EVENTS) g_sleep[g_sleep_n++] = slept;
             r.energy_mj += c->p_sleep_mw * slept / 1000.0
                          + c->e_tr_mj
                          + c->p_idle_mw * (gap - slept) / 1000.0;
-            if (gap <= pred) r.delay_ms_sum += c->tau_tr_ms;
+            if (gap <= pred) {
+                r.delayed++;
+                r.delay_ms_sum += c->tau_tr_ms;
+                r.delay_ms_sq  += c->tau_tr_ms * c->tau_tr_ms;
+            }
         } else {
             r.awake_ms += gap;
             r.energy_mj += c->p_idle_mw * gap / 1000.0;
@@ -211,6 +273,7 @@ static res_t run_oracle(const sim_cfg_t *c, const ua_ms_t *idle, int n)
 {
     res_t r;
     memset(&r, 0, sizeof(r));
+    g_sleep_n = 0;
     double d_star = (c->p_idle_mw > c->p_sleep_mw)
                   ? 1000.0 * c->e_tr_mj / (c->p_idle_mw - c->p_sleep_mw)
                   : 1e18;
@@ -222,8 +285,11 @@ static res_t run_oracle(const sim_cfg_t *c, const ua_ms_t *idle, int n)
             r.suspends++;
             r.sleep_ms += d;
             if (d < (double)c->t_be) r.unprofitable++;
+            if (g_sleep_n < MAX_EVENTS) g_sleep[g_sleep_n++] = d;
             r.energy_mj += c->e_tr_mj + c->p_sleep_mw * d / 1000.0;
-            r.delay_ms_sum += c->tau_tr_ms;   /* same delay rule as every row */
+            r.delayed++;                      /* same delay rule as every row */
+            r.delay_ms_sum += c->tau_tr_ms;
+            r.delay_ms_sq  += c->tau_tr_ms * c->tau_tr_ms;
         } else {
             r.awake_ms += d;
             r.energy_mj += c->p_idle_mw * d / 1000.0;
@@ -249,6 +315,7 @@ static res_t run_oracle_dm(const sim_cfg_t *c, const ua_ms_t *idle, int n, uint6
 {
     res_t r;
     memset(&r, 0, sizeof(r));
+    g_sleep_n = 0;
     static interval_t iv[MAX_EVENTS];
     double base = 0.0;
     for (int i = 0; i < n; i++) {
@@ -264,6 +331,7 @@ static res_t run_oracle_dm(const sim_cfg_t *c, const ua_ms_t *idle, int n, uint6
         if (iv[i].saving <= 0.0) break;          /* "no more than k" suspensions */
         saved += iv[i].saving;
         slept += iv[i].d;
+        if (g_sleep_n < MAX_EVENTS) g_sleep[g_sleep_n++] = iv[i].d;
         use++;
     }
     r.events    = (uint64_t)n;
@@ -273,17 +341,35 @@ static res_t run_oracle_dm(const sim_cfg_t *c, const ua_ms_t *idle, int n, uint6
     r.sleep_ms  = slept;
     r.awake_ms  = r.idle_ms - slept;
     r.energy_mj = base - saved;
+    r.delayed      = use;
     r.delay_ms_sum = (double)use * c->tau_tr_ms;
+    r.delay_ms_sq  = (double)use * c->tau_tr_ms * c->tau_tr_ms;
     return r;
 }
 
-static void emit(const char *cond, const res_t *r)
+static void emit(const char *cond, const res_t *r, double tau_ms)
 {
     double delay = r->events ? r->delay_ms_sum / (double)r->events : 0.0;
-    printf("%s,%llu,%llu,%llu,%llu,%.1f,%.1f,%.1f,%.4f,%.4f\n", cond,
+    double var   = r->events ? r->delay_ms_sq / (double)r->events - delay * delay : 0.0;
+    double jitter = var > 0.0 ? sqrt(var) : 0.0;
+    /* The delay sample is degenerate per event, so its percentiles follow from
+     * the count of delayed events; the sleep sample needs the buffer. */
+    double hi = tau_ms;
+    qsort(g_sleep, (size_t)g_sleep_n, sizeof(g_sleep[0]), cmp_double);
+    double sp50 = pctl_sorted(g_sleep, g_sleep_n, 0.50);
+    double sp95 = pctl_sorted(g_sleep, g_sleep_n, 0.95);
+    double sp99 = pctl_sorted(g_sleep, g_sleep_n, 0.99);
+    double smax = g_sleep_n ? g_sleep[g_sleep_n - 1] : 0.0;
+    printf("%s,%llu,%llu,%llu,%llu,%.1f,%.1f,%.1f,%.4f,%.4f,"
+           "%llu,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f\n", cond,
            (unsigned long long)r->events, (unsigned long long)r->suspends,
            (unsigned long long)r->unprofitable, (unsigned long long)r->inhibited,
-           r->sleep_ms, r->idle_ms, r->awake_ms, r->energy_mj, delay);
+           r->sleep_ms, r->idle_ms, r->awake_ms, r->energy_mj, delay,
+           (unsigned long long)r->delayed,
+           pctl_two_point(r->events, r->delayed, hi, 0.50),
+           pctl_two_point(r->events, r->delayed, hi, 0.95),
+           pctl_two_point(r->events, r->delayed, hi, 0.99),
+           r->delayed ? hi : 0.0, jitter, sp50, sp95, sp99, smax);
 }
 
 static int read_cfg(const char *path, sim_cfg_t *c)
@@ -408,26 +494,28 @@ int main(int argc, char **argv)
         if (ua_cfg.modes[m].t_min < ua_cfg.t_be) ua_cfg.modes[m].t_min = ua_cfg.t_be;
 
     /* single-timeout mode, used by the static-timeout sweep */
-    printf("condition,events,suspends,unprofitable,inhibited,sleep_ms,idle_ms,awake_ms,energy_mj,mean_delay_ms\n");
+    printf("condition,events,suspends,unprofitable,inhibited,sleep_ms,idle_ms,awake_ms,energy_mj,mean_delay_ms,"
+           "delayed,p50_delay_ms,p95_delay_ms,p99_delay_ms,max_delay_ms,delay_std_ms,"
+           "sleep_p50_ms,sleep_p95_ms,sleep_p99_ms,sleep_max_ms\n");
 
     if (only_timeout >= 0.0) {
         res_t r = run_fixed(&c, only_timeout, idle, n);
-        emit("fixed", &r);
+        emit("fixed", &r, c.tau_tr_ms);
         return 0;
     }
 
 #define WANT(name) (!only || !strcmp(only, name))
-    if (WANT("baseline"))  { res_t r = run_baseline(&c, idle, n);                    emit("baseline", &r); }
-    if (WANT("fixed"))     { res_t r = run_fixed(&c, fixed_ms, idle, n);             emit("fixed", &r); }
-    if (WANT("fixed_tbe")) { res_t r = run_fixed(&c, (double)c.t_be, idle, n);       emit("fixed_tbe", &r); }
-    if (WANT("lr"))        { res_t r = run_lr(&c, idle, n);                          emit("lr", &r); }
-    if (WANT("uatimer"))   { res_t r = run_uatimer(&c, &ua_cfg, idle, mode, n, true); emit("uatimer", &r); }
-    if (WANT("duty_off"))  { res_t r = run_uatimer(&c, &ua_cfg, idle, mode_ec, n, true); emit("duty_off", &r); }
-    if (WANT("oracle"))    { res_t r = run_oracle(&c, idle, n);                    emit("oracle", &r); }
+    if (WANT("baseline"))  { res_t r = run_baseline(&c, idle, n);                    emit("baseline", &r, c.tau_tr_ms); }
+    if (WANT("fixed"))     { res_t r = run_fixed(&c, fixed_ms, idle, n);             emit("fixed", &r, c.tau_tr_ms); }
+    if (WANT("fixed_tbe")) { res_t r = run_fixed(&c, (double)c.t_be, idle, n);       emit("fixed_tbe", &r, c.tau_tr_ms); }
+    if (WANT("lr"))        { res_t r = run_lr(&c, idle, n);                          emit("lr", &r, c.tau_tr_ms); }
+    if (WANT("uatimer"))   { res_t r = run_uatimer(&c, &ua_cfg, idle, mode, n, true); emit("uatimer", &r, c.tau_tr_ms); }
+    if (WANT("duty_off"))  { res_t r = run_uatimer(&c, &ua_cfg, idle, mode_ec, n, true); emit("duty_off", &r, c.tau_tr_ms); }
+    if (WANT("oracle"))    { res_t r = run_oracle(&c, idle, n);                    emit("oracle", &r, c.tau_tr_ms); }
     if (WANT("oracle_dm")) {
         res_t u = run_uatimer(&c, &ua_cfg, idle, mode, n, true);
         res_t r = run_oracle_dm(&c, idle, n, u.suspends);
-        emit("oracle_dm", &r);
+        emit("oracle_dm", &r, c.tau_tr_ms);
     }
 
     if (WANT("A0_ewma") || WANT("A1_floor") || WANT("A2_mode")) {
@@ -438,9 +526,9 @@ int main(int argc, char **argv)
         a0 = a1; a0.t_be = 1;
         for (int m = 0; m < UA_MODE_COUNT; m++) a0.modes[m].t_min = 1;
 
-        if (WANT("A0_ewma"))  { res_t r = run_uatimer(&c, &a0, idle, mode_ec, n, false); emit("A0_ewma", &r); }
-        if (WANT("A1_floor")) { res_t r = run_uatimer(&c, &a1, idle, mode_ec, n, false); emit("A1_floor", &r); }
-        if (WANT("A2_mode"))  { res_t r = run_uatimer(&c, &a2, idle, mode_ec, n, false); emit("A2_mode", &r); }
+        if (WANT("A0_ewma"))  { res_t r = run_uatimer(&c, &a0, idle, mode_ec, n, false); emit("A0_ewma", &r, c.tau_tr_ms); }
+        if (WANT("A1_floor")) { res_t r = run_uatimer(&c, &a1, idle, mode_ec, n, false); emit("A1_floor", &r, c.tau_tr_ms); }
+        if (WANT("A2_mode"))  { res_t r = run_uatimer(&c, &a2, idle, mode_ec, n, false); emit("A2_mode", &r, c.tau_tr_ms); }
     }
 #undef WANT
     return 0;

@@ -1,5 +1,59 @@
 # Revision notes
 
+## 2026-12-18 (sixth pass) — model-level delay distribution, figure legibility, AI disclosure
+
+Scope: close as much of H7 as a simulator honestly can, finish A2/A3/A4, and keep the eight-page
+budget. **No number that already existed changed**: the campaign was re-run from the same seeds and
+`results/table_*.tex` came out byte-identical.
+
+### New model output: delay incidence, delay quantiles and sleep-duration distribution
+- `src/simulate.c` now counts, per run, the events that arrive while the device is suspended and keeps
+  every suspension's duration. Each row additionally reports `delayed`, `p50/p95/p99/max_delay_ms`,
+  `delay_std_ms` and `sleep_p50/p95/p99/max_ms` (nearest-rank percentiles on the per-run samples).
+  The delay sample is degenerate by construction (0 or `tau_tr`), so its quantiles are computed from
+  the count of delayed events in closed form; the sleep sample is sorted.
+- `tools/sim_campaign.py` pools the runs into `results/sim_tail_delay.csv` (24 cells: 3 workloads x 8
+  conditions) and prints the incidence and quantiles; `tools/verify_tail_delay.py` recomputes every
+  cell from `results/sim_runs.csv` and fails on any disagreement (`make simulate` runs it).
+- Resulting numbers used in §VI-A (all **in the C model**):
+  - browsing, UATimer: 20.46 % of events pay the 120 ms resume, `p50 = 0`, `p95 = p99 = 120` ms,
+    sd 48.46 ms; LR predictor 77.06 % (`p50 = 120` ms); 3-s default 11.37 %; tuned static timeout
+    100 % with zero variance.
+  - AR/VR: UATimer 0 % (`p95 = p99 = 0`), LR 0.68 %.
+  - sensing: 100 % of events pay the 2 ms floor with zero dispersion; sleep median 9.996 s,
+    `p99` 10.194 s against a 10.2 s period, i.e. the sleep intervals carry the trace's own ±200 ms
+    jitter and the policy adds none.
+- The manuscript states the limit of these numbers in the same paragraph: they are two-state model
+  quantiles, not measured tail latency; a continuous tail and frame drops need the hardware replay.
+
+### A2 figure legibility, A3 prose, A4/A2 AI notice
+- **Fig. 2:** baseline and fixed timeout now use large **hollow** square/triangle markers and UATimer a
+  small filled circle, so the perfectly coincident operating points at (0 ms, 1.0) are still visible as
+  nested shapes; the caption says so and names the marker set. Marker generation lives in
+  `tools/sim_campaign.py`, so the figure stays reproducible.
+- **English:** relative clauses, article use and comma splices tightened in §I, §II-B, §III-D/F, §IV-A,
+  §VI-A/B/C and §VII-A/C; every numeric value is unchanged.
+- **AI disclosure (IEEE wording):** names the two systems, what they were used for (manuscript text,
+  evaluation tooling), the extent (extensive for wording and code scaffolding, none for the choice of
+  claims, parameters or experiments), the author's verification, and that no reported number came from
+  a model.
+
+### Page budget and checks
+- To pay for the new paragraph (~200 words) the prose was compressed in §I, §VI-A/B/C, §VII-A/C and
+  §VII-D, and the float separations were tightened (3 pt / 4 pt): **8 pages, 0 overfull boxes,
+  0 undefined references, abstract 246 words** (pdfLaTeX x2, TinyTeX).
+- **New `tools/check_pdf_layout.py`** (PyMuPDF): every text span, drawing and image lies inside the
+  print area (45–567 pt x 20–768 pt on 612 x 792 pt), no column-scoped block crosses the gutter, and
+  the page count is checked against the limit. Result: **8 pages, 0 violations** (`make layout`).
+- **Unit tests 15/15** (`build/uatimer_test`): the previous 12 plus \(T_{max}\) clipping, `lambda = 0`
+  tracking the last interval, and the `alpha = 1` bound of Eq. (6).
+
+### Still open (unchanged by this pass)
+Hardware measurement (H1), prior-publication disclosure (H2), OS-level baselines (H3), recorded traces
+(H4), battery-life measurement (H5), platform/radio diversity (H6), real tail latency and frame drops
+(the measured half of H7), and the period-amortized floor (H8). A2/A3/A4 are done at the manuscript
+level; the author still owns ORCID, affiliation, funding, COI and the portal fields (A1).
+
 ## 2026-12-18 (fifth pass) — IoT-J scope framing and reviewer-level tightening
 
 Scope of this pass: make the manuscript read as an IoT-J paper (system-layer policy across heterogeneous
