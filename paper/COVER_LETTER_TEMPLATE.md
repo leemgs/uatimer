@@ -8,13 +8,12 @@ The manuscript presents a portable policy layer for mobile and microcontroller I
 
 The manuscript targets the journal's scope in IoT enabling technologies, constrained devices, and IoT trials and experiments. Its contribution is deliberately bounded: the paper does not claim a new idle-interval predictor, and it reports no network-level or radio-protocol evaluation. Section VII states plainly that the reported numbers are trace-driven simulation outputs over synthetic traces and modeled power profiles rather than hardware measurements, and lists the measurements that would extend the claims beyond the evaluated workload classes.
 
-## Originality / prior-work disclosure - SELECT AND EDIT ONE BEFORE SUBMISSION
+## Originality / prior-work disclosure (Option B selected)
 
-### Option A - no prior refereed publication
-This manuscript is original work and is not under consideration by another journal or conference. No substantially similar refereed version has been published previously.
+An earlier four-page version of this work appeared as: **[INSERT FULL CITATION, VENUE, DOI/URL]**. The present manuscript is a substantial extension and cites that version as [N] in Section I. The new technical content is: (1) the portable C policy core and its suspend-primitive boundary, with a measured footprint of 264 B of state and 1,084 B of Cortex-M4 Thumb code (Section IV-A); (2) a duty-cycled operating mode with a periodicity condition and a period-amortized floor that is revoked on the first violating interval (Section III-F); (3) a component ablation (A0-A3, A3 - duty, A3 - amort.) that includes negative results (Section VI-B); (4) two clairvoyant bounds computed under the same accounting as every policy (Section V-C, Table III); (5) power-state and (lambda, alpha) sensitivity sweeps (Section VI-C); (6) model-level delay-incidence and sleep-duration distributions (Section VI-A); and (7) a coin-cell lifetime projection and an explicit statement of the evidence boundaries (Section VII). **[VERIFY AGAINST THE EARLIER PAPER: mark each of items 1-7 it already contained, e.g. "The earlier version contained only the exponential-average timeout and the break-even floor."]** The relationship and differences are disclosed here in accordance with IEEE policy, and the earlier version is not under consideration elsewhere.
 
-### Option B - expanded version of a prior paper
-An earlier version of this work appeared as: **[INSERT FULL CITATION AND DOI]**. The present manuscript substantially extends that work by **[LIST CONCRETE NEW TECHNICAL CONTENT, NEW EXPERIMENTS, NEW ANALYSIS, AND NEW RESULTS]**. The prior paper is cited in the manuscript, and the relationship and differences are explicitly disclosed here in accordance with IEEE policy.
+<!-- If the earlier version was only presented and has no proceedings, replace the first sentence with:
+"An earlier version of this work was presented as [TITLE] at [WORKSHOP/CONFERENCE, YEAR] ([URL]); it was not published in proceedings." -->
 
 All authors have approved the manuscript and will provide ORCID identifiers in the IEEE Author Portal. We have no conflicts of interest with the suggested reviewers. The use of OpenAI ChatGPT and Anthropic Claude for drafting/restructuring assistance and for implementing the evaluation tooling is disclosed in the Acknowledgment; all technical claims and reported results remain the responsibility of the author.
 
@@ -22,5 +21,5 @@ Thank you for your consideration.
 
 Sincerely,
 Geunsik Lim
-[Corresponding-author affiliation]
-[Email]
+Department of Electrical and Computer Engineering, Sungkyunkwan University, 2066 Seobu-ro, Jangan-gu, Suwon, Republic of Korea
+leemgs@g.skku.edu
