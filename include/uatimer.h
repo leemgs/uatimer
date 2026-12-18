@@ -60,6 +60,14 @@ typedef struct {
     ua_ms_t       t_be;                   /* platform break-even time (Eq. 1)     */
     ua_ms_t       t_max;                  /* upper bound on the threshold         */
     ua_mode_cfg_t modes[UA_MODE_COUNT];   /* per-mode weights/floor/inhibit       */
+    /* Period-amortized floor (duty-cycled mode only). With amort_k > 0 the
+     * duty floor is dropped to 0 once amort_k consecutive idle intervals
+     * agree with their predecessor within the relative tolerance amort_tol
+     * and the verified interval itself clears the break-even time:
+     * (1 - amort_tol) * interval >= t_be. amort_k = 0 disables the rule and
+     * restores the unconditional floor T_min >= T_be of Eq. (2). */
+    uint8_t       amort_k;
+    double        amort_tol;
 } ua_config_t;
 
 /* The full mutable policy state. Fits well under 1 KB. */
@@ -69,6 +77,8 @@ typedef struct {
     ua_ms_t     t_eff;        /* current effective threshold      */
     ua_ms_t     t_last;       /* timestamp of the last event      */
     ua_mode_t   mode;         /* current operating mode           */
+    ua_ms_t     t_ref;        /* previous idle interval (periodicity check) */
+    uint8_t     n_stable;     /* consecutive intervals within amort_tol of t_ref */
     bool        armed;        /* whether a one-shot timer is armed */
     /* Counters, useful for evaluation and inspection. */
     uint64_t    n_events;
@@ -114,7 +124,8 @@ bool ua_on_expiry(ua_timer_t *t, const ua_platform_t *plat,
                   ua_ms_t now_ms, bool has_pending);
 
 /* Recompute t_eff = clip(rho_m * t_hat, t_min^(m), t_max) (Eqs. 5-6).
- * In the immediate-sleep duty mode rho_m = 0, so t_eff equals the floor. */
+ * In the immediate-sleep duty mode rho_m = 0, so t_eff equals the floor,
+ * which is 0 only while the period-amortized rule holds (see ua_config_t). */
 ua_ms_t ua_effective_threshold(const ua_timer_t *t);
 
 /* Scale factor rho for a given mode (Eq. 6); 0 for immediate-sleep modes.

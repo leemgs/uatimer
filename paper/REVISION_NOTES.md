@@ -346,3 +346,24 @@ re-argues and re-positions it.
 2. 실측 로그 제공 여부(제공 시 `tools/analyze.py` → `tools/update_paper_tables.py`로 표 재생성).
 3. 태블릿 측정 포함 여부, 선행 4쪽 논문 게재 상태.
 4. P0-4 ablation 및 P1 실험 수행 여부(`REVIEWER_ACCEPT_TODO.md`).
+
+## 7차 패스 (2026-12-18) — H8 period-amortized floor
+
+실행 가이드(`uatimer_IoTJ_Accept_Action_Plan.docx`)의 todo 중 장비 없이 코드로 닫을 수 있는 유일한
+항목(H8)을 구현해 원고에 반영했다. H1~H7·H2 서류·A1~A4 포털 입력은 실기·저자 정보가 필요해 건드리지 않았다.
+
+- **설계 변경**: duty 모드에 한해 `k=3`개 연속 구간이 직전 구간과 상대오차 `δ=0.1` 이내이고
+  `(1-δ)·t_ref ≥ T_be`이면 바닥을 0으로 낮춘다. 어긋난 첫 구간이 바닥 `T_be`를 즉시 복원하므로
+  검증 실패의 비용은 전이 1회(≤ E_tr)다. **Eq. (2)의 무조건 `T_min ≥ T_be`는 duty 모드에서
+  "검증 전까지"로 약화된다**(가이드는 불변식 유지를 전제로 했으나, 불변식 아래에서는 주기당
+  `P_i·T_be`를 줄일 방법이 없어 잔차 24.2%를 닫을 수 없다). 원고 §III-B/§III-F/Alg. 1에 명시.
+- **코드**: `include/uatimer.h`·`src/uatimer.c`(`amort_k`, `amort_tol`, `t_ref`, `n_stable`; `amort_k=0`이면
+  이전 동작), `src/simulate.c`(`no_amort` 조건), `tools/sim_campaign.py`(대조 8쌍 → Holm 48개),
+  `src/test_uatimer.c`(+5 → 20/20).
+- **결과(모델)**: 센싱 6.0 → 4.9 mJ(−18.2%, 동일 지연 2.0 ms), 델파이 하한 4.8 mJ 대비 +24.2% → +1.6%
+  (워밍업 4구간), in-sample 튜닝 정적(5.4 mJ)보다 9.4% 낮음. 웹·AR/VR 행은 바이트 단위로 동일.
+- **재측정**: 상태 232 → 264 B(가변 64 → 80 B), Thumb `-Os` 826 → 1,084 B(동일 clang 18),
+  이벤트당 4.10 → 5.58 ns(이 호스트). 호스트·컴파일러가 이전 기록(AMD EPYC, clang 22)과 달라
+  `paper/OVERHEAD.md`·`results/overhead_env.txt`를 새로 기록했다.
+- **원고**: 여전히 8쪽·Overfull 0·Undefined 0, 초록 247단어. 쪽수 유지를 위해 의미 없는 수사·중복 문장을 압축했고
+  수치·주장은 삭제하지 않았다. 한계(§VII-D)에 "δ는 생성된 ±2% 지터에서만 검증됨"을 추가했다.

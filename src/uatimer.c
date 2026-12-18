@@ -31,6 +31,8 @@ void ua_config_default(ua_config_t *cfg)
     cfg->modes[UA_MODE_BALANCED] = (ua_mode_cfg_t){0.5, 0.5, 50,  false, false};
     cfg->modes[UA_MODE_LATENCY]  = (ua_mode_cfg_t){0.2, 0.8, 100, true,  false};
     cfg->modes[UA_MODE_DUTY]     = (ua_mode_cfg_t){1.0, 0.0, 50,  false, true};
+    cfg->amort_k   = 0;   /* off by default: the floor T_be then always holds */
+    cfg->amort_tol = 0.1;
 }
 
 double ua_mode_scale(const ua_config_t *cfg, ua_mode_t mode)
@@ -44,13 +46,26 @@ double ua_mode_scale(const ua_config_t *cfg, ua_mode_t mode)
     return rho;
 }
 
+/* Period-amortized floor: in the duty-cycled mode, after amort_k agreeing
+ * intervals whose verified length clears T_be, waiting T_be for an event that
+ * is known to be far away only burns P_i * T_be per period. */
+static bool amortized(const ua_timer_t *t)
+{
+    return t->cfg.amort_k > 0 && t->cfg.modes[t->mode].immediate &&
+           t->n_stable >= t->cfg.amort_k &&
+           (double)t->t_ref * (1.0 - t->cfg.amort_tol) >= (double)t->cfg.t_be;
+}
+
 ua_ms_t ua_effective_threshold(const ua_timer_t *t)
 {
     const ua_mode_cfg_t *m = &t->cfg.modes[t->mode];
     double  rho   = ua_mode_scale(&t->cfg, t->mode);
     ua_ms_t scaled = (ua_ms_t)(rho * t->t_hat + 0.5);
-    /* The floor is never allowed below the break-even time (Eq. 2). */
+    /* The floor is never allowed below the break-even time (Eq. 2), except
+     * under the verified-periodicity rule above, which a violating interval
+     * revokes at once. */
     ua_ms_t floor = m->t_min > t->cfg.t_be ? m->t_min : t->cfg.t_be;
+    if (amortized(t)) floor = 0;
     return clip(scaled, floor, t->cfg.t_max);
 }
 
@@ -76,6 +91,8 @@ void ua_init(ua_timer_t *t, const ua_config_t *cfg, ua_ms_t now_ms)
     t->t_hat         = (double)cfg->t_hat0;
     t->t_last        = now_ms;
     t->mode          = UA_MODE_BALANCED;
+    t->t_ref         = 0;
+    t->n_stable      = 0;
     t->armed         = false;
     t->n_events      = 0;
     t->n_suspends    = 0;
@@ -90,6 +107,17 @@ void ua_on_event(ua_timer_t *t, const ua_platform_t *plat, ua_ms_t now_ms)
     if (idle < 0) idle = 0;                 /* guard against clock skew */
     t->t_last = now_ms;
     t->n_events++;
+
+    /* Periodicity check: is this interval within amort_tol of the last one? */
+    {
+        ua_ms_t dev = idle > t->t_ref ? idle - t->t_ref : t->t_ref - idle;
+        if (t->t_ref > 0 && (double)dev <= t->cfg.amort_tol * (double)t->t_ref) {
+            if (t->n_stable < 255) t->n_stable++;
+        } else {
+            t->n_stable = 0;
+        }
+        t->t_ref = idle;
+    }
 
     /* Exponential-average update, Eq. (3). */
     t->t_hat = t->cfg.lambda * t->t_hat + (1.0 - t->cfg.lambda) * (double)idle;

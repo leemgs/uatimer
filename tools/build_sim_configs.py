@@ -128,6 +128,8 @@ def main():
             f.write(f"inhibit_latency {pl['inhibit_latency']}\n")
             f.write(f"fixed_ms {pl['fixed_ms']}\n")
             f.write(f"trace_mode {mode}\n")
+            f.write("amort_k 3\n")      # period-amortized floor, duty mode only
+            f.write("amort_tol 0.1\n")
         rows.append({
             "workload": name, "platform": plat, "profile_file": fname,
             "profile_window_s": f"{lv['window_s']:.1f}",

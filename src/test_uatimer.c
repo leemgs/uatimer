@@ -161,6 +161,34 @@ int main(void)
               "alpha = 1 keeps the mode scale non-negative (Eq. 6)");
     }
 
+    /* 11. Period-amortized floor (duty-cycled mode only): the floor drops to 0
+     * after amort_k agreeing intervals that clear T_be, and one violating
+     * interval restores T_be at once. Disabled (amort_k = 0), T_be always holds. */
+    {
+        ua_config_t c9 = cfg; c9.t_be = 2; c9.t_max = 60000;
+        for (int m = 0; m < UA_MODE_COUNT; m++) c9.modes[m].t_min = 2;
+        c9.amort_k = 3; c9.amort_tol = 0.1;
+        ua_timer_t t; ua_init(&t, &c9, 0);
+        ua_set_mode(&t, &plat, UA_MODE_DUTY);
+        ua_ms_t clk = 0;
+        for (int i = 0; i < 3; i++) { clk += 10000; ua_on_event(&t, &plat, clk); }
+        CHECK(ua_effective_threshold(&t) == 2, "amortized floor waits for amort_k agreeing intervals");
+        clk += 10100; ua_on_event(&t, &plat, clk);
+        clk += 9900;  ua_on_event(&t, &plat, clk);
+        CHECK(ua_effective_threshold(&t) == 0, "amortized floor reaches 0 on a verified period");
+        clk += 1;     ua_on_event(&t, &plat, clk);   /* violating 1 ms interval */
+        CHECK(ua_effective_threshold(&t) == 2, "one violating interval restores the T_be floor");
+        ua_set_mode(&t, &plat, UA_MODE_BALANCED);
+        for (int i = 0; i < 6; i++) { clk += 10000; ua_on_event(&t, &plat, clk); }
+        CHECK(ua_effective_threshold(&t) >= c9.t_be, "amortization never applies outside the duty mode");
+        ua_config_t c10 = c9; c10.amort_k = 0;
+        ua_timer_t t2; ua_init(&t2, &c10, 0);
+        ua_set_mode(&t2, &plat, UA_MODE_DUTY);
+        clk = 0;
+        for (int i = 0; i < 8; i++) { clk += 10000; ua_on_event(&t2, &plat, clk); }
+        CHECK(ua_effective_threshold(&t2) == 2, "amort_k = 0 keeps the floor T_be");
+    }
+
     printf("\n%s (%d failure%s)\n", failures ? "TESTS FAILED" : "ALL TESTS PASSED",
            failures, failures == 1 ? "" : "s");
     return failures ? 1 : 0;

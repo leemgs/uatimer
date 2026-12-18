@@ -1,4 +1,4 @@
 workload,relabel,energy_mj,mean_delay_ms
-web,duty label on browsing,2863.7,73.30
+web,duty label on browsing,2862.4,73.37
 arvr,duty label on AR/VR,3264.0,3.65
 sensing,balanced label on sensing,5669.7,1.21

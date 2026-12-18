@@ -49,8 +49,8 @@ CFLAGS="-std=c11 -O2 -Wall -Wextra -Iinclude"
     echo "  ./build/uatimer_overhead 9 2000000"
     echo "  $CC $CFLAGS -c src/uatimer.c -o build/uatimer_host.o"
     echo "  $CC $CFLAGS -c src/lr_baseline.c -o build/lr_baseline_host.o"
-    echo "  $CC -target thumb-freestanding-eabi -mcpu=cortex_m4 $CFLAGS -ffreestanding -c src/uatimer.c -o build/uatimer_m4_O2.o"
-    echo "  $CC -target thumb-freestanding-eabi -mcpu=cortex_m4 -std=c11 -Os -Iinclude -ffreestanding -c src/uatimer.c -o build/uatimer_m4_Os.o"
+    echo "  $CC -target thumbv7em-none-eabi -mcpu=cortex_m4 $CFLAGS -ffreestanding -c src/uatimer.c -o build/uatimer_m4_O2.o"
+    echo "  $CC -target thumbv7em-none-eabi -mcpu=cortex_m4 -std=c11 -Os -Iinclude -ffreestanding -c src/uatimer.c -o build/uatimer_m4_Os.o"
     echo "  python3 tools/elf_size.py --provenance build/*.o"
 } > "$ENV"
 
@@ -61,9 +61,9 @@ $CC $CFLAGS src/uatimer.c src/lr_baseline.c tools/overhead.c -o build/uatimer_ov
 echo "== object sizes (host x86-64, Cortex-M4 thumb)" >&2
 $CC $CFLAGS -c src/uatimer.c -o build/uatimer_host.o
 $CC $CFLAGS -c src/lr_baseline.c -o build/lr_baseline_host.o
-$CC -target thumb-freestanding-eabi -mcpu=cortex_m4 $CFLAGS -ffreestanding \
+$CC -target thumbv7em-none-eabi -mcpu=cortex_m4 $CFLAGS -ffreestanding \
     -c src/uatimer.c -o build/uatimer_m4_O2.o
-$CC -target thumb-freestanding-eabi -mcpu=cortex_m4 -std=c11 -Os -Iinclude -ffreestanding \
+$CC -target thumbv7em-none-eabi -mcpu=cortex_m4 -std=c11 -Os -Iinclude -ffreestanding \
     -c src/uatimer.c -o build/uatimer_m4_Os.o
 # The LR baseline needs <string.h> (memset), which a freestanding target does not
 # provide, so its object size is reported for the host only.

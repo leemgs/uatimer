@@ -43,19 +43,19 @@ COND_LABEL = {
     "uatimer": "UATimer", "fixed_tbe": r"Fixed $T_{be}$",
     "fixed_oracle": "Tuned fixed", "A0_ewma": "A0 EWMA only",
     "A1_floor": "A1 +floor", "A2_mode": "A2 +mode",
-    "duty_off": r"A3 $-$ duty", "A3_full": "A3 full (+inhibit)",
+    "duty_off": r"A3 $-$ duty", "no_amort": r"A3 $-$ amort. floor", "A3_full": "A3 full (+inhibit)",
     "oracle": "Clairvoyant", "oracle_dm": "Clairvoyant at same delay",
 }
 MAIN_CONDS = ["baseline", "fixed", "lr", "uatimer"]
 ORACLE_CONDS = ["oracle", "oracle_dm"]
 FIG_CONDS = ["baseline", "fixed", "lr", "uatimer", "fixed_tbe", "fixed_oracle",
              "oracle", "oracle_dm"]
-ABL_CONDS = ["A0_ewma", "A1_floor", "A2_mode", "duty_off", "fixed_tbe"]
+ABL_CONDS = ["A0_ewma", "A1_floor", "A2_mode", "duty_off", "no_amort", "fixed_tbe"]
 REF_CONDS = ["baseline", "fixed", "lr", "fixed_tbe", "fixed_oracle"]
 METRICS = ["energy_mj", "mean_delay_ms"]
 PAIRS = [("fixed", "baseline"), ("lr", "baseline"), ("uatimer", "baseline"),
          ("uatimer", "fixed"), ("uatimer", "lr"), ("uatimer", "fixed_tbe"),
-         ("uatimer", "duty_off")]
+         ("uatimer", "duty_off"), ("uatimer", "no_amort")]
 
 
 def run(exe, trace, cfg, only=None, timeout=None, lam=None, alpha=None):
@@ -331,6 +331,8 @@ def write_tables(cell, abl_records, summary_records, n_runs):
     for wi, wl in enumerate(abl_wl):
         first = True
         for cnd in ABL_CONDS:
+            if cnd == "no_amort" and wl != "sensing":
+                continue            # the amortized floor acts on the duty mode only
             c = cell[(wl, cnd)]
             e, _, eci = mean_ci(c["energy_mj"])
             d, _, dci = mean_ci(c["mean_delay_ms"])
@@ -550,7 +552,7 @@ def sensing_comparison(cell, summary, mis):
     delay of every condition plus the Holm-corrected contrast against each
     reference. Written to results/sim_sensing_comparison.csv."""
     rows = []
-    for cnd in ("baseline", "fixed", "lr", "fixed_tbe", "duty_off", "uatimer", "fixed_oracle"):
+    for cnd in ("baseline", "fixed", "lr", "fixed_tbe", "duty_off", "no_amort", "uatimer", "fixed_oracle"):
         c = cell[("sensing", cnd)]
         e, _, eci = mean_ci(c["energy_mj"])
         d, _, dci = mean_ci(c["mean_delay_ms"])
@@ -612,7 +614,7 @@ def main():
     # ablation contrasts
     abl = []
     abl_pairs = [("A1_floor", "A0_ewma"), ("A2_mode", "A1_floor"),
-                 ("uatimer", "A2_mode"), ("uatimer", "duty_off"),
+                 ("uatimer", "A2_mode"), ("uatimer", "duty_off"), ("uatimer", "no_amort"),
                  ("duty_off", "A2_mode"), ("fixed_tbe", "A0_ewma")]
     for wl in WORKLOADS:
         for hi, lo in abl_pairs:

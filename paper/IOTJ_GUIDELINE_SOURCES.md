@@ -50,7 +50,7 @@ Checked: 2026-09-24, re-checked: **2026-12-17**, re-checked after the fifth pass
    - Page budget held while adding evidence (clairvoyant bounds, hyperparameter sweep, measured
      overhead, fifth-pass IoT-J framing); see `COMPLIANCE_REPORT.md` and `REVISION_NOTES.md`.
    - Scope statement: abstract, §I, §II-D and §VII now frame the contribution as a system-layer
-     idle-timeout policy for heterogeneous IoT/mobile endpoints with one 232 B state machine; the
+     idle-timeout policy for heterogeneous IoT/mobile endpoints with one 264 B state machine; the
      evaluation scope (three modeled workloads, no device measured) is stated in §V and §VII-C.
    - Not yet closed, and not a format matter: prior-publication disclosure (item 2) and ORCID
      (item 1) need the author; see `REVIEWER_ACCEPT_TODO.md` §10.2.

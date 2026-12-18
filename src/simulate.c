@@ -33,6 +33,7 @@
  *   lr           linear-regression predictor, suspend at once when pred >= T_be
  *   uatimer      full UATimer (A3): modes + floor + inhibit, with the shipped
  *                context rule table (periodic sensing -> duty-cycled mode)
+ *   no_amort     uatimer without the period-amortized floor (duty floor stays T_be)
  *   duty_off     A3 with the duty-cycled label mapped back to the
  *                energy-conservative mode (the pre-revision rule table)
  *   A0_ewma      T_eff = clip(T_hat, 1 ms, T_max); no floor, no modes, no inhibit
@@ -97,6 +98,8 @@ typedef struct {
     double   p_idle_mw, p_sleep_mw, e_tr_mj, tau_tr_ms;
     double   fixed_ms;
     int      trace_mode;
+    int      amort_k;
+    double   amort_tol;
 } sim_cfg_t;
 
 typedef struct {
@@ -400,6 +403,8 @@ static int read_cfg(const char *path, sim_cfg_t *c)
         else if (!strcmp(k, "inhibit_duty"))     c->inhibit[UA_MODE_DUTY] = v != 0;
         else if (!strcmp(k, "fixed_ms"))         c->fixed_ms = v;
         else if (!strcmp(k, "trace_mode"))       c->trace_mode = (int)v;
+        else if (!strcmp(k, "amort_k"))          c->amort_k = (int)v;
+        else if (!strcmp(k, "amort_tol"))        c->amort_tol = v;
         /* unknown keys (platform/workload/v_nom) are ignored on purpose */
     }
     fclose(f);
@@ -413,6 +418,8 @@ static void cfg_to_ua(const sim_cfg_t *c, ua_config_t *cfg)
     cfg->t_hat0 = c->t_hat0;
     cfg->t_be   = c->t_be;
     cfg->t_max  = c->t_max;
+    cfg->amort_k   = (uint8_t)c->amort_k;
+    cfg->amort_tol = c->amort_tol;
     /* Energy/delay weights of Table II, as in ua_config_default(). */
     static const double w_e[UA_MODE_COUNT] = {0.8, 0.5, 0.2, 1.0};
     static const double w_d[UA_MODE_COUNT] = {0.2, 0.5, 0.8, 0.0};
@@ -452,6 +459,7 @@ int main(int argc, char **argv)
     c.inhibit[UA_MODE_LATENCY] = true; c.inhibit[UA_MODE_DUTY] = false;
     c.p_idle_mw = 40.0; c.p_sleep_mw = 4.0; c.e_tr_mj = 8.0; c.tau_tr_ms = 120.0;
     c.fixed_ms = 3000.0;
+    c.amort_k = 3; c.amort_tol = 0.1;
 
     if (read_cfg(argv[2], &c) != 0) { perror("open config"); return 1; }
     for (int a = 3; a < argc; a++) {
@@ -510,6 +518,8 @@ int main(int argc, char **argv)
     if (WANT("fixed_tbe")) { res_t r = run_fixed(&c, (double)c.t_be, idle, n);       emit("fixed_tbe", &r, c.tau_tr_ms); }
     if (WANT("lr"))        { res_t r = run_lr(&c, idle, n);                          emit("lr", &r, c.tau_tr_ms); }
     if (WANT("uatimer"))   { res_t r = run_uatimer(&c, &ua_cfg, idle, mode, n, true); emit("uatimer", &r, c.tau_tr_ms); }
+    if (WANT("no_amort"))  { ua_config_t na = ua_cfg; na.amort_k = 0;
+                             res_t r = run_uatimer(&c, &na, idle, mode, n, true); emit("no_amort", &r, c.tau_tr_ms); }
     if (WANT("duty_off"))  { res_t r = run_uatimer(&c, &ua_cfg, idle, mode_ec, n, true); emit("duty_off", &r, c.tau_tr_ms); }
     if (WANT("oracle"))    { res_t r = run_oracle(&c, idle, n);                    emit("oracle", &r, c.tau_tr_ms); }
     if (WANT("oracle_dm")) {

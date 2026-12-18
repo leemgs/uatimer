@@ -12,7 +12,7 @@ E_tr x0.25,arvr,fixed_tbe,120,3055.25,3.655,-59.6
 E_tr x0.25,sensing,baseline,2,5852.98,0.000,+0.0
 E_tr x0.25,sensing,fixed,2,2928.74,2.000,-50.0
 E_tr x0.25,sensing,lr,2,46.39,1.002,-99.2
-E_tr x0.25,sensing,uatimer,2,5.11,2.000,-99.9
+E_tr x0.25,sensing,uatimer,2,4.01,2.000,-99.9
 E_tr x0.25,sensing,fixed_tbe,2,5.11,2.000,-99.9
 E_tr x0.5,web,baseline,120,11489.99,0.000,+0.0
 E_tr x0.5,web,fixed,120,3975.02,13.719,-65.4
@@ -27,7 +27,7 @@ E_tr x0.5,arvr,fixed_tbe,120,3124.85,3.655,-58.7
 E_tr x0.5,sensing,baseline,2,5852.98,0.000,+0.0
 E_tr x0.5,sensing,fixed,2,2929.05,2.000,-50.0
 E_tr x0.5,sensing,lr,2,46.69,1.002,-99.2
-E_tr x0.5,sensing,uatimer,2,5.41,2.000,-99.9
+E_tr x0.5,sensing,uatimer,2,4.32,2.000,-99.9
 E_tr x0.5,sensing,fixed_tbe,2,5.41,2.000,-99.9
 E_tr x2,web,baseline,467,11489.99,0.000,+0.0
 E_tr x2,web,fixed,467,4176.02,13.719,-63.7
@@ -42,7 +42,7 @@ E_tr x2,arvr,fixed_tbe,128,3576.21,3.655,-52.7
 E_tr x2,sensing,baseline,4,5852.98,0.000,+0.0
 E_tr x2,sensing,fixed,4,2930.86,2.000,-49.9
 E_tr x2,sensing,lr,4,48.51,1.002,-99.2
-E_tr x2,sensing,uatimer,4,8.39,2.000,-99.9
+E_tr x2,sensing,uatimer,4,6.21,2.000,-99.9
 E_tr x2,sensing,fixed_tbe,4,8.39,2.000,-99.9
 E_tr x4,web,baseline,947,11489.99,0.000,+0.0
 E_tr x4,web,fixed,947,4444.02,13.719,-61.3
@@ -57,7 +57,7 @@ E_tr x4,arvr,fixed_tbe,260,4689.99,3.655,-38.0
 E_tr x4,sensing,baseline,8,5852.98,0.000,+0.0
 E_tr x4,sensing,fixed,8,2933.28,2.000,-49.9
 E_tr x4,sensing,lr,8,50.93,1.002,-99.1
-E_tr x4,sensing,uatimer,8,13.16,2.000,-99.8
+E_tr x4,sensing,uatimer,8,8.79,2.000,-99.8
 E_tr x4,sensing,fixed_tbe,8,13.16,2.000,-99.8
 P_idle x0.5,web,baseline,511,5744.99,0.000,+0.0
 P_idle x0.5,web,fixed,511,2520.93,13.719,-56.1
@@ -72,7 +72,7 @@ P_idle x0.5,arvr,fixed_tbe,128,1859.36,3.655,-50.9
 P_idle x0.5,sensing,baseline,4,2926.49,0.000,+0.0
 P_idle x0.5,sensing,fixed,4,1466.34,2.000,-49.9
 P_idle x0.5,sensing,lr,4,26.06,1.002,-99.1
-P_idle x0.5,sensing,uatimer,4,6.01,2.000,-99.8
+P_idle x0.5,sensing,uatimer,4,4.92,2.000,-99.8
 P_idle x0.5,sensing,fixed_tbe,4,6.01,2.000,-99.8
 P_idle x2,web,baseline,120,22979.97,0.000,+0.0
 P_idle x2,web,fixed,120,7084.21,13.719,-69.2
@@ -87,5 +87,5 @@ P_idle x2,arvr,fixed_tbe,120,6106.12,3.655,-59.7
 P_idle x2,sensing,baseline,2,11705.97,0.000,+0.0
 P_idle x2,sensing,fixed,2,5856.27,2.000,-50.0
 P_idle x2,sensing,lr,2,89.78,1.002,-99.2
-P_idle x2,sensing,uatimer,2,7.18,2.000,-99.9
+P_idle x2,sensing,uatimer,2,5.00,2.000,-100.0
 P_idle x2,sensing,fixed_tbe,2,7.18,2.000,-99.9

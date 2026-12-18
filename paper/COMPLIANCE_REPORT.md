@@ -159,7 +159,7 @@ conditions coincide there; the values remain in `results/sim_ablation.csv`) and 
 - **Hyperparameter sweep** (P1-5): `--lambda` / `--alpha` overrides and a nine-setting sweep of
   the real policy core over all 20 traces of all three workloads (`results/sim_param_sweep.csv`).
 - **Policy overhead** (M7/P1-2): `tools/overhead.c`, `tools/elf_size.py`,
-  `tools/measure_overhead.sh`; 232 B of state, 3.73 ns per event on the host, 1,288 B (880 B with
+  `tools/measure_overhead.sh`; 264 B of state, 5.58 ns per event on the host, 1,270 B (1,084 B with
   `-Os`) of Thumb code. Environment recorded in `results/overhead_env.txt`; interpretation and
   limits in `paper/OVERHEAD.md`.
 - **Claim hygiene**: "UATimer is on the Pareto front" is now qualified to the causal policies
