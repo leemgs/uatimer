@@ -1,0 +1,241 @@
+% EXPERIMENT_RESULTS_TEMPLATE.tex
+%
+% 서식 없는(plain) 실험 결과 입력 템플릿. IEEEtran이 아닌 기본 article 클래스라
+% 단독으로 컴파일됩니다:  pdflatex EXPERIMENT_RESULTS_TEMPLATE.tex
+%
+% 사용법
+%   1. 아래 [[ ... ]] 자리를 측정값으로 채웁니다. 숫자만 쓰고 단위는 열 머리에 있습니다.
+%   2. 측정하지 않은 항목은 지우지 말고 [[NOT MEASURED]]로 두세요.
+%      (수치를 추정해서 채우지 않습니다. 빈칸은 논문에서 "측정 안 됨"으로 남습니다.)
+%   3. 원시 로그(.csv/.pcap/.pftrace 등)는 별도로 저장하고, 7장에 파일명과 SHA-256을 적습니다.
+%   4. 완성된 .tex를 보내주시면 논문 표/문단으로 옮기고 8쪽 한도에 맞춰 줄입니다.
+%
+% 논문의 어디가 바뀌는가 (각 장 제목 옆 표기)
+%   1장 -> Table I의 P_s, E_tr, tau_tr (+ P_i 대체), T_be 재계산, 시뮬레이터 재실행
+%   2장 -> Table II에 OS baseline 행 추가 (H3)
+%   3장 -> Section VI-A 실측 꼬리지연 문단 (H7)
+%   4장 -> Section V-B 실사용 트레이스 + Table II 행 (H4)
+%   5장 -> Section VI-A 배터리 수명 문장 (H5)
+\documentclass[11pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{booktabs}
+\newcommand{\F}[1]{[[#1]]}            % 채울 칸
+\newcommand{\NM}{[[NOT MEASURED]]}    % 측정 안 한 칸
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\begin{document}
+
+\section*{UATimer hardware experiment results}
+
+\section{Setup and provenance (모든 실험 공통)}
+
+\begin{tabular}{ll}
+\toprule
+Item & Value \\
+\midrule
+Date(s) of measurement & \F{YYYY-MM-DD} \\
+Operator & \F{name} \\
+Device 1 (phone/gateway): model, SoC, OS/kernel version & \F{...} \\
+Device 2 (MCU): board, MCU, clock, firmware/SDK version & \F{...} \\
+Power meter(s): model, firmware, sampling rate (Hz) & \F{e.g.\ Monsoon HVPM / Nordic PPK2, ... Hz} \\
+Supply voltage setpoint (V) & \F{...} \\
+Battery bypassed? (yes/no) & \F{...} \\
+Ambient temperature (\textdegree{}C) & \F{...} \\
+Radio / screen state during measurement & \F{airplane mode, screen off, ...} \\
+Background apps / services stopped & \F{...} \\
+UATimer commit hash & \F{git rev-parse HEAD} \\
+Compiler and flags used on the device & \F{...} \\
+Trace set replayed (file names) & \F{traces/campaign/web\_r01..r20 or real/...} \\
+Number of repetitions per condition & \F{n} \\
+Run-order randomization (how) & \F{...} \\
+\bottomrule
+\end{tabular}
+
+\section{H1: measured power-state scalars (Table I replacement)}
+
+Measure each scalar on the device it is for. Report mean and 95\% CI over the repetitions.
+$T_{be}$ is computed, not measured:
+$T_{be}=\max\!\big(\tau_{tr},\,(E_{tr}-P_s\tau_{tr})/(P_i-P_s)\big)$.
+
+\begin{tabular}{lrrr}
+\toprule
+Quantity & Phone: web & Phone: AR/VR & MCU: sensing \\
+\midrule
+$P_i$ idle-wait power (mW) & \F{} & \F{} & \F{} \\
+$P_i$ 95\% CI (mW) & \F{} & \F{} & \F{} \\
+$P_s$ suspend power (mW) & \F{} & \F{} & \F{} \\
+$P_s$ 95\% CI (mW) & \F{} & \F{} & \F{} \\
+$E_{tr}$ entry+exit energy (mJ) & \F{} & \F{} & \F{} \\
+$E_{tr}$ 95\% CI (mJ) & \F{} & \F{} & \F{} \\
+$\tau_{tr}$ entry+exit time (ms) & \F{} & \F{} & \F{} \\
+$\tau_{tr}$ 95\% CI (ms) & \F{} & \F{} & \F{} \\
+$T_{be}$ computed (ms) & \F{} & \F{} & \F{} \\
+\bottomrule
+\end{tabular}
+
+How each was obtained (one line each):
+
+\begin{tabular}{lp{11cm}}
+\toprule
+Scalar & Method (what was toggled, how the window was cut, how many transitions) \\
+\midrule
+$P_i$ & \F{...} \\
+$P_s$ & \F{...} \\
+$E_{tr}$ & \F{integrate power over N suspend/resume cycles, subtract $P_s$ baseline} \\
+$\tau_{tr}$ & \F{GPIO toggle / oscilloscope / timestamps from ... } \\
+\bottomrule
+\end{tabular}
+
+Modeled value used so far vs.\ measured (filled automatically from Table I once measured):
+modeled $P_s$ 3.8\,mW / 3.8\,mW / 6.0\,\textmu{}W, $E_{tr}$ 8.0 / 8.0 / 0.02\,mJ,
+$\tau_{tr}$ 120 / 120 / 2\,ms.
+
+\section{H3: OS-level baselines on the same device and traces}
+
+Minimum set: fixed $T_{be}$ timeout and Linux cpuidle \texttt{menu}. Add \texttt{teo} and Doze if possible.
+Use the same trace for every row, 20 runs each, order randomized.
+If a governor could not be selected, write the reason in the last table.
+
+\begin{tabular}{lrrrrrr}
+\toprule
+Workload / policy & Energy (mJ) & CI95 & Mean delay (ms) & p95 (ms) & p99 (ms) & Transitions \\
+\midrule
+\multicolumn{7}{l}{\textit{Web browsing (phone)}} \\
+No suspension (baseline) & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+Fixed 3-s timeout & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+Fixed $T_{be}$ timeout & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+cpuidle \texttt{menu} & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+cpuidle \texttt{teo} & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+Android Doze (forced) & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+UATimer & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+\midrule
+\multicolumn{7}{l}{\textit{Periodic sensing (MCU)}} \\
+No suspension (baseline) & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+Fixed 5-s timeout & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+Fixed $T_{be}$ timeout & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+MCU vendor idle/sleep governor (name: \F{}) & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+UATimer (amortized floor off) & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+UATimer (amortized floor on) & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+\bottomrule
+\end{tabular}
+
+Governor verification (the governor really in effect during the run):
+
+\begin{tabular}{lp{11cm}}
+\toprule
+Policy & Evidence (cmdline, \texttt{current\_governor}, per-state \texttt{usage}/\texttt{time} deltas) \\
+\midrule
+\texttt{menu} & \F{} \\
+\texttt{teo} & \F{} \\
+Doze & \F{\texttt{dumpsys deviceidle} output excerpt} \\
+\bottomrule
+\end{tabular}
+
+Policies that could not be run, and why: \F{...}
+
+Cases where an OS policy beat UATimer (report them, do not drop them): \F{...}
+
+\section{H7: measured tail latency and frame drops}
+
+Event delay = service start minus event arrival. At least 1,000 events per row.
+
+\begin{tabular}{lrrrrrr}
+\toprule
+Workload / policy & Events & p50 (ms) & p95 (ms) & p99 (ms) & Max (ms) & Frames dropped (\%) \\
+\midrule
+Web, UATimer & \F{} & \F{} & \F{} & \F{} & \F{} & n/a \\
+Web, fixed $T_{be}$ & \F{} & \F{} & \F{} & \F{} & \F{} & n/a \\
+Web, cpuidle \texttt{menu} & \F{} & \F{} & \F{} & \F{} & \F{} & n/a \\
+AR/VR, UATimer & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+AR/VR, fixed $T_{be}$ & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+AR/VR, baseline & \F{} & \F{} & \F{} & \F{} & \F{} & \F{} \\
+Sensing, UATimer & \F{} & \F{} & \F{} & \F{} & \F{} & n/a \\
+\bottomrule
+\end{tabular}
+
+Measurement path (phone: \texttt{gfxinfo framestats} / Perfetto; MCU: GPIO + oscilloscope): \F{...}
+
+Measured vs.\ model (model: web UATimer p95 = p99 = 120\,ms, incidence 20.5\%): \F{comment}
+
+\section{H4: recorded real inter-event trace}
+
+\begin{tabular}{ll}
+\toprule
+Item & Value \\
+\midrule
+Device and OS & \F{} \\
+Logger (app, sampling) & \F{} \\
+Collection period (days) & \F{} \\
+Total events & \F{} \\
+Event categories kept (screen, app switch, network burst, sensor) & \F{} \\
+Personal data removed / package names coarsened to categories? & \F{yes/no} \\
+Own device and own usage only? (no human-subject data) & \F{yes/no} \\
+Trace file(s) & \F{traces/real/...} \\
+\bottomrule
+\end{tabular}
+
+Policy results on the real trace (same columns as chapter 3):
+
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Energy (mJ) & Mean delay (ms) & p95 delay (ms) & Transitions \\
+\midrule
+Baseline & \F{} & \F{} & \F{} & \F{} \\
+Fixed 3-s & \F{} & \F{} & \F{} & \F{} \\
+Fixed $T_{be}$ & \F{} & \F{} & \F{} & \F{} \\
+UATimer & \F{} & \F{} & \F{} & \F{} \\
+Clairvoyant bound & \F{} & \F{} & \F{} & \F{} \\
+\bottomrule
+\end{tabular}
+
+Real-vs-synthetic difference in the inter-event distribution (median, p95, burstiness): \F{...}
+
+\section{H5: battery lifetime from measured current}
+
+\begin{tabular}{lrr}
+\toprule
+Policy (sensing, MCU) & Mean current ($\mu$A) & Projected CR2032 lifetime \\
+\midrule
+Fixed 5-s timeout & \F{} & \F{} \\
+Fixed $T_{be}$ & \F{} & \F{} \\
+UATimer & \F{} & \F{} \\
+\bottomrule
+\end{tabular}
+
+Cell used and capacity (mAh, V): \F{} \quad Full-discharge test run? \F{yes/no; hours if yes}
+
+\section{Periodicity guard check (new in the amortized floor)}
+
+Real sensor timing: observed inter-sample interval for the sensing task.
+
+\begin{tabular}{lr}
+\toprule
+Quantity & Value \\
+\midrule
+Nominal period $P$ (s) & \F{} \\
+Observed interval mean / std (ms) & \F{} \\
+Largest relative deviation between consecutive intervals (\%) & \F{} \\
+Intervals that failed the $\delta=0.1$ test & \F{} of \F{} \\
+Did the floor ever engage wrongly (a suspension shorter than $T_{be}$)? & \F{} \\
+\bottomrule
+\end{tabular}
+
+\section{Raw data inventory}
+
+\begin{tabular}{llp{7cm}}
+\toprule
+File & SHA-256 & What it contains \\
+\midrule
+\F{} & \F{} & \F{} \\
+\F{} & \F{} & \F{} \\
+\F{} & \F{} & \F{} \\
+\bottomrule
+\end{tabular}
+
+\section{Notes, anomalies, failed runs}
+
+Anything that did not go as planned (thermal throttling, dropped samples, re-runs, excluded runs and why):
+
+\F{...}
+
+\end{document}
