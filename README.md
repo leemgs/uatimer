@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/repo-logo.svg" alt="uatimer logo" width="100%">
+</p>
+
 # UATimer
 
 Reference implementation and evaluation harness of **UATimer**, the bounded
