@@ -74,7 +74,7 @@ A Korean copy-paste run guide is in [`RUN_GUIDE.md`](RUN_GUIDE.md).
 
 ```sh
 make all        # core, unit tests, policy replay, ablation replay, simulator, realtime runner
-make test       # unit tests: EWMA convergence, mode order, floor, inhibit, duty mode, T_max, lambda = 0
+make test       # core unit tests + offline configuration-reader regression tests
 make hw-test    # hardware/OS harness: real-time smoke replay, hw_bench unittests, OS testbed check, C tests, PDF layout
 make os-testbed # regenerate results/linux_os_testbed.csv (real Linux timerfd/epoll replays, ~3-4 min)
 make verify-os-testbed  # re-check the committed results/linux_os_testbed.csv
@@ -82,6 +82,10 @@ make realtime   # wall-clock replay of one sensing trace through every policy ->
 make layout     # PDF layout gate on paper/main.pdf (PyMuPDF)
 make clean      # remove build/
 ```
+
+Replay, ablation and simulation configurations use one key/value pair per
+line; blank lines and lines beginning with `#` are ignored. An explicitly
+provided replay/ablation config file that cannot be opened is an error.
 
 Binaries are written to `build/` (`uatimer_replay`, `uatimer_test`, `uatimer_ablate`,
 `uatimer_simulate`, `uatimer_realtime`).

@@ -382,7 +382,9 @@ static int read_cfg(const char *path, sim_cfg_t *c)
     char k[64], val[64];
     /* key/value pairs; a non-numeric value (e.g. "platform mobile") is skipped
      * without ending the scan. */
-    while (fscanf(f, "%63s %63s", k, val) == 2) {
+    char line[256];
+    while (fgets(line, sizeof line, f)) {
+        if (sscanf(line, "%63s %63s", k, val) != 2 || k[0] == '#') continue;
         char *end = NULL;
         double v = strtod(val, &end);
         if (end == val) continue;

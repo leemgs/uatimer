@@ -118,9 +118,12 @@ int main(int argc, char **argv)
     if (!n) { fprintf(stderr, "empty trace\n"); return 1; }
 
     ua_config_default(&full);
-    if (argc >= 3 && (f = fopen(argv[2], "r"))) {
+    if (argc >= 3) {
+        f = fopen(argv[2], "r");
+        if (!f) { perror("open config"); return 1; }
         char k[64]; double val;
-        while (fscanf(f, "%63s %lf", k, &val) == 2) {
+        while (fgets(line, sizeof line, f)) {
+            if (sscanf(line, "%63s %lf", k, &val) != 2 || k[0] == '#') continue;
             if      (!strcmp(k, "lambda")) full.lambda = val;
             else if (!strcmp(k, "alpha"))  full.alpha  = val;
             else if (!strcmp(k, "t_hat0")) full.t_hat0 = (ua_ms_t)val;

@@ -130,7 +130,9 @@ static int read_cfg(const char *path, sim_cfg_t *c)
     char k[64], val[64];
     /* key/value pairs; non-numeric values (platform, workload) are kept as
      * strings and other non-numeric tokens are skipped, as in simulate.c. */
-    while (fscanf(f, "%63s %63s", k, val) == 2) {
+    char line[256];
+    while (fgets(line, sizeof line, f)) {
+        if (sscanf(line, "%63s %63s", k, val) != 2 || k[0] == '#') continue;
         if (!strcmp(k, "platform")) { strncpy(c->platform, val, sizeof c->platform - 1); continue; }
         if (!strcmp(k, "workload")) { strncpy(c->workload, val, sizeof c->workload - 1); continue; }
         char *end = NULL;

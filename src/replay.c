@@ -156,17 +156,17 @@ int main(int argc, char **argv)
     /* A config file may override timing parameters, one "key value" per line. */
     if (argc >= 3) {
         FILE *c = fopen(argv[2], "r");
-        if (c) {
-            char k[64]; double val;
-            while (fscanf(c, "%63s %lf", k, &val) == 2) {
-                if      (!strcmp(k, "lambda")) cfg.lambda = val;
-                else if (!strcmp(k, "alpha"))  cfg.alpha  = val;
-                else if (!strcmp(k, "t_hat0")) cfg.t_hat0 = (ua_ms_t)val;
-                else if (!strcmp(k, "t_be"))   cfg.t_be   = (ua_ms_t)val;
-                else if (!strcmp(k, "t_max"))  cfg.t_max  = (ua_ms_t)val;
-            }
-            fclose(c);
+        if (!c) { perror("open config"); return 1; }
+        char k[64]; double val;
+        while (fgets(line, sizeof line, c)) {
+            if (sscanf(line, "%63s %lf", k, &val) != 2 || k[0] == '#') continue;
+            if      (!strcmp(k, "lambda")) cfg.lambda = val;
+            else if (!strcmp(k, "alpha"))  cfg.alpha  = val;
+            else if (!strcmp(k, "t_hat0")) cfg.t_hat0 = (ua_ms_t)val;
+            else if (!strcmp(k, "t_be"))   cfg.t_be   = (ua_ms_t)val;
+            else if (!strcmp(k, "t_max"))  cfg.t_max  = (ua_ms_t)val;
         }
+        fclose(c);
     }
 
     printf("trace=%s events=%d lambda=%.3f alpha=%.3f t_be=%lld t_max=%lld\n",

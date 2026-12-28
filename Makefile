@@ -37,8 +37,9 @@ $(BUILD)/uatimer_simulate: $(CORE) src/simulate.c | $(BUILD)
 $(BUILD)/uatimer_realtime: $(CORE) src/realtime.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
 
-test: $(BUILD)/uatimer_test
+test: $(BUILD)/uatimer_test $(BUILD)/uatimer_replay $(BUILD)/uatimer_ablate $(BUILD)/uatimer_simulate
 	./$(BUILD)/uatimer_test
+	python3 -m unittest discover -s tests -v
 
 # Regenerate the example traces and replay them.
 demo: $(BUILD)/uatimer_replay
