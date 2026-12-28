@@ -57,17 +57,34 @@ actual low-power transition.
 > moved to `data/deprecated/`, and none of its numbers appear in the manuscript
 > any more (`paper/DATA_PROVENANCE_REVIEW.md`).
 
-## Build and run
+## Requirements
 
-`cc` (or any C11 compiler; `python3 -m ziglang cc` works where no system compiler
-is installed):
+- A C11 compiler (`cc`; `python3 -m ziglang cc` works where no system compiler is
+  installed) and `make`. The Linux `epoll`/`timerfd` backend is enabled
+  automatically on Linux (`-DUA_HAVE_LINUX`).
+- Python 3 (standard library) for the tools. `tools/sim_campaign.py` (step 4 of
+  `make simulate`) needs **SciPy** for the Wilcoxon tests; `tools/run_ablation.py`
+  needs NumPy and SciPy; `tools/check_pdf_layout.py` (`make layout`, last step of
+  `make hw-test`) needs **PyMuPDF**.
+- `pdflatex` to rebuild the manuscript.
+
+A Korean copy-paste run guide is in [`RUN_GUIDE.md`](RUN_GUIDE.md).
+
+## Build and run
 
 ```sh
 make all        # core, unit tests, policy replay, ablation replay, simulator, realtime runner
 make test       # unit tests: EWMA convergence, mode order, floor, inhibit, duty mode, T_max, lambda = 0
 make hw-test    # hardware/OS harness: real-time smoke replay, hw_bench unittests, OS testbed check, C tests, PDF layout
 make os-testbed # regenerate results/linux_os_testbed.csv (real Linux timerfd/epoll replays, ~3-4 min)
+make verify-os-testbed  # re-check the committed results/linux_os_testbed.csv
+make realtime   # wall-clock replay of one sensing trace through every policy -> results/rt_sensing_*.csv
+make layout     # PDF layout gate on paper/main.pdf (PyMuPDF)
+make clean      # remove build/
 ```
+
+Binaries are written to `build/` (`uatimer_replay`, `uatimer_test`, `uatimer_ablate`,
+`uatimer_simulate`, `uatimer_realtime`).
 
 Reproduce the paper end to end:
 
@@ -92,7 +109,7 @@ Policy overhead is measured separately, because it needs no trace and no campaig
 tools/measure_overhead.sh     # -> results/overhead.csv, results/overhead_env.txt
 ```
 
-Rebuild the PDF afterwards:
+Rebuild the PDF afterwards (the bibliography is inline, so no BibTeX run is needed):
 
 ```sh
 cd paper && pdflatex main.tex && pdflatex main.tex
@@ -167,8 +184,9 @@ over the vendor timer and sleep interfaces; the policy core compiles unchanged.
 ## Repository layout
 
 ```
-config/            sim_*.cfg (generated), legacy example configs
-data/              synthetic_profiles/ (modeled), deprecated/ (withdrawn table)
+config/            sim_*.cfg (generated), legacy example configs (mobile.cfg, iot.cfg)
+data/              synthetic_profiles/ (modeled), deprecated/ (withdrawn table),
+                   raw_runs_TEMPLATE.csv for a future hardware campaign
 include/ src/      policy core, Linux layer, replay, ablation, simulator, tests
 notebooks/         legacy analysis notebooks (withdrawn pipeline)
 paper/             main.tex, generated tables/figures, provenance and review docs
@@ -179,7 +197,10 @@ tools/hw_bench/    Linux OS testbed orchestrator + verifier, Linux cpuidle basel
                    Android ADB replay script, HVPM/PPK2 scalar extraction and calibration diff
                    (see tools/hw_bench/README.md)
 tools/legacy/      withdrawn hardware-pipeline tools (see its README)
+traces/campaign/   tracked campaign traces (seeds in index.csv); other traces/*.trace are ignored
 ```
+
+`.env` and `data/raw_runs.csv` are git-ignored.
 
 ## Running the older demos
 
