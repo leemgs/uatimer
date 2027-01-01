@@ -96,6 +96,8 @@ typedef struct {
     ua_ms_t  t_min[UA_MODE_COUNT];
     bool     inhibit[UA_MODE_COUNT];
     double   p_idle_mw, p_sleep_mw, e_tr_mj, tau_tr_ms;
+    double   e_tail_mj;      /* extra modeled energy per transition (e.g. radio tail); 0 = unused */
+    double   t_be_true_ms;   /* break-even used only to count unprofitable transitions; <=0 = t_be */
     double   fixed_ms;
     int      trace_mode;
     int      amort_k;
@@ -144,6 +146,22 @@ static double pctl_two_point(uint64_t n, uint64_t at_hi, double hi, double q)
 
 static ua_ms_t sim_suspend(void *ctx) { return *(ua_ms_t *)ctx; }
 
+/* Break-even time against which a transition is called unprofitable. It is the
+ * configured t_be unless the experiment supplies a separate true value (the
+ * break-even-misspecification sweep varies the configured floor while the
+ * device keeps its real t_be). */
+static double true_t_be_ms(const sim_cfg_t *c)
+{
+    return c->t_be_true_ms > 0.0 ? c->t_be_true_ms : (double)c->t_be;
+}
+
+/* Energy of one entry+exit transition in this experiment: the modeled
+ * transition energy plus an optional modeled tail cost (radio-tail sweep). */
+static double trans_energy_mj(const sim_cfg_t *c)
+{
+    return c->e_tr_mj + c->e_tail_mj;
+}
+
 /* Accumulate the energy/delay of one idle interval for a policy that waits
  * up to thr_ms before suspending (thr_ms < 0 means "never suspend"). */
 static void account(res_t *r, const sim_cfg_t *c, double d, double thr)
@@ -159,9 +177,9 @@ static void account(res_t *r, const sim_cfg_t *c, double d, double thr)
     r->sleep_ms += d - thr;
     r->suspends++;
     if (g_sleep_n < MAX_EVENTS) g_sleep[g_sleep_n++] = d - thr;
-    if (d - thr < (double)c->t_be) r->unprofitable++;
+    if (d - thr < true_t_be_ms(c)) r->unprofitable++;
     r->energy_mj += c->p_idle_mw * thr / 1000.0
-                  + c->e_tr_mj
+                  + trans_energy_mj(c)
                   + c->p_sleep_mw * (d - thr) / 1000.0;
     /* the event arrives while suspended: it pays exactly tau_tr */
     r->delayed++;
@@ -247,10 +265,10 @@ static res_t run_lr(const sim_cfg_t *c, const ua_ms_t *idle, int n)
             r.suspends++;
             r.sleep_ms += slept;
             r.awake_ms += gap - slept;
-            if (gap < (double)c->t_be) r.unprofitable++;
+            if (gap < true_t_be_ms(c)) r.unprofitable++;
             if (g_sleep_n < MAX_EVENTS) g_sleep[g_sleep_n++] = slept;
             r.energy_mj += c->p_sleep_mw * slept / 1000.0
-                         + c->e_tr_mj
+                         + trans_energy_mj(c)
                          + c->p_idle_mw * (gap - slept) / 1000.0;
             if (gap <= pred) {
                 r.delayed++;
@@ -278,7 +296,7 @@ static res_t run_oracle(const sim_cfg_t *c, const ua_ms_t *idle, int n)
     memset(&r, 0, sizeof(r));
     g_sleep_n = 0;
     double d_star = (c->p_idle_mw > c->p_sleep_mw)
-                  ? 1000.0 * c->e_tr_mj / (c->p_idle_mw - c->p_sleep_mw)
+                  ? 1000.0 * trans_energy_mj(c) / (c->p_idle_mw - c->p_sleep_mw)
                   : 1e18;
     for (int i = 0; i < n; i++) {
         double d = (double)idle[i];
@@ -287,9 +305,9 @@ static res_t run_oracle(const sim_cfg_t *c, const ua_ms_t *idle, int n)
         if (d > d_star) {
             r.suspends++;
             r.sleep_ms += d;
-            if (d < (double)c->t_be) r.unprofitable++;
+            if (d < true_t_be_ms(c)) r.unprofitable++;
             if (g_sleep_n < MAX_EVENTS) g_sleep[g_sleep_n++] = d;
-            r.energy_mj += c->e_tr_mj + c->p_sleep_mw * d / 1000.0;
+            r.energy_mj += trans_energy_mj(c) + c->p_sleep_mw * d / 1000.0;
             r.delayed++;                      /* same delay rule as every row */
             r.delay_ms_sum += c->tau_tr_ms;
             r.delay_ms_sq  += c->tau_tr_ms * c->tau_tr_ms;
@@ -325,7 +343,7 @@ static res_t run_oracle_dm(const sim_cfg_t *c, const ua_ms_t *idle, int n, uint6
         double d = (double)idle[i];
         base += c->p_idle_mw * d / 1000.0;
         iv[i].d = d;
-        iv[i].saving = (c->p_idle_mw - c->p_sleep_mw) * d / 1000.0 - c->e_tr_mj;
+        iv[i].saving = (c->p_idle_mw - c->p_sleep_mw) * d / 1000.0 - trans_energy_mj(c);
     }
     qsort(iv, (size_t)n, sizeof(iv[0]), cmp_saving_desc);
     uint64_t use = 0;
@@ -407,6 +425,8 @@ static int read_cfg(const char *path, sim_cfg_t *c)
         else if (!strcmp(k, "trace_mode"))       c->trace_mode = (int)v;
         else if (!strcmp(k, "amort_k"))          c->amort_k = (int)v;
         else if (!strcmp(k, "amort_tol"))        c->amort_tol = v;
+        else if (!strcmp(k, "e_tail_mj"))        c->e_tail_mj = v;
+        else if (!strcmp(k, "t_be_true"))        c->t_be_true_ms = v;
         /* unknown keys (platform/workload/v_nom) are ignored on purpose */
     }
     fclose(f);
@@ -462,6 +482,7 @@ int main(int argc, char **argv)
     c.p_idle_mw = 40.0; c.p_sleep_mw = 4.0; c.e_tr_mj = 8.0; c.tau_tr_ms = 120.0;
     c.fixed_ms = 3000.0;
     c.amort_k = 3; c.amort_tol = 0.1;
+    c.e_tail_mj = 0.0; c.t_be_true_ms = -1.0;
 
     if (read_cfg(argv[2], &c) != 0) { perror("open config"); return 1; }
     for (int a = 3; a < argc; a++) {

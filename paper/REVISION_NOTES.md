@@ -1,5 +1,33 @@
 # Revision notes
 
+## 2027-01-02 (JSA retarget) — IoT-J desk-reject response, elsarticle conversion, new modeled sweeps
+
+After IEEE IoT-J desk reject `IoT-81582-2026` (2027-01-02 00:14 KST, AE Dr. Mohamed Abdalzaher), the manuscript was
+repositioned for Elsevier *Journal of Systems Architecture* and rebuilt in `elsarticle`
+(`[preprint,12pt]`, single-anonymized, SKKU-only author block). Full sentence-by-sentence mapping:
+`docs/iotj_rejection_analysis_and_jsa_revision_20270102.md`. No measurement was invented.
+
+- **Repositioning (sentence 1 of the decision).** New title: *"UATimer: A break-even-bounded adaptive idle-timeout
+  policy with a deterministic 264-byte C core for embedded and mobile systems"*. Abstract, §1, §2.4 and keywords now
+  frame the contribution as embedded system software / OS idle-timeout control; IoT-network overclaiming removed;
+  abstract 242 words, 6 keywords, 5 highlights (≤85 chars each, `highlights_jsa.txt`).
+- **Evidence scope (sentence 2).** Every energy/delay number is labelled a modeled simulator output. Added zero-cost
+  deterministic sweeps with byte-for-byte verifiers: break-even misspecification (×0.25–×4, Table 8), wake-latency
+  and modeled per-transition tail energy $e_{tail}$ (Table 7), 7 adversarial/regime-shift trace families × 20 seeds
+  (140 traces, Table 9), and compiler-flag + loop-free static path verification across 12 builds (Table 10). Added
+  §7.4, a concrete **physical measurement and radio evaluation protocol** (rigs, scalar extraction, RRC-tail and
+  Wi-Fi PSM tests, acceptance criteria), explicitly not yet executed.
+- **Application-level contribution (sentence 3).** New §4.1–4.2: complete integration contract (Table 2: five
+  policy functions, three platform callbacks, 264 B state, no allocation, deterministic O(1) work) and Linux/RTOS
+  mapping with a minimal integration snippet (Table 3); §6.6 static loop-free instruction bound (94 instr. x86-64
+  `-O2`; 215 instr. + ≤23 soft-float helper calls Cortex-M4 `-Os`; 0 cycles everywhere); §7.2 failure-mode analysis
+  from the adversarial traces (phase shift, bimodal mixture, very-long-idle $T_{max}$ case).
+- **Bibliography.** Switched from an inline `thebibliography` to BibTeX `elsarticle-num` + `references.bib`
+  (29 entries, first-citation order verified 29/29; live audit 2027-01-02: 25/25 DOIs Crossref+doi.org+OpenAlex,
+  4 URLs HTTP 200, docs/reference_audit_2027-01-02.md). Braced `G. {De Micheli}` in three entries.
+- **Build:** pdflatex → bibtex → pdflatex ×2: 34 pages (preprint), 0 overfull, 0 undefined, abstract 242 words;
+  0 `Samsung`/`gmail` leaks; C unit tests 20/20; python tests 4/4; hw_bench tests 16/16; all verifiers pass.
+
 ## 2026-12-18 (Best-Paper pass) — one boundary principle, one 264-byte core, cross-validated evidence
 
 Scope: after the eighth-pass audit, apply the common traits of recent IEEE IoT-J Best Paper and

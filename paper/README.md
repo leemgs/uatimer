@@ -1,55 +1,60 @@
-# UATimer - IEEE Internet of Things Journal submission package (2026-12-18)
+# UATimer — Elsevier Journal of Systems Architecture submission package (2027-01-02)
 
-Primary manuscript: `main.tex` / `main.pdf`
+Primary manuscript: `main.tex` / `main.pdf` (Elsevier `elsarticle`, `[preprint,12pt]`, single-anonymized review)
 
-Title: **UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy With a 264-Byte C Core for Mobile and IoT Devices**
+Title: **UATimer: A break-even-bounded adaptive idle-timeout policy with a deterministic 264-byte C core for embedded and mobile systems**
 
-Current state (2026-12-18, eighth pass): 8 pages, 0 overfull, 0 undefined references, 29 references
-in first-citation order, abstract 236 words, 0 `\authorcheck` markers; every reported energy/delay
-number is a modeled simulation output. Recent passes added the clairvoyant bounds, the overlap-free
-ablation, the sensitivity sweeps, the measured policy overhead, the model-level delay/sleep-duration
-distributions (`results/sim_tail_delay.csv`), the measured Linux OS timer testbed
-(`results/linux_os_testbed.csv`), the 0–30 % amortized-floor jitter sweep
-(`results/sim_jitter_robustness.csv`) and the IoT-J framing; see `REVISION_NOTES.md`. The
-measured numbers of the pre-2026-12-17 draft were withdrawn (they were not measurements) and nothing
-in the current manuscript depends on them.
+Target: *Journal of Systems Architecture: Embedded Software Design* (Elsevier, ISSN 1383-7621), subscription route (₩0 APC / no page charge).
 
-The v6 notes below (2026-12-17) record the title change and the review-facing argument of that pass;
+## Current state (2027-01-02)
 
-- **Title.** The old title claimed "Lightweight Context-Aware Power Management for Heterogeneous IoT
-  Systems". "Power management" overstated the mechanism (an idle-timeout policy, not DVFS or radio
-  power control) and "heterogeneous IoT systems" promised breadth that the evaluation does not have
-  (one smartphone, one Cortex-M4 node, no network experiments). The new title names the mechanism
-  (bounded, context-aware adaptive timeout), the objective (energy--latency trade-off) and the two
-  device classes actually evaluated. Rationale: `REVIEWER_ACCEPT_TODO.md` D2.
-- **Differentiation from OS mechanisms is now explicit** (Section II-B): the Linux `cpuidle` `menu`
-  governor already couples a predicted idle duration with a residency constraint, and Android's
-  wake locks / Doze / App Standby are binary or time-bounded vetoes. The paper now states what it
-  adds on top of each instead of leaving the comparison to the reviewer.
-- **Statistics interpretation** (Section V-C): the table intervals are marginal per-policy intervals,
-  not multiplicity-corrected ones; the significance statements rest on the paired tests.
-- **Threats to validity** (Section VII-C) now include conclusion (statistical) validity, and the
-  follow-up list (Section VII-D) is ordered by what each measurement would establish.
-- **Space recovered without touching a measured value**: the qualitative-comparison table and the
-  derived-reduction table were folded into prose, the architecture figure and Fig. 2 were set
-  tighter, so the manuscript is again **8 pages** with 0 overfull boxes.
-- **Submission gate found in this pass**: `paper/DATA_PROVENANCE_REVIEW.md`. The per-run file behind
-  the results table has cell means that equal the round target values exactly, which measurement does
-  not produce. The file and the table were left unchanged; Section V-A carries a red `\authorcheck`
-  marker until the author resolves it.
+- **34 pages** in the elsarticle preprint layout (single column, 12 pt), **0 overfull hboxes**, **0 undefined
+  references/citations**, abstract **242 words** (≤ 250), **6 keywords**, **5 highlights** (each ≤ 85 characters,
+  `highlights_jsa.txt`), **29 references** numbered in order of citation (BibTeX `elsarticle-num`, `references.bib`),
+  author block SKKU-only (`Geunsik Lim`, `Sungkyunkwan University`, `leemgs@g.skku.edu`; zero `Samsung`/`gmail`).
+- **Retarget after IEEE IoT-J desk reject `IoT-81582-2026` (2027-01-02 00:14 KST).** The sentence-by-sentence
+  mapping of the decision letter to the manuscript and the new experiments is in
+  [`docs/iotj_rejection_analysis_and_jsa_revision_20270102.md`](../docs/iotj_rejection_analysis_and_jsa_revision_20270102.md).
+- **Evidence:** every energy/delay number is a **modeled simulator output** (synthetic traces, synthetic power
+  profiles, modeled low-power constants); no device power was measured. The host/compiler footprint measurements and
+  the 54-run Linux timer testbed are labelled as measured-but-not-power. New in this revision: break-even
+  misspecification sweep, wake-latency and modeled tail-energy sweep, 7-family × 20-seed adversarial traces, and a
+  12-build compiler-flag + loop-free static path verification. Section 7.4 specifies the physical measurement and
+  radio evaluation protocol (not yet executed).
+- **Declarations in the manuscript:** CRediT authorship contribution statement; Declaration of competing interest;
+  Funding; Data availability; Declaration of generative AI and AI-assisted technologies in the writing process.
+- **Highlights:** `highlights_jsa.txt` / `highlights.md`.
+- **Cover letter:** `cover_letter_jsa.md`.
+- **Reference audit (live, 2027-01-02):** [`docs/reference_audit_2027-01-02.md`](../docs/reference_audit_2027-01-02.md)
+  — 25/25 DOIs matched on Crossref, resolved via doi.org, not retracted on OpenAlex; 4 non-DOI official URLs HTTP 200.
+- **Submission metadata:** `SUBMISSION_METADATA.md`. Portal submission has not been performed.
 
-Before submission read, in this order: `DATA_PROVENANCE_REVIEW.md` (data), `SUBMISSION_CHECKLIST.md`
-and `COMPLIANCE_REPORT.md` (format/portal), `REVIEWER_ACCEPT_TODO.md` (P0/P1/P2 scientific gaps and
-§13), `PLATFORM_SPECS.md` (the hardware-campaign sheet; no `\authorcheck` markers remain).
-
-Build:
+## Build
 
 ```sh
 cd paper
-pdflatex -interaction=nonstopmode main.tex   # run twice; the list uses a manual thebibliography
+pdflatex -interaction=nonstopmode main.tex
+bibtex main
+pdflatex -interaction=nonstopmode main.tex
+pdflatex -interaction=nonstopmode main.tex
 ```
 
-The manuscript compiles to 8 pages with no undefined references and no overfull boxes, and page 8 is
-completely full: any addition needs a cut, and `SUBMISSION_CHECKLIST.md` lists where to cut first. The
-IEEE IoT-J bills USD 175 per published page beyond the first eight, so re-check pagination after the
-placeholders are filled and at final production.
+The bibliography is generated by BibTeX (`elsarticle-num.bst`) from `references.bib`; `main.bbl` is therefore
+regenerated by the commands above. New result tables in `table_jsa_*.tex` are generated from the committed CSVs by
+`python3 tools/make_jsa_tables.py`; the campaign tables (`table_results.tex`, `table_oracle.tex`,
+`table_ablation.tex`) and `fig_tradeoff.tex` are generated by `python3 tools/sim_campaign.py --runs 20`.
+
+## Files in this directory
+
+| File | Role |
+|---|---|
+| `main.tex`, `main.pdf` | JSA manuscript (elsarticle) and built PDF |
+| `references.bib` | BibTeX database (29 entries, live-audited 2027-01-02) |
+| `highlights_jsa.txt`, `highlights.md` | Elsevier highlights (5 bullets ≤ 85 chars) |
+| `cover_letter_jsa.md` | Cover letter for JSA (with prior-work extension disclosure) |
+| `SUBMISSION_METADATA.md` | Author/keyword/highlights/portal metadata |
+| `table_jsa_misspec.tex`, `table_jsa_state.tex`, `table_jsa_adversarial.tex`, `table_jsa_flags.tex` | New revision tables (from `tools/make_jsa_tables.py`) |
+| `table_results.tex`, `table_oracle.tex`, `table_ablation.tex`, `fig_tradeoff.tex` | Campaign outputs (from `tools/sim_campaign.py`) |
+| `OVERHEAD.md`, `PLATFORM_SPECS.md`, `DATA_PROVENANCE_REVIEW.md`, `ABLATION_PROTOCOL.md`, `HARDWARE_REPLAY_GUIDE.md` | Supporting records from the earlier IoT-J submission; still valid as background |
+| `REVISION_NOTES.md` | Revision log (new JSA section at the top; earlier IEEE IoT-J passes below) |
+| `REVIEW_IOTJ.md`, `REVIEWER_ACCEPT_TODO.md`, `COMPLIANCE_REPORT.md`, `BEST_PAPER_ANALYSIS.md`, `IOTJ_GUIDELINE_SOURCES.md`, `SUBMISSION_CHECKLIST.md`, `REFERENCE_VERIFICATION.md`, `COVER_LETTER_TEMPLATE.md`, `source_notes.md`, `EXPERIMENT_RESULTS_TEMPLATE.tex`, `README.md` | Historical record of the IEEE IoT-J submission (superseded where they describe the IoT-J format/8-page limit) |

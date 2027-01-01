@@ -4,9 +4,11 @@
 
 # UATimer
 
-Reference implementation and evaluation harness of **UATimer**, the bounded
-adaptive idle-timeout policy described in *"UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy with a 264-Byte C core for Mobile and IoT Devices"*
-(manuscript in [`paper/`](paper/)).
+Reference implementation and evaluation harness of **UATimer**, the break-even-bounded
+adaptive idle-timeout policy described in *"UATimer: A break-even-bounded adaptive
+idle-timeout policy with a deterministic 264-byte C core for embedded and mobile systems"*
+(manuscript in [`paper/`](paper/), submitted to Elsevier *Journal of Systems Architecture* after
+an IEEE IoT-J desk reject `IoT-81582-2026`; see `docs/iotj_rejection_analysis_and_jsa_revision_20270102.md`).
 
 UATimer is a portable power-management **policy layer**. It keeps an
 exponential-average estimate of recent idle intervals, scales that estimate per a
@@ -34,6 +36,10 @@ actual low-power transition.
 | **Measured policy overhead (state, code size, ns per event)** | ✅ `tools/overhead.c`, `tools/elf_size.py`, `tools/measure_overhead.sh` → `paper/OVERHEAD.md` |
 | **Delay/sleep-duration distributions (model level, §VI-A)** | ✅ `src/simulate.c` → `results/sim_tail_delay.csv`, checked by `tools/verify_tail_delay.py` |
 | **Amortized-floor jitter robustness, 0–30 % (§VI-C)** | ✅ `tools/amort_jitter_sweep.py` → `results/sim_jitter_robustness.csv`, checked by `tools/verify_amort_jitter.py` |
+| **Break-even misspecification, wake-latency and modeled tail-energy sweeps (JSA revision)** | ✅ `tools/robustness_sweep.py` → `results/sim_breakeven_misspec.csv`, `results/sim_state_sensitivity.csv`; verified by `tools/verify_robustness.py` |
+| **Adversarial / regime-shift trace suite (7 families × 20 seeds)** | ✅ `tools/adversarial_sweep.py` → `traces/adversarial/`, `results/sim_adversarial*.csv`; verified by `tools/verify_adversarial.py` |
+| **Compiler-flag sweep + loop-free static path verification** | ✅ `tools/core_analysis.py` → `results/core_flags.csv`, `results/core_static_paths.csv`, `results/core_static_functions.csv`; verified by `tools/verify_core_analysis.py` |
+| **JSA tables (misspecification, state, adversarial, flags)** | ✅ `tools/make_jsa_tables.py` → `paper/table_jsa_*.tex` |
 | **Provenance check on a power log (synthetic vs measured)** | ✅ `tools/check_log_provenance.py` |
 | **Real-time Linux OS testbed runner** (`timerfd`/`epoll`, `CLOCK_MONOTONIC`, `getrusage`, RAPL/cpuidle telemetry when present) | ✅ `src/realtime.c` → `build/uatimer_realtime` |
 | **Measured Linux OS testbed campaign** (3 workloads × 3 traces × 6 policies, wake-up jitter/residence/CPU/RSS vs. simulator) | ✅ `tools/hw_bench/run_linux_os_testbed.py` → `results/linux_os_testbed.csv`, verified by `tools/hw_bench/verify_os_testbed.py` |
@@ -75,6 +81,7 @@ A Korean copy-paste run guide is in [`RUN_GUIDE.md`](RUN_GUIDE.md).
 ```sh
 make all        # core, unit tests, policy replay, ablation replay, simulator, realtime runner
 make test       # core unit tests + offline configuration-reader regression tests
+make jsa-extras # JSA revision: robustness + adversarial + core-analysis sweeps and their verifiers
 make hw-test    # hardware/OS harness: real-time smoke replay, hw_bench unittests, OS testbed check, C tests, PDF layout
 make os-testbed # regenerate results/linux_os_testbed.csv (real Linux timerfd/epoll replays, ~3-4 min)
 make verify-os-testbed  # re-check the committed results/linux_os_testbed.csv
@@ -113,10 +120,18 @@ Policy overhead is measured separately, because it needs no trace and no campaig
 tools/measure_overhead.sh     # -> results/overhead.csv, results/overhead_env.txt
 ```
 
-Rebuild the PDF afterwards (the bibliography is inline, so no BibTeX run is needed):
+Rebuild the PDF afterwards (the manuscript is Elsevier `elsarticle` with a BibTeX bibliography in
+`paper/references.bib`, style `elsarticle-num`):
 
 ```sh
-cd paper && pdflatex main.tex && pdflatex main.tex
+cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+```
+
+The JSA revision adds:
+
+```sh
+make jsa-extras   # or individually: make robustness; make adversarial; make core-analysis
+python3 tools/make_jsa_tables.py   # regenerates paper/table_jsa_*.tex from results/*.csv
 ```
 
 ## Checking the provenance of a power log
@@ -137,7 +152,7 @@ Exit status is 1 when a log is rejected, 0 when no synthetic evidence is found,
 lag-1 autocorrelation of first differences) use no metadata and no absolute power
 level; the design-target cue compares the window integral with the documented
 profile energies, and the mobile-power cue is reported on its own axis so that
-the domain-size shortcut cannot be mistaken for a structural result. Section VII-C
+the domain-size shortcut cannot be mistaken for a structural result. Section 7.3
 of the manuscript reports the 12-case check this tool was evaluated on; the case
 data itself is third-party measured data with unconfirmed licences and is not
 redistributed here.
@@ -177,13 +192,13 @@ over the vendor timer and sleep interfaces; the policy core compiles unchanged.
 - **Eq. (3)** exponential-average update → `ua_on_event()`
 - **Eqs. (5)–(6)** `T_eff = clip(rho_m * T_hat, T_min, T_max)`, `rho_m = 1 + alpha_m (w_D - w_E)`, with `rho_m = 0` for `UA_MODE_DUTY` → `ua_effective_threshold()`, `ua_mode_scale()`, `immediate` in `ua_mode_cfg_t`
 - **Eq. (1)/(2)** break-even floor → enforced in `ua_effective_threshold()`
-- **Section III-D** operating modes and weights → `ua_config_default()`
-- **Table I** modeled platform parameters → `config/sim_*.cfg`
-- **Table III** clairvoyant bounds → `run_oracle()` / `run_oracle_dm()` in `src/simulate.c`
+- **Section 3.4** operating modes and weights → `ua_config_default()`
+- **Table 1** modeled platform parameters → `config/sim_*.cfg`
+- **Table 5** clairvoyant bounds → `run_oracle()` / `run_oracle_dm()` in `src/simulate.c`
 - **Eq. (7)** energy accounting → `account()` in `src/simulate.c`
 - **Algorithm 1** event-driven control → `ua_on_event`/`ua_set_mode`/`ua_on_expiry`
 - **Proposition 1** mode ordering → checked in `src/test_uatimer.c`
-- **Tables I–IV, Fig. 2** → `results/` and `paper/` (generated)
+- **Tables 1, 4, 7–10, Fig. 1–2** → `results/` and `paper/` (generated)
 
 ## Repository layout
 
@@ -196,7 +211,9 @@ notebooks/         legacy analysis notebooks (withdrawn pipeline)
 paper/             main.tex, generated tables/figures, provenance and review docs
 results/           simulation outputs that the paper reads
 tools/             profile verification, config builder, trace generator, campaign,
-                   overhead measurement (overhead.c, elf_size.py, measure_overhead.sh)
+                   overhead measurement (overhead.c, elf_size.py, measure_overhead.sh),
+                   JSA sweeps (robustness_sweep.py, adversarial_sweep.py, core_analysis.py,
+                   verify_*.py, make_jsa_tables.py)
 tools/hw_bench/    Linux OS testbed orchestrator + verifier, Linux cpuidle baseline script,
                    Android ADB replay script, HVPM/PPK2 scalar extraction and calibration diff
                    (see tools/hw_bench/README.md)

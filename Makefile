@@ -84,6 +84,24 @@ os-testbed: $(BUILD)/uatimer_realtime $(BUILD)/uatimer_simulate
 verify-os-testbed:
 	python3 tools/hw_bench/verify_os_testbed.py results/linux_os_testbed.csv
 
+# Journal of Systems Architecture revision extras (all $0, deterministic):
+#   robustness      break-even misspecification, tau_tr and modeled tail-energy sweeps
+#   adversarial     7 adversarial trace families x 20 seeds
+#   core-analysis   code size and loop-free instruction-bound check across -O levels
+robustness:
+	python3 tools/robustness_sweep.py
+	python3 tools/verify_robustness.py
+
+adversarial:
+	python3 tools/adversarial_sweep.py
+	python3 tools/verify_adversarial.py
+
+core-analysis:
+	python3 tools/core_analysis.py
+	python3 tools/verify_core_analysis.py
+
+jsa-extras: robustness adversarial core-analysis
+
 # Hardware/OS experiment harness gate:
 #  (1) real-time C runner smoke replay on a short wall-clock slice,
 #  (2) unittest suite for tools/hw_bench (extract_scalars, calibrate_and_verify,

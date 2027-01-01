@@ -1,0 +1,12 @@
+Highlights — Journal of Systems Architecture (Elsevier)
+
+Manuscript: UATimer: A break-even-bounded adaptive idle-timeout policy with a
+deterministic 264-byte C core for embedded and mobile systems
+Author: Geunsik Lim (Sungkyunkwan University, leemgs@g.skku.edu)
+
+Each bullet is at most 85 characters (including spaces):
+- Break-even-bounded idle-timeout policy with monotone context mode scaling
+- Period-amortized floor sleeps on verified periods, revoked by one violation
+- Allocation-free, loop-free C core: 264-byte state, O(1) work per event
+- Modeled 780-run study: 76.7% idle-energy cut vs no suspension on browsing
+- Honest scope: no device power measured; hardware/radio protocol specified

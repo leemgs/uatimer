@@ -7,6 +7,9 @@ paper/*.aux
 paper/*.log
 paper/*.out
 paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.spl
 
 # Generated example traces (recreate with: python3 tools/gen_trace.py)
 traces/*.trace
@@ -24,6 +27,8 @@ results/*
 !results/fig_tradeoff.tex
 !results/fig_*.pdf
 !results/sim_*.csv
+!results/core_*.csv
+!results/core_flags_env.txt
 !results/synthetic_profile_validation.csv
 !results/overhead.csv
 !results/overhead_env.txt

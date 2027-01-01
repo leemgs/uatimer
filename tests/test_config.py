@@ -40,6 +40,34 @@ class ConfigurationTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("open config", result.stderr)
 
+    def test_simulator_optional_tail_and_true_tbe_keys(self):
+        """e_tail_mj adds energy per transition; t_be_true is used only to
+        count unprofitable transitions (both are optional and default off)."""
+        original = ROOT / "config/sim_sensing.cfg"
+        base = self.run_program("uatimer_simulate", original)
+        self.assertEqual(base.returncode, 0, base.stderr)
+        base_rows = {r["condition"]: r for r in csv.DictReader(base.stdout.splitlines())}
+
+        with_tail = self.directory / "tail.cfg"
+        with_tail.write_text(original.read_text(encoding="utf-8") + "e_tail_mj 1.0\n",
+                             encoding="utf-8")
+        tail = self.run_program("uatimer_simulate", with_tail)
+        self.assertEqual(tail.returncode, 0, tail.stderr)
+        tail_rows = {r["condition"]: r for r in csv.DictReader(tail.stdout.splitlines())}
+        self.assertGreater(float(tail_rows["uatimer"]["energy_mj"]),
+                           float(base_rows["uatimer"]["energy_mj"]))
+        self.assertEqual(tail_rows["baseline"]["energy_mj"],
+                         base_rows["baseline"]["energy_mj"])
+
+        with_true = self.directory / "true_tbe.cfg"
+        with_true.write_text(original.read_text(encoding="utf-8") + "t_be_true 100000\n",
+                             encoding="utf-8")
+        truth = self.run_program("uatimer_simulate", with_true)
+        self.assertEqual(truth.returncode, 0, truth.stderr)
+        true_rows = {r["condition"]: r for r in csv.DictReader(truth.stdout.splitlines())}
+        self.assertEqual(int(base_rows["uatimer"]["unprofitable"]), 0)
+        self.assertEqual(int(true_rows["uatimer"]["unprofitable"]), 2)
+
     def test_simulator_ignores_comment_token_count(self):
         original = ROOT / "config/sim_sensing.cfg"
         variant = self.directory / "commented.cfg"

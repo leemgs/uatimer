@@ -1,0 +1,141 @@
+family,seed,trace,config,mode,events,window_ms,description
+burst_pause_jitter,3000,burst_pause_jitter_r01.trace,sim_web.cfg,1,125,310876,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3001,burst_pause_jitter_r02.trace,sim_web.cfg,1,151,303983,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3002,burst_pause_jitter_r03.trace,sim_web.cfg,1,146,304442,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3003,burst_pause_jitter_r04.trace,sim_web.cfg,1,160,307008,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3004,burst_pause_jitter_r05.trace,sim_web.cfg,1,123,312321,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3005,burst_pause_jitter_r06.trace,sim_web.cfg,1,117,312022,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3006,burst_pause_jitter_r07.trace,sim_web.cfg,1,130,311175,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3007,burst_pause_jitter_r08.trace,sim_web.cfg,1,130,308821,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3008,burst_pause_jitter_r09.trace,sim_web.cfg,1,132,304958,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3009,burst_pause_jitter_r10.trace,sim_web.cfg,1,120,330049,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3010,burst_pause_jitter_r11.trace,sim_web.cfg,1,151,316560,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3011,burst_pause_jitter_r12.trace,sim_web.cfg,1,144,312518,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3012,burst_pause_jitter_r13.trace,sim_web.cfg,1,152,304041,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3013,burst_pause_jitter_r14.trace,sim_web.cfg,1,147,322156,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3014,burst_pause_jitter_r15.trace,sim_web.cfg,1,154,319511,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3015,burst_pause_jitter_r16.trace,sim_web.cfg,1,170,304875,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3016,burst_pause_jitter_r17.trace,sim_web.cfg,1,139,310876,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3017,burst_pause_jitter_r18.trace,sim_web.cfg,1,143,314022,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3018,burst_pause_jitter_r19.trace,sim_web.cfg,1,160,309424,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+burst_pause_jitter,3019,burst_pause_jitter_r20.trace,sim_web.cfg,1,139,324717,"3-12 event bursts (80-400 ms) and 4-30 s pauses, both +/-10% jitter"
+bimodal_mix,3000,bimodal_mix_r01.trace,sim_web.cfg,1,598,300061,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3001,bimodal_mix_r02.trace,sim_web.cfg,1,585,301658,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3002,bimodal_mix_r03.trace,sim_web.cfg,1,591,301467,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3003,bimodal_mix_r04.trace,sim_web.cfg,1,547,300191,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3004,bimodal_mix_r05.trace,sim_web.cfg,1,533,300091,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3005,bimodal_mix_r06.trace,sim_web.cfg,1,557,300091,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3006,bimodal_mix_r07.trace,sim_web.cfg,1,589,300995,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3007,bimodal_mix_r08.trace,sim_web.cfg,1,599,300060,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3008,bimodal_mix_r09.trace,sim_web.cfg,1,587,300156,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3009,bimodal_mix_r10.trace,sim_web.cfg,1,613,300612,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3010,bimodal_mix_r11.trace,sim_web.cfg,1,610,300046,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3011,bimodal_mix_r12.trace,sim_web.cfg,1,510,300019,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3012,bimodal_mix_r13.trace,sim_web.cfg,1,557,301390,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3013,bimodal_mix_r14.trace,sim_web.cfg,1,550,300004,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3014,bimodal_mix_r15.trace,sim_web.cfg,1,602,301001,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3015,bimodal_mix_r16.trace,sim_web.cfg,1,569,300170,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3016,bimodal_mix_r17.trace,sim_web.cfg,1,615,301625,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3017,bimodal_mix_r18.trace,sim_web.cfg,1,600,301337,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3018,bimodal_mix_r19.trace,sim_web.cfg,1,643,300077,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+bimodal_mix,3019,bimodal_mix_r20.trace,sim_web.cfg,1,597,300186,"i.i.d. mixture: 85% 150-250 ms, 15% 1.5-3 s"
+phase_shift,3000,phase_shift_r01.trace,sim_web.cfg,1,1524,307197,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3001,phase_shift_r02.trace,sim_web.cfg,1,1520,302324,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3002,phase_shift_r03.trace,sim_web.cfg,1,1517,303336,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3003,phase_shift_r04.trace,sim_web.cfg,1,1519,307229,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3004,phase_shift_r05.trace,sim_web.cfg,1,1521,302410,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3005,phase_shift_r06.trace,sim_web.cfg,1,1516,304338,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3006,phase_shift_r07.trace,sim_web.cfg,1,1521,306533,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3007,phase_shift_r08.trace,sim_web.cfg,1,1523,305272,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3008,phase_shift_r09.trace,sim_web.cfg,1,1520,307779,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3009,phase_shift_r10.trace,sim_web.cfg,1,1521,305906,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3010,phase_shift_r11.trace,sim_web.cfg,1,1517,306583,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3011,phase_shift_r12.trace,sim_web.cfg,1,1520,303723,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3012,phase_shift_r13.trace,sim_web.cfg,1,1519,304593,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3013,phase_shift_r14.trace,sim_web.cfg,1,1519,304683,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3014,phase_shift_r15.trace,sim_web.cfg,1,1515,305472,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3015,phase_shift_r16.trace,sim_web.cfg,1,1516,300795,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3016,phase_shift_r17.trace,sim_web.cfg,1,1524,300818,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3017,phase_shift_r18.trace,sim_web.cfg,1,1517,304335,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3018,phase_shift_r19.trace,sim_web.cfg,1,1523,306194,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+phase_shift,3019,phase_shift_r20.trace,sim_web.cfg,1,1519,305276,"abrupt regime change: 100 ms stream for 150 s, then 8 s intervals"
+very_long_idle,3000,very_long_idle_r01.trace,sim_web.cfg,1,60,5082126,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3001,very_long_idle_r02.trace,sim_web.cfg,1,60,4880466,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3002,very_long_idle_r03.trace,sim_web.cfg,1,60,4530930,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3003,very_long_idle_r04.trace,sim_web.cfg,1,60,4648929,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3004,very_long_idle_r05.trace,sim_web.cfg,1,60,4754824,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3005,very_long_idle_r06.trace,sim_web.cfg,1,60,5106045,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3006,very_long_idle_r07.trace,sim_web.cfg,1,60,5032570,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3007,very_long_idle_r08.trace,sim_web.cfg,1,60,4963474,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3008,very_long_idle_r09.trace,sim_web.cfg,1,60,4896399,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3009,very_long_idle_r10.trace,sim_web.cfg,1,60,4886925,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3010,very_long_idle_r11.trace,sim_web.cfg,1,60,5204966,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3011,very_long_idle_r12.trace,sim_web.cfg,1,60,5034565,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3012,very_long_idle_r13.trace,sim_web.cfg,1,60,5039483,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3013,very_long_idle_r14.trace,sim_web.cfg,1,60,4856322,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3014,very_long_idle_r15.trace,sim_web.cfg,1,60,5152127,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3015,very_long_idle_r16.trace,sim_web.cfg,1,60,5225291,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3016,very_long_idle_r17.trace,sim_web.cfg,1,60,4826583,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3017,very_long_idle_r18.trace,sim_web.cfg,1,60,4879377,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3018,very_long_idle_r19.trace,sim_web.cfg,1,60,4634227,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+very_long_idle,3019,very_long_idle_r20.trace,sim_web.cfg,1,60,4812151,"60 intervals of 45-120 s, all longer than T_max = 30 s"
+period_break,3000,period_break_r01.trace,sim_sensing.cfg,3,70,610910,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3001,period_break_r02.trace,sim_sensing.cfg,3,70,612097,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3002,period_break_r03.trace,sim_sensing.cfg,3,70,610113,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3003,period_break_r04.trace,sim_sensing.cfg,3,70,607198,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3004,period_break_r05.trace,sim_sensing.cfg,3,70,611147,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3005,period_break_r06.trace,sim_sensing.cfg,3,70,610462,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3006,period_break_r07.trace,sim_sensing.cfg,3,70,612462,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3007,period_break_r08.trace,sim_sensing.cfg,3,70,608666,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3008,period_break_r09.trace,sim_sensing.cfg,3,70,609580,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3009,period_break_r10.trace,sim_sensing.cfg,3,70,609418,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3010,period_break_r11.trace,sim_sensing.cfg,3,70,610865,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3011,period_break_r12.trace,sim_sensing.cfg,3,70,611253,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3012,period_break_r13.trace,sim_sensing.cfg,3,70,612188,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3013,period_break_r14.trace,sim_sensing.cfg,3,70,609239,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3014,period_break_r15.trace,sim_sensing.cfg,3,70,609635,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3015,period_break_r16.trace,sim_sensing.cfg,3,70,609259,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3016,period_break_r17.trace,sim_sensing.cfg,3,70,609012,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3017,period_break_r18.trace,sim_sensing.cfg,3,70,610576,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3018,period_break_r19.trace,sim_sensing.cfg,3,70,609982,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+period_break,3019,period_break_r20.trace,sim_sensing.cfg,3,70,611490,10 s periodic sensing (+/-200 ms) with a 0.5-1.5 s violating interval every 7th
+latency_stream,3000,latency_stream_r01.trace,sim_arvr.cfg,2,316,60000,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3001,latency_stream_r02.trace,sim_arvr.cfg,2,226,60037,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3002,latency_stream_r03.trace,sim_arvr.cfg,2,345,60267,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3003,latency_stream_r04.trace,sim_arvr.cfg,2,272,60595,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3004,latency_stream_r05.trace,sim_arvr.cfg,2,218,62979,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3005,latency_stream_r06.trace,sim_arvr.cfg,2,190,60003,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3006,latency_stream_r07.trace,sim_arvr.cfg,2,302,61178,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3007,latency_stream_r08.trace,sim_arvr.cfg,2,220,60536,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3008,latency_stream_r09.trace,sim_arvr.cfg,2,248,61430,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3009,latency_stream_r10.trace,sim_arvr.cfg,2,235,60400,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3010,latency_stream_r11.trace,sim_arvr.cfg,2,248,60326,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3011,latency_stream_r12.trace,sim_arvr.cfg,2,349,62685,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3012,latency_stream_r13.trace,sim_arvr.cfg,2,403,60015,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3013,latency_stream_r14.trace,sim_arvr.cfg,2,229,60856,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3014,latency_stream_r15.trace,sim_arvr.cfg,2,253,62033,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3015,latency_stream_r16.trace,sim_arvr.cfg,2,239,60477,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3016,latency_stream_r17.trace,sim_arvr.cfg,2,286,60527,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3017,latency_stream_r18.trace,sim_arvr.cfg,2,278,60252,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3018,latency_stream_r19.trace,sim_arvr.cfg,2,218,62083,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+latency_stream,3019,latency_stream_r20.trace,sim_arvr.cfg,2,217,62536,60 Hz frames with 8% gaps of 0.4-5 s (latency-critical label)
+short_constant,3000,short_constant_r01.trace,sim_web.cfg,1,1000,5496,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3001,short_constant_r02.trace,sim_web.cfg,1,1000,5484,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3002,short_constant_r03.trace,sim_web.cfg,1,1000,5498,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3003,short_constant_r04.trace,sim_web.cfg,1,1000,5501,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3004,short_constant_r05.trace,sim_web.cfg,1,1000,5492,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3005,short_constant_r06.trace,sim_web.cfg,1,1000,5507,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3006,short_constant_r07.trace,sim_web.cfg,1,1000,5497,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3007,short_constant_r08.trace,sim_web.cfg,1,1000,5481,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3008,short_constant_r09.trace,sim_web.cfg,1,1000,5490,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3009,short_constant_r10.trace,sim_web.cfg,1,1000,5495,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3010,short_constant_r11.trace,sim_web.cfg,1,1000,5531,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3011,short_constant_r12.trace,sim_web.cfg,1,1000,5478,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3012,short_constant_r13.trace,sim_web.cfg,1,1000,5471,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3013,short_constant_r14.trace,sim_web.cfg,1,1000,5497,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3014,short_constant_r15.trace,sim_web.cfg,1,1000,5502,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3015,short_constant_r16.trace,sim_web.cfg,1,1000,5498,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3016,short_constant_r17.trace,sim_web.cfg,1,1000,5484,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3017,short_constant_r18.trace,sim_web.cfg,1,1000,5505,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3018,short_constant_r19.trace,sim_web.cfg,1,1000,5474,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"
+short_constant,3019,short_constant_r20.trace,sim_web.cfg,1,1000,5499,"1000 constant 5-6 ms intervals, below the 226 ms break-even floor"

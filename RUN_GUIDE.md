@@ -18,10 +18,12 @@ git clone https://github.com/leemgs/uatimer.git
 cd uatimer
 
 make all        # 정책 코어 + 테스트 + replay + ablation + 시뮬레이터
-make test       # 단위 테스트 6건
+make test       # C 단위 테스트 20건 + Python 설정 테스트
 make simulate   # 프로파일 검증 → 설정 생성 → 트레이스 생성 → 캠페인 → 표/그림
 
-cd paper && pdflatex main.tex && pdflatex main.tex
+# 2027-01-02 Elsevier JSA 전환 후: elsarticle + BibTeX
+cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
+# (구 IEEEtran 시절: pdflatex main.tex x2 — 지금은 bibtex 필수)
 ```
 
 `make`가 없거나 C 컴파일러가 없는 환경에서는 같은 순서를 직접 실행합니다.
@@ -53,6 +55,8 @@ python3 tools/sim_campaign.py --runs 20 --skip-sensitivity   # 민감도 스윕 
 | `results/sim_param_sweep.csv` | λ·α 하이퍼파라미터 9설정 × 3워크로드 × 3조건 |
 | `results/sim_runs.csv`의 `oracle`, `oracle_dm` 행 | clairvoyant 하한 2종(원고 Table III) |
 | `results/table_*.tex`, `fig_tradeoff.tex` | 원고가 `\input` 하는 표/그림 (`paper/`에도 복사) |
+| `make jsa-extras` | JSA 개정용 robustness / adversarial / core-analysis 스윕 + 검증기 |
+| `python3 tools/make_jsa_tables.py` | `paper/table_jsa_*.tex` 생성 |
 
 ## B-2. 정책 오버헤드 측정 (선택)
 
