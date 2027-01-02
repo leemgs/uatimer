@@ -1,0 +1,835 @@
+{
+  "generated_at": "2027-01-02T08:53:34.309258+00:00",
+  "bib_entries": 35,
+  "verified": 35,
+  "check": 0,
+  "references": [
+    {
+      "key": "benini2000survey",
+      "title": "A survey of design techniques for system-level dynamic power management",
+      "year": "2000",
+      "doi": "10.1109/92.845896",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "A survey of design techniques for system-level dynamic power management",
+      "title_overlap": 1.0,
+      "api_year": "2000",
+      "api_container": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+      "api_volume": "8",
+      "api_page": "299-316",
+      "api_author_families": [
+        "Benini",
+        "Bogliolo",
+        "De Micheli"
+      ]
+    },
+    {
+      "key": "lu2001comparing",
+      "title": "Comparing system level power management policies",
+      "year": "2001",
+      "doi": "10.1109/54.914592",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Comparing system level power management policies",
+      "title_overlap": 1.0,
+      "api_year": "2001",
+      "api_container": "IEEE Design &amp; Test of Computers",
+      "api_volume": "18",
+      "api_page": "10-19",
+      "api_author_families": [
+        "Yung-Hsiang Lu",
+        "De Micheli"
+      ]
+    },
+    {
+      "key": "srivastava1996predictive",
+      "title": "Predictive system shutdown and other architectural techniques for energy efficient programmable computation",
+      "year": "1996",
+      "doi": "10.1109/92.486080",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Predictive system shutdown and other architectural techniques for energy efficient programmable computation",
+      "title_overlap": 1.0,
+      "api_year": "1996",
+      "api_container": "IEEE Transactions on Very Large Scale Integration (VLSI) Systems",
+      "api_volume": "4",
+      "api_page": "42-55",
+      "api_author_families": [
+        "Srivastava",
+        "Chandrakasan",
+        "Brodersen"
+      ]
+    },
+    {
+      "key": "hwang2000predictive",
+      "title": "A predictive system shutdown method for energy saving of event-driven computation",
+      "year": "2000",
+      "doi": "10.1145/335043.335046",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "A predictive system shutdown method for energy saving of event-driven computation",
+      "title_overlap": 1.0,
+      "api_year": "2000",
+      "api_container": "ACM Transactions on Design Automation of Electronic Systems",
+      "api_volume": "5",
+      "api_page": "226-241",
+      "api_author_families": [
+        "Hwang",
+        "Wu"
+      ]
+    },
+    {
+      "key": "douglis1995adaptive",
+      "title": "Adaptive disk spin-down policies for mobile computers",
+      "year": "1995",
+      "doi": "",
+      "url": "https://www.usenix.org/conference/second-usenix-symposium-mobile-and-location-independent-computing/adaptive-disk-spin-down",
+      "checks": {
+        "url_http_200": true
+      },
+      "status": "verified",
+      "api_title": "Adaptive Disk Spin-down Policies for Mobile Computers | USENIX"
+    },
+    {
+      "key": "helmbold1996dynamic",
+      "title": "A dynamic disk spin-down technique for mobile computing",
+      "year": "1996",
+      "doi": "10.1145/236387.236423",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "A dynamic disk spin-down technique for mobile computing",
+      "title_overlap": 1.0,
+      "api_year": "1996",
+      "api_container": "Proceedings of the 2nd annual international conference on Mobile computing and networking",
+      "api_volume": "",
+      "api_page": "130-142",
+      "api_author_families": [
+        "Helmbold",
+        "Long",
+        "Sherrod"
+      ]
+    },
+    {
+      "key": "simunic2001event",
+      "title": "Event-driven power management",
+      "year": "2001",
+      "doi": "10.1109/43.931003",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Event-driven power management",
+      "title_overlap": 1.0,
+      "api_year": "2001",
+      "api_container": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+      "api_volume": "20",
+      "api_page": "840-857",
+      "api_author_families": [
+        "Simunic",
+        "Benini",
+        "Glynn",
+        "De Micheli"
+      ]
+    },
+    {
+      "key": "qiu2001stochastic",
+      "title": "Stochastic modeling of a power-managed system---Construction and optimization",
+      "year": "2001",
+      "doi": "10.1109/43.952737",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Stochastic modeling of a power-managed system-construction and optimization",
+      "title_overlap": 1.0,
+      "api_year": "2001",
+      "api_container": "IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems",
+      "api_volume": "20",
+      "api_page": "1200-1217",
+      "api_author_families": [
+        "Qiu",
+        "Qu",
+        "Pedram"
+      ]
+    },
+    {
+      "key": "pallipadi2007cpuidle",
+      "title": "cpuidle: Do nothing, efficiently",
+      "year": "2007",
+      "doi": "",
+      "url": "https://www.kernel.org/doc/ols/2007/ols2007v2-pages-119-126.pdf",
+      "checks": {
+        "url_http_200": true
+      },
+      "status": "verified",
+      "api_title": ""
+    },
+    {
+      "key": "raghunathan2002energy",
+      "title": "Energy-aware wireless microsensor networks",
+      "year": "2002",
+      "doi": "10.1109/79.985679",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Energy-aware wireless microsensor networks",
+      "title_overlap": 1.0,
+      "api_year": "2002",
+      "api_container": "IEEE Signal Processing Magazine",
+      "api_volume": "19",
+      "api_page": "40-50",
+      "api_author_families": [
+        "Raghunathan",
+        "Schurgers",
+        "Sung Park",
+        "Srivastava"
+      ]
+    },
+    {
+      "key": "sinha2001dynamic",
+      "title": "Dynamic power management in wireless sensor networks",
+      "year": "2001",
+      "doi": "10.1109/54.914626",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Dynamic power management in wireless sensor networks",
+      "title_overlap": 1.0,
+      "api_year": "2001",
+      "api_container": "IEEE Design &amp; Test of Computers",
+      "api_volume": "18",
+      "api_page": "62-74",
+      "api_author_families": [
+        "Sinha",
+        "Chandrakasan"
+      ]
+    },
+    {
+      "key": "rault2014energy",
+      "title": "Energy efficiency in wireless sensor networks: A top-down survey",
+      "year": "2014",
+      "doi": "10.1016/j.comnet.2014.03.027",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Energy efficiency in wireless sensor networks: A top-down survey",
+      "title_overlap": 1.0,
+      "api_year": "2014",
+      "api_container": "Computer Networks",
+      "api_volume": "67",
+      "api_page": "104-122",
+      "api_author_families": [
+        "Rault",
+        "Bouabdallah",
+        "Challal"
+      ]
+    },
+    {
+      "key": "safaei2021elite",
+      "title": "ELITE: An elaborated cross-layer RPL objective function to achieve energy efficiency in Internet-of-Things devices",
+      "year": "2021",
+      "doi": "10.1109/JIOT.2020.3011968",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "ELITE: An Elaborated Cross-Layer RPL Objective Function to Achieve Energy Efficiency in Internet-of-Things Devices",
+      "title_overlap": 1.0,
+      "api_year": "2021",
+      "api_container": "IEEE Internet of Things Journal",
+      "api_volume": "8",
+      "api_page": "1169-1182",
+      "api_author_families": [
+        "Safaei",
+        "Monazzah",
+        "Ejlali"
+      ]
+    },
+    {
+      "key": "michelinakis2021nbiot",
+      "title": "Dissecting energy consumption of NB-IoT devices empirically",
+      "year": "2021",
+      "doi": "10.1109/JIOT.2020.3013949",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Dissecting Energy Consumption of NB-IoT Devices Empirically",
+      "title_overlap": 1.0,
+      "api_year": "2021",
+      "api_container": "IEEE Internet of Things Journal",
+      "api_volume": "8",
+      "api_page": "1224-1242",
+      "api_author_families": [
+        "Michelinakis",
+        "Al-Selwi",
+        "Capuzzo",
+        "Zanella",
+        "Mahmood",
+        "Elmokashfi"
+      ]
+    },
+    {
+      "key": "eaps2022",
+      "title": "EAPS: Edge-assisted predictive sleep scheduling for 802.11 IoT stations",
+      "year": "2022",
+      "doi": "10.1109/JSYST.2021.3063922",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "EAPS: Edge-Assisted Predictive Sleep Scheduling for 802.11 IoT Stations",
+      "title_overlap": 1.0,
+      "api_year": "2022",
+      "api_container": "IEEE Systems Journal",
+      "api_volume": "16",
+      "api_page": "591-602",
+      "api_author_families": [
+        "Sheth",
+        "Miremadi",
+        "Dezfouli",
+        "Dezfouli"
+      ]
+    },
+    {
+      "key": "carroll2010power",
+      "title": "An analysis of power consumption in a smartphone",
+      "year": "2010",
+      "doi": "",
+      "url": "https://www.usenix.org/conference/usenix-atc-10/analysis-power-consumption-smartphone",
+      "checks": {
+        "url_http_200": true
+      },
+      "status": "verified",
+      "api_title": "An Analysis of Power Consumption in a Smartphone | USENIX"
+    },
+    {
+      "key": "pathak2011finegrained",
+      "title": "Fine-grained power modeling for smartphones using system call tracing",
+      "year": "2011",
+      "doi": "10.1145/1966445.1966460",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Fine-grained power modeling for smartphones using system call tracing",
+      "title_overlap": 1.0,
+      "api_year": "2011",
+      "api_container": "Proceedings of the sixth conference on Computer systems",
+      "api_volume": "",
+      "api_page": "153-168",
+      "api_author_families": [
+        "Pathak",
+        "Hu",
+        "Zhang",
+        "Bahl",
+        "Wang"
+      ]
+    },
+    {
+      "key": "lin2017survey",
+      "title": "A survey on Internet of Things: Architecture, enabling technologies, security and privacy, and applications",
+      "year": "2017",
+      "doi": "10.1109/JIOT.2017.2683200",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "A Survey on Internet of Things: Architecture, Enabling Technologies, Security and Privacy, and Applications",
+      "title_overlap": 1.0,
+      "api_year": "2017",
+      "api_container": "IEEE Internet of Things Journal",
+      "api_volume": "4",
+      "api_page": "1125-1142",
+      "api_author_families": [
+        "Lin",
+        "Yu",
+        "Zhang",
+        "Yang",
+        "Zhang",
+        "Zhao"
+      ]
+    },
+    {
+      "key": "lee2017cas",
+      "title": "CAS: Context-aware background application scheduling in interactive mobile systems",
+      "year": "2017",
+      "doi": "10.1109/JSAC.2017.2676918",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "CAS: Context-Aware Background Application Scheduling in Interactive Mobile Systems",
+      "title_overlap": 1.0,
+      "api_year": "2017",
+      "api_container": "IEEE Journal on Selected Areas in Communications",
+      "api_volume": "35",
+      "api_page": "1013-1029",
+      "api_author_families": [
+        "Lee",
+        "Lee",
+        "Jeong",
+        "Jo",
+        "Shroff"
+      ]
+    },
+    {
+      "key": "ko2025rass",
+      "title": "Restoration-aware sleep scheduling framework in energy harvesting Internet of Things: A deep reinforcement learning approach",
+      "year": "2025",
+      "doi": "10.1109/TSUSC.2024.3442918",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Restoration-Aware Sleep Scheduling Framework in Energy Harvesting Internet of Things: A Deep Reinforcement Learning Approach",
+      "title_overlap": 1.0,
+      "api_year": "2025",
+      "api_container": "IEEE Transactions on Sustainable Computing",
+      "api_volume": "10",
+      "api_page": "190-198",
+      "api_author_families": [
+        "Ko",
+        "Choi",
+        "Pack"
+      ]
+    },
+    {
+      "key": "ruiz2026wakeup",
+      "title": "Energy management and wakeup for IoT networks powered by energy harvesting",
+      "year": "2026",
+      "doi": "10.1109/JIOT.2026.3664201",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Energy Management and Wakeup for IoT Networks Powered by Energy Harvesting",
+      "title_overlap": 1.0,
+      "api_year": "2026",
+      "api_container": "IEEE Internet of Things Journal",
+      "api_volume": "13",
+      "api_page": "18574-18591",
+      "api_author_families": [
+        "Ru\u00edz-Guirola",
+        "Montejo-S\u00e1nchez",
+        "Leyva-Mayorga",
+        "Han",
+        "Popovski",
+        "L\u00f3pez"
+      ]
+    },
+    {
+      "key": "mohammadi2023rls2",
+      "title": "RLS2: An energy efficient reinforcement learning-based sleep scheduling for energy harvesting WBANs",
+      "year": "2023",
+      "doi": "10.1016/j.comnet.2023.109781",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "RLS2: An energy efficient reinforcement learning- based sleep scheduling for energy harvesting WBANs",
+      "title_overlap": 1.0,
+      "api_year": "2023",
+      "api_container": "Computer Networks",
+      "api_volume": "229",
+      "api_page": "109781",
+      "api_author_families": [
+        "Mohammadi",
+        "Shirmohammadi"
+      ]
+    },
+    {
+      "key": "lim2025uatimer",
+      "title": "User-aware adaptive timer for low-overhead power management in mobile/IoT systems",
+      "year": "2026",
+      "doi": "10.1109/LES.2025.3643620",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "User-Aware Adaptive Timer for Low-Overhead Power Management in Mobile/IoT Systems",
+      "title_overlap": 1.0,
+      "api_year": "2026",
+      "api_container": "IEEE Embedded Systems Letters",
+      "api_volume": "18",
+      "api_page": "646-649",
+      "api_author_families": [
+        "Lim"
+      ]
+    },
+    {
+      "key": "karlin1994competitive",
+      "title": "Competitive randomized algorithms for nonuniform problems",
+      "year": "1994",
+      "doi": "10.1007/BF01189993",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Competitive randomized algorithms for nonuniform problems",
+      "title_overlap": 1.0,
+      "api_year": "1994",
+      "api_container": "Algorithmica",
+      "api_volume": "11",
+      "api_page": "542-571",
+      "api_author_families": [
+        "Karlin",
+        "Manasse",
+        "McGeoch",
+        "Owicki"
+      ]
+    },
+    {
+      "key": "irani2003online",
+      "title": "Online strategies for dynamic power management in systems with multiple power-saving states",
+      "year": "2003",
+      "doi": "10.1145/860176.860180",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Online strategies for dynamic power management in systems with multiple power-saving states",
+      "title_overlap": 1.0,
+      "api_year": "2003",
+      "api_container": "ACM Transactions on Embedded Computing Systems",
+      "api_volume": "2",
+      "api_page": "325-346",
+      "api_author_families": [
+        "Irani",
+        "Shukla",
+        "Gupta"
+      ]
+    },
+    {
+      "key": "pefkianakis2014idle",
+      "title": "User-driven idle energy save for 802.11x mobile devices",
+      "year": "2014",
+      "doi": "10.1109/MASS.2014.50",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "User-Driven Idle Energy Save for 802.11x Mobile Devices",
+      "title_overlap": 1.0,
+      "api_year": "2014",
+      "api_container": "2014 IEEE 11th International Conference on Mobile Ad Hoc and Sensor Systems",
+      "api_volume": "",
+      "api_page": "282-290",
+      "api_author_families": [
+        "Pefkianakis",
+        "Chandrashekar",
+        "Lundgren"
+      ]
+    },
+    {
+      "key": "kim2012diapause",
+      "title": "Personalized Diapause: Reducing radio energy consumption of smartphones by network-context aware dormancy predictions",
+      "year": "2012",
+      "doi": "",
+      "url": "https://www.usenix.org/conference/hotpower12/workshop-program/presentation/kim",
+      "checks": {
+        "url_http_200": true
+      },
+      "status": "verified",
+      "api_title": "Personalized Diapause: Reducing Radio Energy Consumption of Smartphones by Network-Context Aware Dormancy Predictions | USENIX"
+    },
+    {
+      "key": "sang2024qos",
+      "title": "QoS-aware power management via scheduling and governing co-optimization on mobile devices",
+      "year": "2024",
+      "doi": "10.1109/TMC.2024.3438267",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "QoS-Aware Power Management via Scheduling and Governing Co-Optimization on Mobile Devices",
+      "title_overlap": 1.0,
+      "api_year": "2024",
+      "api_container": "IEEE Transactions on Mobile Computing",
+      "api_volume": "23",
+      "api_page": "13654-13669",
+      "api_author_families": [
+        "Sang",
+        "Yan",
+        "Xie",
+        "Hu",
+        "Suo",
+        "Cheng"
+      ]
+    },
+    {
+      "key": "saha2022tinyml",
+      "title": "Machine learning for microcontroller-class hardware: A review",
+      "year": "2022",
+      "doi": "10.1109/JSEN.2022.3210773",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "Machine Learning for Microcontroller-Class Hardware: A Review",
+      "title_overlap": 1.0,
+      "api_year": "2022",
+      "api_container": "IEEE Sensors Journal",
+      "api_volume": "22",
+      "api_page": "21362-21390",
+      "api_author_families": [
+        "Saha",
+        "Sandha",
+        "Srivastava"
+      ]
+    },
+    {
+      "key": "narayanan2021variegated",
+      "title": "A variegated look at 5G in the wild: Performance, power, and QoE implications",
+      "year": "2021",
+      "doi": "10.1145/3452296.3472923",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "A variegated look at 5G in the wild",
+      "title_overlap": 0.62,
+      "api_year": "2021",
+      "api_container": "Proceedings of the 2021 ACM SIGCOMM 2021 Conference",
+      "api_volume": "",
+      "api_page": "610-625",
+      "api_author_families": [
+        "Narayanan",
+        "Zhang",
+        "Zhu",
+        "Hassan",
+        "Jin",
+        "Zhu",
+        "Zhang",
+        "Rybkin",
+        "Yang",
+        "Mao",
+        "Qian",
+        "Zhang"
+      ]
+    },
+    {
+      "key": "neves2026livestock",
+      "title": "Energy measurements of three edge-to-gateway submission strategies for livestock IoT",
+      "year": "2026",
+      "doi": "10.5281/zenodo.24407093",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "datacite_http": true,
+        "title_matches": true
+      },
+      "status": "verified",
+      "api_title": "Energy Measurements of Three Edge-to-Gateway Submission Strategies for Livestock IoT",
+      "title_overlap": 1.0,
+      "api_year": "2026",
+      "api_creator_families": [
+        "Neves",
+        "",
+        "Maria Queir\u00f3s Rodrigues Sarmento",
+        "Baptista Neves dos Santos"
+      ],
+      "api_publisher": "Zenodo",
+      "api_types": "Dataset"
+    },
+    {
+      "key": "ramadan2026milliwatt",
+      "title": "Agentic IoT at the Milliwatt Edge: data, code and measurement materials",
+      "year": "2026",
+      "doi": "10.5281/zenodo.25514918",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "datacite_http": true,
+        "title_matches": true
+      },
+      "status": "verified",
+      "api_title": "Agentic IoT at the Milliwatt Edge: data, code and measurement materials",
+      "title_overlap": 1.0,
+      "api_year": "2026",
+      "api_creator_families": [
+        "Ramadan"
+      ],
+      "api_publisher": "Zenodo",
+      "api_types": "Dataset"
+    },
+    {
+      "key": "aarif2026lorawan",
+      "title": "Indoor LoRaWAN multi-environment dataset and analysis code (v2.4)",
+      "year": "2026",
+      "doi": "10.5281/zenodo.25089841",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "datacite_http": true,
+        "title_matches": true
+      },
+      "status": "verified",
+      "api_title": "Indoor LoRaWAN multi-environment dataset and analysis code (v2.4)",
+      "title_overlap": 1.0,
+      "api_year": "2026",
+      "api_creator_families": [
+        "Aarif",
+        "Ahaidous",
+        "Tabaa",
+        "Hachimi",
+        "Monteiro"
+      ],
+      "api_publisher": "Zenodo",
+      "api_types": "Dataset"
+    },
+    {
+      "key": "guess1988meanresiduallife",
+      "title": "Mean residual life: Theory and applications",
+      "year": "1988",
+      "doi": "10.1016/S0169-7161(88)07014-2",
+      "url": "",
+      "checks": {
+        "doi_handle_resolves": true,
+        "crossref_http": true,
+        "title_matches": true,
+        "not_retracted": true
+      },
+      "status": "verified",
+      "api_title": "12 Mean residual life: Theory and applications",
+      "title_overlap": 1.0,
+      "api_year": "1988",
+      "api_container": "Handbook of Statistics",
+      "api_volume": "",
+      "api_page": "215-224",
+      "api_author_families": [
+        "Guess",
+        "Proschan"
+      ]
+    },
+    {
+      "key": "arm2020cortexm4trm",
+      "title": "Arm Cortex-M4 Processor Technical Reference Manual",
+      "year": "2020",
+      "doi": "",
+      "url": "https://developer.arm.com/documentation/100166/latest/",
+      "checks": {
+        "url_http_200": true
+      },
+      "status": "verified",
+      "api_title": "Arm Cortex-M4 Processor Technical Reference Manual Revision r0p1"
+    }
+  ]
+}
