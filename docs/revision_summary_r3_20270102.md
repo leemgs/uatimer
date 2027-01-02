@@ -1,6 +1,6 @@
 # UATimer r3 — Novelty 대폭 강화 요약 (Before vs After) · 2027-01-02
 
-- **대상**: `leemgs/uatimer` (`origin/main` = `3a6aad0e1dfb4698c98c4feca2b435ffe672d1e4`; r3 본체 `5386b94` + JSON 산출물 `3a6aad0`, 기반 `d9fa610`/`b3a89e9`)
+- **대상**: `leemgs/uatimer` (`origin/main` — r3 본체 `5386b94`, JSON 산출물 `3a6aad0`, r3 요약 문서 커밋 포함; 기반 `d9fa610`/`b3a89e9`)
 - **타겟 저널**: Elsevier *Microprocessors and Microsystems* (MICPRO, ISSN 0141-9331, EiC Eugenio Villar), **Subscription(₩0)** — JSA Desk Reject(`JSA-D-27-00011`: scope 적합, novelty 부족) 및 IoT-J Desk Reject(`IoT-81582-2026`) 이후
 - **원고**: `uatimer_micpro_manuscript_r3_20270102.pdf` — 56쪽 elsarticle preprint, 585,157 B, SHA-256 `fa57b615725d574ca0aab7b8b5c917b515563ad44752852a270799971a0485bb`; 초록 239단어, 키워드 5, Highlights 5불릿(72/71/72/70/72자), 참고문헌 33, overfull 0, undefined 0, `Samsung`/`gmail` 0.
 
@@ -98,7 +98,7 @@ r2(=JSA 투고본)는 "264 B 타이머 정책 + 모델 시뮬레이션 + 정적 
 - **모델링 회계 미세 불일치 명시**: Eq. (1) $T_{be}$는 Eq. (7)의 $b$와 $P_s\tau_{tr}/q$만큼 다름(web −14.4 ms, sensing −0.07 ms, AR/VR +54 ms, ESP32 +30 ms). 정리는 $b$, 시뮬레이터 표는 Eq. (1) $T_{be}$ 관행을 유지하며 원고 §4에 명시.
 - **미완**: 논문이 제안한 결합 정책(모드 구조 + sliding-window 추정기)은 future work; 이론의 기계 검증은 유한 샘플 반증탐색이며 모든 수열에 대한 형식 증명기(Coq/Lean 등)는 아님.
 
-## 8. 산출물 (저장소 `origin/main` = 3a6aad0)
+## 8. 산출물 (저장소 `origin/main`, r3 반영)
 
 - 원고: `paper/main.tex`, `paper/main.pdf`, `paper/table_*.tex`, `paper/references.bib`
 - MICPRO 패키징: `paper/cover_letter_micpro.md`, `paper/highlights_micpro.txt`, `paper/SUBMISSION_METADATA_micpro.md`
