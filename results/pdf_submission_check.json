@@ -1,6 +1,6 @@
 {
-  "pages": 37,
-  "abstract_words": 199,
+  "pages": 40,
+  "abstract_words": 198,
   "keywords": 3,
   "keyword_list": [
     "dynamic power management",
@@ -9,13 +9,13 @@
   ],
   "highlight_bullets": 5,
   "highlight_lengths": [
-    79,
+    74,
     72,
-    71,
-    77,
-    70
+    73,
+    73,
+    75
   ],
-  "highlight_max_len": 79,
+  "highlight_max_len": 75,
   "samsung_in_pdf": 0,
   "gmail_in_pdf": 0,
   "sungkyunkwan_in_pdf": 1,

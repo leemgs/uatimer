@@ -1,0 +1,11 @@
+unit,opt,text,rodata,data,bss,total_alloc
+uatimer.c,-Os,1080,128,0,0,1208
+rtos_port.c,-Os,476,0,0,0,476
+firmware_elf,-Os,9048,0,8,532,9588
+uatimer.c,-O2,1220,128,0,0,1348
+rtos_port.c,-O2,500,0,0,0,500
+firmware_elf,-O2,10496,0,8,536,11040
+uatimer.c,-O3,2176,128,0,0,2304
+rtos_port.c,-O3,532,0,0,0,532
+uatimer.c,-Oz,1080,128,0,0,1208
+rtos_port.c,-Oz,476,0,0,0,476

@@ -13,5 +13,15 @@
     "record_url": "https://zenodo.org/records/25089841",
     "license": "CC BY 4.0",
     "archive_sha256": "3e2e87b936a9082478875628bd4d5427b21dfe74b3e6f1b94d4e3a67440ccc79"
+  },
+  "nrf9151_coap_block1": {
+    "dataset": "Energy Measurements of Three Edge-to-Gateway Submission Strategies for Livestock IoT (Campaign 3: CoAP Block1 size and JSON/binary encoding, 6 sweeps)",
+    "creators": "R. Neves, J. M. Q. R. Sarmento, F. B. N. dos Santos",
+    "doi": "10.5281/zenodo.24407093",
+    "record_url": "https://zenodo.org/records/24407093",
+    "license": "CC BY 4.0",
+    "archive": "CoAP_Block1_Size_and_Encoding_6_Sweeps.zip",
+    "archive_sha256": "e31ff70db69c21e3bac9a40813eae6a5e9d620e3fcfe2cd9ecf5123368f538a9",
+    "method_note": "Experimental_Methodology_V2.pdf in the same record"
   }
 }

@@ -1,0 +1,59 @@
+# MEASURED inter-transfer idle gaps of an nRF9151 LTE-M node
+# Zenodo 24407093 (doi:10.5281/zenodo.24407093), CC BY 4.0; archive CoAP_Block1_Size_and_Encoding_6_Sweeps.zip
+# Nordic PPK II, whole-device current at 4.0 V, 1 ms samples; 6 sweeps x 9 gaps = 54 gaps
+# gap = D0 application-window fall -> next D0 rise (measured, ms)
+# context label 1: balanced (background telemetry upload)
+7427 1
+37348 1
+9139 1
+37494 1
+7343 1
+37346 1
+7420 1
+94106 1
+11467 1
+18162 1
+38877 1
+7905 1
+37496 1
+7391 1
+37499 1
+8949 1
+37344 1
+7591 1
+22291 1
+37763 1
+9701 1
+37355 1
+7239 1
+37340 1
+7597 1
+38809 1
+7310 1
+10303 1
+37414 1
+7657 1
+68383 1
+7464 1
+68783 1
+38462 1
+37341 1
+7336 1
+7666 1
+37424 1
+38303 1
+37509 1
+8385 1
+37578 1
+7423 1
+82091 1
+36901 1
+8866 1
+38558 1
+8847 1
+38608 1
+8362 1
+38787 1
+8884 1
+38589 1
+8717 1

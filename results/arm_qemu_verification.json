@@ -1,0 +1,223 @@
+{
+  "tools": {
+    "arm-none-eabi-gcc": "arm-none-eabi-gcc (15:14.2.rel1-1) 14.2.1 20241119",
+    "arm-none-eabi-size": "Copyright (C) 2025 Free Software Foundation, Inc.",
+    "qemu-system-arm": "QEMU emulator version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+    "host_cc": "ziglang cc (clang) -std=c11 -ffp-contract=off"
+  },
+  "target": {
+    "machine": "QEMU MPS2-AN386 (AN386 FPGA image)",
+    "cpu": "cortex-m4 (ARMv7E-M, FPv4-SP)",
+    "float_abi": "soft-float double via libgcc (no double-precision FPU on Cortex-M4)",
+    "linking": "-nostdlib -lgcc, linker_mps2_an386.ld (SSRAM at 0x00000000)"
+  },
+  "execution_equivalence": {
+    "-Os": {
+      "bit_exact_vs_host": true,
+      "lines": 405,
+      "mismatched_lines": 0,
+      "digest": "DIGEST 48bb5ab4179ec6d7",
+      "host_digest": "DIGEST 48bb5ab4179ec6d7",
+      "steps": 400,
+      "modes": {
+        "0": 100,
+        "1": 100,
+        "2": 100,
+        "3": 100
+      },
+      "steps_teff_zero_amortized": 22,
+      "steps_suspended": 193,
+      "steps_vetoed_by_radio_tail": 111,
+      "policy_stack_watermark_bytes": 116,
+      "firmware_stack_watermark_bytes": 1060
+    },
+    "-O2": {
+      "bit_exact_vs_host": true,
+      "lines": 405,
+      "mismatched_lines": 0,
+      "digest": "DIGEST 48bb5ab4179ec6d7",
+      "host_digest": "DIGEST 48bb5ab4179ec6d7",
+      "steps": 400,
+      "modes": {
+        "0": 100,
+        "1": 100,
+        "2": 100,
+        "3": 100
+      },
+      "steps_teff_zero_amortized": 22,
+      "steps_suspended": 193,
+      "steps_vetoed_by_radio_tail": 111,
+      "policy_stack_watermark_bytes": 116,
+      "firmware_stack_watermark_bytes": 1060
+    },
+    "host_Os_equals_host_O2": true
+  },
+  "stack": {
+    "static_chain_bounds_bytes": {
+      "-Os": {
+        "ua_on_event_path": 120,
+        "ua_set_mode_path": 80,
+        "ua_on_expiry_path": 16,
+        "ua_rtos_idle_step_path": 56,
+        "ua_init_path": 80,
+        "frames": {
+          "ua_config_default": 20,
+          "ua_mode_scale": 16,
+          "ua_effective_threshold": 56,
+          "ua_rearm": 24,
+          "ua_init": 24,
+          "ua_on_event": 40,
+          "ua_set_mode": 0,
+          "ua_on_expiry": 16,
+          "hook_arm": 0,
+          "hook_cancel": 0,
+          "hook_suspend": 0,
+          "ua_tail_adjusted_t_be": 40,
+          "ua_apply_radio_tail": 40,
+          "ua_rtos_idle_step": 40
+        }
+      },
+      "-O2": {
+        "ua_on_event_path": 128,
+        "ua_set_mode_path": 80,
+        "ua_on_expiry_path": 16,
+        "ua_rtos_idle_step_path": 56,
+        "ua_init_path": 80,
+        "frames": {
+          "ua_config_default": 36,
+          "ua_mode_scale": 16,
+          "ua_effective_threshold": 56,
+          "ua_rearm": 24,
+          "ua_init": 24,
+          "ua_on_event": 48,
+          "ua_set_mode": 0,
+          "ua_on_expiry": 16,
+          "hook_arm": 0,
+          "hook_cancel": 0,
+          "hook_suspend": 0,
+          "ua_tail_adjusted_t_be": 40,
+          "ua_apply_radio_tail": 32,
+          "ua_rtos_idle_step": 40
+        }
+      }
+    },
+    "libgcc_helper_stack_bytes": {
+      "__aeabi_drsub": 0,
+      "__aeabi_dsub": 0,
+      "__aeabi_ui2d": 12,
+      "__aeabi_i2d": 12,
+      "__aeabi_f2d": 12,
+      "__aeabi_ul2d": 12,
+      "__aeabi_l2d": 12,
+      "__aeabi_dmul": 16,
+      "__aeabi_ddiv": 16,
+      "__aeabi_cdrcmple": 0,
+      "__aeabi_cdcmpeq": 8,
+      "__aeabi_dcmpeq": 0,
+      "__aeabi_dcmplt": 0,
+      "__aeabi_dcmple": 0,
+      "__aeabi_dcmpge": 0,
+      "__aeabi_dcmpgt": 0,
+      "__aeabi_uldivmod": 0,
+      "__aeabi_d2lz": 16,
+      "__aeabi_d2ulz": 16,
+      "__aeabi_idiv0": 0,
+      "__aeabi_d2uiz": 0
+    },
+    "max_libgcc_helper_stack_bytes": 16,
+    "note": "static bounds are the sum of -fstack-usage frames along each entry path (upper bound; libgcc soft-float helpers not included in the sum, their own frames are listed separately); runtime watermark is measured on the emulated Cortex-M4 by painting 2048 B below the workload frame"
+  },
+  "memmap": [
+    {
+      "unit": "uatimer.c",
+      "opt": "-Os",
+      "text": 1080,
+      "rodata": 128,
+      "data": 0,
+      "bss": 0,
+      "total_alloc": 1208
+    },
+    {
+      "unit": "rtos_port.c",
+      "opt": "-Os",
+      "text": 476,
+      "rodata": 0,
+      "data": 0,
+      "bss": 0,
+      "total_alloc": 476
+    },
+    {
+      "unit": "firmware_elf",
+      "opt": "-Os",
+      "text": 9048,
+      "rodata": 0,
+      "data": 8,
+      "bss": 532,
+      "total_alloc": 9588
+    },
+    {
+      "unit": "uatimer.c",
+      "opt": "-O2",
+      "text": 1220,
+      "rodata": 128,
+      "data": 0,
+      "bss": 0,
+      "total_alloc": 1348
+    },
+    {
+      "unit": "rtos_port.c",
+      "opt": "-O2",
+      "text": 500,
+      "rodata": 0,
+      "data": 0,
+      "bss": 0,
+      "total_alloc": 500
+    },
+    {
+      "unit": "firmware_elf",
+      "opt": "-O2",
+      "text": 10496,
+      "rodata": 0,
+      "data": 8,
+      "bss": 536,
+      "total_alloc": 11040
+    },
+    {
+      "unit": "uatimer.c",
+      "opt": "-O3",
+      "text": 2176,
+      "rodata": 128,
+      "data": 0,
+      "bss": 0,
+      "total_alloc": 2304
+    },
+    {
+      "unit": "rtos_port.c",
+      "opt": "-O3",
+      "text": 532,
+      "rodata": 0,
+      "data": 0,
+      "bss": 0,
+      "total_alloc": 532
+    },
+    {
+      "unit": "uatimer.c",
+      "opt": "-Oz",
+      "text": 1080,
+      "rodata": 128,
+      "data": 0,
+      "bss": 0,
+      "total_alloc": 1208
+    },
+    {
+      "unit": "rtos_port.c",
+      "opt": "-Oz",
+      "text": 476,
+      "rodata": 0,
+      "data": 0,
+      "bss": 0,
+      "total_alloc": 476
+    }
+  ],
+  "scope": "arm-none-eabi-gcc 14.2.1 cross-compiled objects and bare-metal image; functional execution on the QEMU Cortex-M4 machine (instruction-set emulation, not a physical MCU); stack high-water measured on emulated SRAM; no QEMU cycle count, timing or power is claimed"
+}

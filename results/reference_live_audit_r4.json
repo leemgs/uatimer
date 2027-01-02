@@ -1,6 +1,6 @@
 {
-  "generated_at": "2027-01-02T08:53:34.309258+00:00",
-  "bib_entries": 35,
+  "generated_at": "2027-01-02T10:02:14.924728+00:00",
+  "bib_entries": 36,
   "verified": 35,
   "check": 0,
   "references": [
@@ -796,40 +796,37 @@
       "api_types": "Dataset"
     },
     {
-      "key": "guess1988meanresiduallife",
-      "title": "Mean residual life: Theory and applications",
-      "year": "1988",
-      "doi": "10.1016/S0169-7161(88)07014-2",
+      "key": "barlow1965reliability",
+      "title": "Mathematical Theory of Reliability",
+      "year": "1965",
+      "doi": "",
       "url": "",
-      "checks": {
-        "doi_handle_resolves": true,
-        "crossref_http": true,
-        "title_matches": true,
-        "not_retracted": true
-      },
-      "status": "verified",
-      "api_title": "12 Mean residual life: Theory and applications",
-      "title_overlap": 1.0,
-      "api_year": "1988",
-      "api_container": "Handbook of Statistics",
-      "api_volume": "",
-      "api_page": "215-224",
-      "api_author_families": [
-        "Guess",
-        "Proschan"
-      ]
+      "checks": {},
+      "status": "unverified"
     },
     {
-      "key": "arm2020cortexm4trm",
-      "title": "Arm Cortex-M4 Processor Technical Reference Manual",
-      "year": "2020",
+      "key": "armv7m",
+      "title": "ARMv7-M Architecture Reference Manual",
+      "year": "2025",
       "doi": "",
-      "url": "https://developer.arm.com/documentation/100166/latest/",
+      "url": "https://developer.arm.com/documentation/ddi0403/latest/",
       "checks": {
         "url_http_200": true
       },
       "status": "verified",
-      "api_title": "Arm Cortex-M4 Processor Technical Reference Manual Revision r0p1"
+      "api_title": "ARMv7-M Architecture Reference Manual"
+    },
+    {
+      "key": "zephyropm",
+      "title": "Power Management --- Zephyr Project documentation",
+      "year": "2027",
+      "doi": "",
+      "url": "https://docs.zephyrproject.org/latest/services/pm/index.html",
+      "checks": {
+        "url_http_200": true
+      },
+      "status": "verified",
+      "api_title": "Power Management &mdash; Zephyr Project Documentation"
     }
   ]
 }

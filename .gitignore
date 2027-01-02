@@ -35,6 +35,10 @@ results/*
 !results/linux_os_testbed.csv
 !results/battery_projection.csv
 !results/waveform_replay_esp32.csv
+!results/waveform_replay_nrf9151.csv
+!results/pnr_timing.csv
+!results/arm_memmap.csv
+!results/arm_stack_usage.csv
 !results/*.json
 notebooks/.ipynb_checkpoints/
 notebooks/uatimer_out/

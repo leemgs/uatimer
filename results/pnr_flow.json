@@ -1,0 +1,302 @@
+{
+  "tools": {
+    "yosys": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)",
+    "nextpnr-ice40": "\"nextpnr-ice40\" -- Next Generation Place and Route (Version 0.7-1+b2)",
+    "icepack/icetime": "fpga-icestorm 0~20250207git7fbf8c0+dfsg1-1 (Debian icepack + icetime)"
+  },
+  "scope": "open-source synthesis (yosys synth_ice40), place-and-route (nextpnr-ice40) and static timing (nextpnr STA + icetime) on the iCE40 HX8K CT256 timing model; block-level implementation without board I/O constraints; no silicon measurement, no power measurement; UP5K packing utilisation reported separately",
+  "device": {
+    "family": "iCE40",
+    "pnr_device": "hx8k",
+    "pnr_package": "ct256",
+    "reason_not_up5k": "UP5K die has 96 SB_IO sites; the core exposes 135 interface bits so it cannot be pin-placed on UP5K. Packed logic would use the reported LC count."
+  },
+  "synthesis_ice40": {
+    "cells": {
+      "SB_CARRY": 417,
+      "SB_DFFER": 487,
+      "SB_DFFES": 14,
+      "SB_DFFR": 3,
+      "SB_LUT4": 920
+    },
+    "SB_LUT4": 920,
+    "FF": 504,
+    "SB_CARRY": 417,
+    "up5k_lut4_utilisation_pct": 17.42,
+    "up5k_ff_utilisation_pct": 9.55
+  },
+  "synthesis_generic": {
+    "cells": {
+      "$_ANDNOT_": 970,
+      "$_AND_": 149,
+      "$_DFFE_PN0P_": 484,
+      "$_DFFE_PN1P_": 14,
+      "$_DFF_PN0_": 3,
+      "$_MUX_": 118,
+      "$_NAND_": 141,
+      "$_NOR_": 337,
+      "$_NOT_": 95,
+      "$_ORNOT_": 210,
+      "$_OR_": 478,
+      "$_XNOR_": 192,
+      "$_XOR_": 332
+    },
+    "combinational": 3022,
+    "FF": 501
+  },
+  "synthesis_cmos2": {
+    "cells": {
+      "$_DFFE_PN0P_": 484,
+      "$_DFFE_PN1P_": 14,
+      "$_DFF_PN0_": 3,
+      "$_NAND_": 1836,
+      "$_NOR_": 1467,
+      "$_NOT_": 699
+    },
+    "two_input_gates": 4002,
+    "FF": 501,
+    "note": "ABC mapping to NAND2/NOR2/INV (`abc -g cmos2`); each two-input gate and each inverter counted as 1 GE, FFs listed separately; a technology-independent reference, not silicon area"
+  },
+  "up5k_pack": {
+    "lc_used": 1267,
+    "lc_available": 5280,
+    "sb_io_required": 135,
+    "sb_io_available": 96,
+    "note": "UP5K die has 96 SB_IO sites; the core exposes 135 interface bits so it cannot be pin-placed on UP5K. Packed logic would use the reported LC count."
+  },
+  "pnr": {
+    "frequency_target_mhz": 16.0,
+    "seeds": [
+      {
+        "seed": 1,
+        "fmax_mhz": 38.55,
+        "critical_path_ns": 25.943,
+        "levels": 189,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "dl_c_SB_LUT4_O_10_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1267,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s1.asc",
+        "report": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s1.report.json",
+        "log": "/workspace/repos/uatimer/tools/../build/pnr/nextpnr_s1.log"
+      },
+      {
+        "seed": 2,
+        "fmax_mhz": 40.15,
+        "critical_path_ns": 24.906,
+        "levels": 187,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "dl_c_SB_LUT4_O_10_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1267,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s2.asc",
+        "report": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s2.report.json",
+        "log": "/workspace/repos/uatimer/tools/../build/pnr/nextpnr_s2.log"
+      },
+      {
+        "seed": 3,
+        "fmax_mhz": 40.45,
+        "critical_path_ns": 24.724,
+        "levels": 189,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "dl_c_SB_LUT4_O_10_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1267,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s3.asc",
+        "report": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s3.report.json",
+        "log": "/workspace/repos/uatimer/tools/../build/pnr/nextpnr_s3.log"
+      },
+      {
+        "seed": 4,
+        "fmax_mhz": 40.46,
+        "critical_path_ns": 24.717,
+        "levels": 189,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "dl_c_SB_LUT4_O_10_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1267,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s4.asc",
+        "report": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s4.report.json",
+        "log": "/workspace/repos/uatimer/tools/../build/pnr/nextpnr_s4.log"
+      },
+      {
+        "seed": 5,
+        "fmax_mhz": 39.95,
+        "critical_path_ns": 25.032,
+        "levels": 189,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "dl_c_SB_LUT4_O_10_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1267,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s5.asc",
+        "report": "/workspace/repos/uatimer/tools/../build/pnr/core_hx8k_ct256_s5.report.json",
+        "log": "/workspace/repos/uatimer/tools/../build/pnr/nextpnr_s5.log"
+      }
+    ],
+    "fmax_mhz_min": 38.55,
+    "fmax_mhz_max": 40.46,
+    "fmax_mhz_mean": 39.91,
+    "critical_path_ns_min": 24.717,
+    "critical_path_ns_max": 25.943,
+    "best_seed": 4,
+    "worst_seed": 1
+  },
+  "bitstream": {
+    "file": "core_hx8k_ct256.bin",
+    "bytes": 135100,
+    "sha256": "3ca5bee84adcc8d0d098d9bcb3ce6e411e8a62c0d4d80f5af0aeb847b095ec01"
+  },
+  "icetime": {
+    "total_path_delay_ns": 24.85,
+    "fmax_mhz": 40.24,
+    "logic_levels": 94,
+    "flags": "-d hx8k -P ct256 -m (max_span_hack conservative)"
+  },
+  "event_latency": {
+    "cycles_per_event": 79,
+    "cycles_mode_set": 22,
+    "arrival_time": {
+      "16": {
+        "event_us": 4.938,
+        "mode_set_us": 1.375,
+        "timing_closed_at_fmax": true
+      },
+      "24": {
+        "event_us": 3.292,
+        "mode_set_us": 0.917,
+        "timing_closed_at_fmax": true
+      },
+      "48": {
+        "event_us": 1.646,
+        "mode_set_us": 0.458,
+        "timing_closed_at_fmax": false
+      }
+    },
+    "note": "timing closes at Fmax 38.55 MHz: 16 and 24 MHz lie inside the closed-timing envelope; 48 MHz does not (the nominal 48 MHz cycle count is listed only to document the gap; the core would need pipelining)"
+  }
+}

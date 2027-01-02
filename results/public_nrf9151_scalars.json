@@ -1,0 +1,160 @@
+{
+  "source": "Zenodo 24407093 (doi:10.5281/zenodo.24407093), CC BY 4.0; archive CoAP_Block1_Size_and_Encoding_6_Sweeps.zip; nRF9151 Thingy:91 X whole-device current at 4.0 V, Nordic PPK II, 1 ms samples",
+  "record_url": "https://zenodo.org/records/24407093",
+  "archive_sha256": "e31ff70db69c21e3bac9a40813eae6a5e9d620e3fcfe2cd9ecf5123368f538a9",
+  "v_nom_v": 4.0,
+  "sweeps": 6,
+  "transfers": 60,
+  "gaps": 54,
+  "samples_total": 2001521,
+  "sample_period_ms": 1,
+  "sweep_details": [
+    {
+      "sweep": 1,
+      "samples": 335836,
+      "duration_ms": 335836,
+      "n_transfers": 10,
+      "transfer_durations_ms": [
+        11398,
+        9133,
+        7022,
+        5864,
+        4738,
+        4496,
+        3782,
+        4417,
+        4649,
+        3908
+      ]
+    },
+    {
+      "sweep": 2,
+      "samples": 301316,
+      "duration_ms": 301316,
+      "n_transfers": 10,
+      "transfer_durations_ms": [
+        15376,
+        9963,
+        10301,
+        6647,
+        5894,
+        5807,
+        4807,
+        4387,
+        3929,
+        3891
+      ]
+    },
+    {
+      "sweep": 3,
+      "samples": 321756,
+      "duration_ms": 321756,
+      "n_transfers": 10,
+      "transfer_durations_ms": [
+        12299,
+        22435,
+        9853,
+        14128,
+        6118,
+        5772,
+        4795,
+        3975,
+        4165,
+        3932
+      ]
+    },
+    {
+      "sweep": 4,
+      "samples": 361970,
+      "duration_ms": 361970,
+      "n_transfers": 10,
+      "transfer_durations_ms": [
+        10939,
+        9216,
+        6994,
+        5940,
+        4774,
+        4500,
+        4181,
+        3457,
+        3866,
+        3223
+      ]
+    },
+    {
+      "sweep": 5,
+      "samples": 374206,
+      "duration_ms": 374206,
+      "n_transfers": 10,
+      "transfer_durations_ms": [
+        11454,
+        8819,
+        7136,
+        6093,
+        5057,
+        4741,
+        3778,
+        4652,
+        4200,
+        3602
+      ]
+    },
+    {
+      "sweep": 6,
+      "samples": 306437,
+      "duration_ms": 306437,
+      "n_transfers": 10,
+      "transfer_durations_ms": [
+        16294,
+        12094,
+        10667,
+        8249,
+        5400,
+        5402,
+        4736,
+        4666,
+        4188,
+        3731
+      ]
+    }
+  ],
+  "P_awake_mW_measured": 146.8609,
+  "P_awake_window_mean_mW_measured": 113.9242,
+  "P_awake_d2_comm_mW_measured": 152.3641,
+  "I_d2_comm_uA_median": 38091.0,
+  "I_d0_outside_d2_uA_median": 2995.3,
+  "d2_comm_share_of_d0_pct": 59.8,
+  "P_sleep_mW_measured": 2.9214,
+  "I_plateau_uA_median": 36715.2,
+  "I_plateau_uA_mean": 28481.0,
+  "I_gap_idle_uA_median": 730.4,
+  "I_gap_uA_mean": 9414.0,
+  "P_gap_mean_mW_measured": 37.656,
+  "E_tr_mJ_mean": 1.4767,
+  "E_tr_mJ_median": 0.8322,
+  "E_tr_mJ_max": 5.0662,
+  "tau_tr_ms_max": 3.0,
+  "tau_tr_ms_median": 0.0,
+  "t_be_ms": 11,
+  "t_be_raw_ms": 10.198,
+  "gap_ms": {
+    "min": 7239,
+    "median": 29596.0,
+    "mean": 26488.0,
+    "max": 94106
+  },
+  "gap_energy_measured_total_mJ": 53861.5,
+  "gaps_with_median_above_5mA": 4,
+  "gap_energy_in_awake_gaps_mJ": 23106.9,
+  "active_window_energy_measured_total_mJ": 46700.9,
+  "total_measured_energy_mJ": 100562.4,
+  "label": "whole-device supply current including the Thingy:91 X board (not modem-only); P_awake is the measured median current of the 60 D0 application windows; P_sleep is the measured median current of the 54 inter-transfer gaps (RRC-idle floor); some gaps contain measured connected-state activity, so the mean gap power and the measured gap energy are higher than P_sleep and are integrated as measured",
+  "trace_file": "traces/public/nrf9151_coap_block1.trace",
+  "context_mode": 1,
+  "context_label": "balanced (1): background telemetry upload without an interactive latency requirement",
+  "sha256_trace": "9f335ec0aeab6478a7438235c86d1429e5197185595f39d5302a7637743a6f8c",
+  "npz": "/workspace/tmp/uatimer-r5/nrf9151_sweeps.npz",
+  "npz_sha256": "2457c3d37b7195bc6cd845800a5428ba466c964e382adc035f581d2132ffca14",
+  "config_file": "config/sim_public_nrf9151.cfg",
+  "gaps_csv": "data/public_traces/nrf9151_coap_block1_gaps.csv"
+}

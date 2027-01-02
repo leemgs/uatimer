@@ -5,9 +5,9 @@ Manuscript: UATimer: competitive regime boundaries, memory-bounded regret and a
 Author: Geunsik Lim (Sungkyunkwan University, leemgs@g.skku.edu)
 
 Each bullet is at most 85 characters (including spaces); measured lengths:
-79, 72, 71, 77, 70.
-- Fixed-point RTL core: 920 LUT4, 504 flip-flops, 79 cycles/event, bit-exact twin
+74, 72, 73, 73, 75.
+- Fixed-point RTL: 920 LUT4, 504 FF, 38.55-40.46 MHz timing, 79 cycles/event
 - C core: 264 B state, 269 Cortex-M4 instructions, 1,256 B flash, no loops
-- Break-even timeout is the optimal deterministic policy, ratio 2-P_s/P_i
-- Inverse-hazard regime boundary; m-bit regret bound E_tr/(128*4^m) mJ/interval
-- ESP32 10 ms waveform replay; public traces 0.3-3.1% above oracle bound
+- C core runs bit-identically on emulated Cortex-M4 (116 B stack watermark)
+- Break-even timeout optimal (2-P_s/P_i); m-bit regret floor E_tr/(128*4^m)
+- Measured ESP32 and LTE-M waveforms replayed; balanced label 198% over bound
