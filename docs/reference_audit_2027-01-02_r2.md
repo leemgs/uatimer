@@ -1,5 +1,49 @@
 # Reference audit (live) — `leemgs/uatimer` JSA manuscript, r2 (2027-01-02)
 
+> **What this page gives you:** the r2 live audit of all **31 references** (2027-01-02) — every DOI resolves, 0 hallucinated, 0 retracted, 2 references added ([30] SIGCOMM'21, [31] Zenodo dataset), and a sentence-by-sentence check that each citation says what the cited work reports (4 wording fixes).
+
+## At a glance
+
+| Item | Value | Source |
+|---|---:|---|
+| References checked | **31** (r1: 29) | Audit summary |
+| Crossref DOIs verified field by field | 26 | Audit summary |
+| DataCite / Zenodo DOI | 1 | Audit summary |
+| Non-DOI official URLs, HTTP 200 | 4 | Audit summary |
+| doi.org handles resolving | **27 / 27** ✅ | Method |
+| Nonexistent · retracted · unresolved · duplicates | **0 · 0 · 0 · 0** ✅ | Audit summary |
+| References added | **2** — [30] `narayanan2021variegated`, [31] `neves2026livestock` | Audit summary |
+| Bibliographic field corrections | 0 | Audit summary |
+| Citation sites checked for claim alignment | 28 sites · 31 keys → **4 wording fixes** | Method · Claim alignment |
+
+```mermaid
+pie showData
+  title "31 references by verification route"
+  "Crossref DOI" : 26
+  "DataCite or Zenodo DOI" : 1
+  "Official URL, HTTP 200" : 4
+```
+
+### What changed from r1 to r2
+
+```mermaid
+flowchart TD
+  R1["r1: 29 references<br/>all re-verified, 0 field changes"] --> R2["r2: 31 references"]
+  N1["+ [30] SIGCOMM'21 5G power study<br/>prose-only before"] --> R2
+  N2["+ [31] Zenodo dataset 24407093<br/>prose-only before"] --> R2
+  R2 --> CA["Claim alignment · 4 fixes"]
+  CA --> W1["§1 ELITE is routing,<br/>not duty cycling"]
+  CA --> W2["§1 'across deployments'<br/>→ 'varies with usage'"]
+  CA --> W3["§1 IoT survey moved<br/>to §2.2 context sources"]
+  CA --> W4["§7.3 real citations +<br/>not like-for-like caveat"]
+```
+
+> [!TIP]
+> Printed numbers follow first-citation order, so moving `lin2017survey` shifted the preliminary letter from [23] to [22] — the manuscript always uses `\cite{…}`, never a hard-coded number.
+
+---
+
+
 Live audit of all **31** references of the Journal of Systems Architecture manuscript
 (`paper/main.tex` bibliography via `paper/references.bib` + `elsarticle-num`; `paper/main.bbl` = 31 `\bibitem`s,
 numbered in first-citation order). Audited against live sources on **2027-01-02 (Asia/Seoul)**.
@@ -44,6 +88,8 @@ numbered in first-citation order). Audited against live sources on **2027-01-02 
 
 ## Complete verification table (all 31 references; "printed #" = number in the PDF)
 
+<details><summary>Show all 31 rows (printed number, title, identifier, live verification, status)</summary>
+
 | Printed # | Key | Title (bib) | Identifier | Live verification 2027-01-02 | Status |
 |---|---|---|---|---|---|
 | 1 | `benini2000survey` | A survey of design techniques for system-level dynamic power management | `10.1109/92.845896` | Crossref: title overlap 1.00, 2000, 3 authors, IEEE Transactions on Very Large Scale Integration (VLSI) Systems 8(3) 299-316; doi.org handle 1; OpenAlex retracted=False | Verified |
@@ -77,6 +123,8 @@ numbered in first-citation order). Audited against live sources on **2027-01-02 
 | 29 | `saha2022tinyml` | Machine learning for microcontroller-class hardware: A review | `10.1109/JSEN.2022.3210773` | Crossref: title overlap 1.00, 2022, 3 authors, IEEE Sensors Journal 22(22) 21362-21390; doi.org handle 1; OpenAlex retracted=False | Verified |
 | 30 | `narayanan2021variegated` | A variegated look at 5G in the wild: Performance, power, and QoE implications | `10.1145/3452296.3472923` | Crossref: title overlap 0.62 (Crossref stores the shortened title 'A variegated look at 5G in the wild'; the full title is printed on the paper and the ACM DL page), 2021, 12 authors, Proc. ACM SIGCOMM 2021, pp. 610-625; doi.org handle 1; OpenAlex retracted=False; artifact repo github.com/SIGCOMM21-5G/artifact HTTP 200 (pinned commit 35aaf2857550c7f4c736fe9b01e894253a777e4e) | Verified |
 | 31 | `neves2026livestock` | Energy measurements of three edge-to-gateway submission strategies for livestock IoT | `10.5281/zenodo.24407093` | DataCite + Zenodo API: dataset, publisher Zenodo, published 2026-11-20, creators R. Neves, J. M. Q. R. Sarmento, F. B. N. dos Santos (INESC TEC); record https://zenodo.org/records/24407093 HTTP 200; doi.org handle 1 | Verified |
+
+</details>
 
 ## Claim alignment (every citation sentence checked)
 

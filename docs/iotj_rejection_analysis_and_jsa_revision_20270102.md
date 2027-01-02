@@ -1,5 +1,55 @@
 # IEEE IoT-J desk-reject analysis → Elsevier JSA major revision
 
+> **What this page gives you:** why the IEEE IoT-J submission `IoT-81582-2026` was desk-rejected, how each of the three decision-letter sentences was answered in the Elsevier *JSA* retarget (2027-01-02), which new **modeled** results were added, and what is still open.
+
+## At a glance
+
+| Item | Value | Source (this page) |
+|---|---|---|
+| Decision | ❌ Desk reject · 2027-01-02 00:14 KST | header |
+| Retarget | Elsevier *Journal of Systems Architecture* · subscription route (₩0 APC, to be confirmed at submission) | header |
+| Decision-letter sentences answered | **3 / 3** ✅ | §1 |
+| New modeled experiments | **5** (misspecification · wake latency · tail energy · 140 adversarial traces · 12-build compiler/static analysis) | §2 |
+| Still open | **3** — hardware power · radio/network capture · actual submission | §3 |
+| Manuscript (this revision) | 34 pages · abstract 242 words (≤250) · 6 keywords · 5 highlights · 29 references | §4 |
+| Tests | C 20/20 · Python 4/4 · hw_bench 16/16 · all verifiers pass | §1 row 2–3 |
+
+> [!IMPORTANT]
+> **Every energy/delay number here is a simulator output** over synthetic traces and modeled power profiles. The only measured values are host CPU/compiler footprint measurements and the Linux OS timer testbed (header, "Ethics rule").
+
+> [!NOTE]
+> This page is the **r1** JSA record. The later r2 pass ([`revision_summary_r2_20270102.md`](revision_summary_r2_20270102.md)) raised the manuscript to 38 pages, 240-word abstract and 31 references, and enlarged the campaign from 780 to 960 runs.
+
+### From desk reject to JSA revision
+
+```mermaid
+flowchart LR
+  S["IoT-J submission<br/>IoT-81582-2026"] --> D["Desk reject<br/>2027-01-02"]
+  D --> F1["1 Scope: device-level,<br/>not IoT/network"]
+  D --> F2["2 Synthetic workloads,<br/>no device power or radio"]
+  D --> F3["3 No application-level<br/>contribution"]
+  F1 --> C1["Reposition as embedded<br/>system software · new title · 6 keywords"]
+  F2 --> C2["Label all numbers as modeled<br/>+ 4 robustness sweeps<br/>+ measurement protocol §7.4"]
+  F3 --> C3["Integration contract Table 2<br/>OS/RTOS mapping Table 3<br/>loop-free proof Table 10"]
+  C1 & C2 & C3 --> J["JSA manuscript r1<br/>34 pages · 29 refs"]
+```
+
+### Adversarial suite: where UATimer wins and where it loses (§2, 7 families × 20 seeds, modeled)
+
+| Trace family | Modeled outcome | Verdict |
+|---|---|---|
+| Burst / pause + jitter | −77.4 % | ✅ |
+| Period + violation | −99.90 %; oracle ≤ UATimer ≤ fixed $T_{be}$ on every seed | ✅ |
+| Latency stream, short constant | 0 suspends | ✅ |
+| Bimodal mixture | +5.0 % vs fixed $T_{be}$ | ❌ negative result |
+| Phase shift | −4.9 % vs baseline, +66.6 % vs fixed $T_{be}$ | ❌ negative result |
+| Very long idle | 78,111 mJ vs 19,636 mJ fixed $T_{be}$ (+297.8 %) | ❌ negative result |
+
+The negative cases are reported in the paper and explained (mean-tracking label on constant/shifted streams; $T_{max}$ larger than the typical idle gap).
+
+---
+
+
 - **Original submission:** *UATimer: A Break-Even-Bounded Adaptive Idle-Timeout Policy With a 264-Byte C Core for Mobile and IoT Devices*, IEEE Internet of Things Journal, manuscript ID **IoT-81582-2026**
 - **Decision:** **Desk Reject** (2027-01-02 00:14 KST), Associate Editor **Dr. Mohamed Abdalzaher**
 - **Retarget:** Elsevier *Journal of Systems Architecture: Embedded Software Design* (**JSA**), ISSN 1383-7621, SCIE Q1, IF 5.3; **subscription (traditional) route = ₩0 APC / no page charge** (guideline context supplied by the user at briefing; to be confirmed in Editorial Manager at submission)

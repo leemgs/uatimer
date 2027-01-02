@@ -1,5 +1,40 @@
 # Reference audit — `leemgs/uatimer` JSA submission (2027-01-02)
 
+> **What this page gives you:** the r1 live audit of the **29 references** after the JSA retarget (2027-01-02, `elsarticle-num`) — all 25 DOIs resolve with title overlap 1.0, 4 publisher URLs return HTTP 200, 0 retracted, and 3 brace-protection fixes.
+
+## At a glance
+
+| Item | Value | Source |
+|---|---:|---|
+| References checked | **29** | Audit summary |
+| DOI verified (Crossref + doi.org handle) | 25 · title overlap min/median **1.0 / 1.0** | Audit summary |
+| Official publisher page, HTTP 200 | 4 | Audit summary |
+| Nonexistent · retracted · unresolved | **0 · 0 · 0** ✅ | Audit summary |
+| Entries changed | **3** — `{De Micheli}` brace protection | Audit summary |
+| DOIs added or changed | 0 | Audit summary |
+| First-citation order = `\bibitem` order | ✅ 29 / 29 | Audit summary |
+
+> [!NOTE]
+> Superseded the same day by **r2** ([`reference_audit_2027-01-02_r2.md`](reference_audit_2027-01-02_r2.md)): 31 references (+2) and a claim-by-claim alignment check. The 2026-12-31 fixes ([`reference_audit_2026-12-31.md`](reference_audit_2026-12-31.md)) are carried unchanged.
+
+```mermaid
+pie showData
+  title "29 references by verification route"
+  "DOI, Crossref + doi.org" : 25
+  "Publisher URL, HTTP 200" : 4
+```
+
+### Where this audit sits
+
+```mermaid
+flowchart LR
+  A["2026-12-31<br/>IoT-J · 29 refs<br/>4 corrections"] --> B["2027-01-02 r1<br/>JSA · 29 refs<br/>3 brace fixes"] --> C["2027-01-02 r2<br/>JSA · 31 refs<br/>4 claim-wording fixes"]
+  style B stroke-width:3px
+```
+
+---
+
+
 Live audit of all 29 references of the Journal of Systems Architecture manuscript
 (`paper/main.tex` bibliography via `paper/references.bib` + `elsarticle-num`, BibTeX-generated `main.bbl`).
 Audited against live sources on 2027-01-02 (Asia/Seoul).
@@ -34,6 +69,8 @@ The 2026-12-31 audit (`docs/reference_audit_2026-12-31.md`) is the record of the
 
 ## Complete verification table (all 29 references)
 
+<details><summary>Show all 29 rows (title, identifier, live verification, status)</summary>
+
 | # | Key | Title (bib) | Identifier | Live verification 2027-01-02 | Status |
 |---|---|---|---|---|---|
 | 1 | `benini2000survey` | A survey of design techniques for system-level dynamic power management | 10.1109/92.845896 | Crossref: title overlap 1.0, year 2000, 3 authors; doi.org handle OK (responseCode 1) | Verified |
@@ -65,5 +102,7 @@ The 2026-12-31 audit (`docs/reference_audit_2026-12-31.md`) is the record of the
 | 27 | `kim2012diapause` | Personalized Diapause: Reducing radio energy consumption of smartphones by network-context aware dormancy predictions | https://www.usenix.org/conference/hotpower12/workshop-program/presentation/kim | official publisher URL HTTP 200 | Verified |
 | 28 | `sang2024qos` | QoS-aware power management via scheduling and governing co-optimization on mobile devices | 10.1109/TMC.2024.3438267 | Crossref: title overlap 1.0, year 2024, 6 authors; doi.org handle OK (responseCode 1) | Verified |
 | 29 | `saha2022tinyml` | Machine learning for microcontroller-class hardware: A review | 10.1109/JSEN.2022.3210773 | Crossref: title overlap 1.0, year 2022, 3 authors; doi.org handle OK (responseCode 1) | Verified |
+
+</details>
 
 No DOI, page number, author or venue was guessed; every field in `references.bib` matches the cited record.

@@ -1,5 +1,50 @@
 # Reference audit — `leemgs/uatimer` (2026-12-31)
 
+> **What this page gives you:** the live 100 % check of the **29 references** in the IoT-J version (8-page IEEEtran build) on 2026-12-31 — 0 nonexistent, 0 retracted, 4 entries corrected — plus the full per-reference table.
+
+## At a glance
+
+| Item | Value | Source |
+|---|---:|---|
+| References checked | **29** | Audit summary |
+| Verified by DOI (Crossref + OpenAlex + doi.org + publisher) | 25 | Audit summary |
+| Verified from official publisher page (no DOI) | 4 | Audit summary |
+| Nonexistent · retracted · unresolved | **0 · 0 · 0** ✅ | Audit summary |
+| Entries corrected | **4** (`references.bib` ×3, `main.tex` ×1) | Corrections table |
+| Build | 8 pages (limit 8) · 0 errors · 0 undefined · 0 overfull | Build verification |
+
+> [!NOTE]
+> This is the **IoT-J-era** record. After the desk reject the bibliography moved to `elsarticle-num` for JSA and was re-audited in [`reference_audit_2027-01-02.md`](reference_audit_2027-01-02.md) (r1, 29 refs) and [`reference_audit_2027-01-02_r2.md`](reference_audit_2027-01-02_r2.md) (r2, 31 refs).
+
+```mermaid
+pie showData
+  title "29 references by verification route"
+  "DOI: Crossref + OpenAlex + doi.org" : 25
+  "Official publisher page, no DOI" : 4
+```
+
+### The four corrections in one line each
+
+| # | Key | What was wrong | Fixed where |
+|---|---|---|---|
+| 1 | `qiu2001stochastic` | 2nd author "Q. Wu" → "Q. Qu" | `references.bib` |
+| 2 | `mohammadi2023rls2` | article number stored as issue number | `references.bib` |
+| 3 | `ruiz2026wakeup` | missing diacritics in three author names | `main.tex` + `references.bib` |
+| 4 | 4 non-DOI entries | official URLs added (kept out of `main.tex`: a 9th page) | `references.bib` |
+
+### How each reference was checked
+
+```mermaid
+flowchart LR
+  R["29 references"] --> Q{"Has DOI?"}
+  Q -- "25" --> CR["Crossref REST"] --> OA["OpenAlex<br/>is_retracted"] --> H["doi.org handle<br/>→ publisher page"]
+  Q -- "4" --> P["USENIX / kernel.org<br/>official page"]
+  H & P --> S["Citation ↔ bibliography sync<br/>first-cite order = bibitem order"]
+```
+
+---
+
+
 Live 100% audit of the 29 references in the IEEE Internet of Things Journal submission
 (`paper/main.tex`, manual `thebibliography`; `paper/references.bib`, metadata copy).
 Audited against live sources on 2026-12-31 (Asia/Seoul).
@@ -52,6 +97,8 @@ record) was left as the historical record; this file supersedes it for the 2026-
 
 ## Complete verification table (all 29 references)
 
+<details><summary>Show all 29 rows (title, venue, identifier, live verification, status)</summary>
+
 | # | Key | Reference (title, venue) | Identifier | Live verification | Status |
 |---|---|---|---|---|---|
 | 1 | `benini2000survey` | A survey of design techniques for system-level dynamic power management, IEEE TVLSI 8(3) 299–316, Jun. 2000 | 10.1109/92.845896 | Crossref works/10.1109/92.845896; OpenAlex W2136244995; doi.org → ieeexplore.ieee.org/document/845896/ | Verified, metadata matches, not retracted |
@@ -83,6 +130,8 @@ record) was left as the historical record; this file supersedes it for the 2026-
 | 27 | `kim2012diapause` | Personalized Diapause: Reducing radio energy consumption of smartphones by network-context aware dormancy predictions, Proc. HotPower 2012, Hollywood, CA, USA, Oct. 2012 | no DOI; USENIX page: https://www.usenix.org/conference/hotpower12/workshop-program/presentation/kim | USENIX HotPower '12 program page and paper PDF (Yeseong Kim, Jihong Kim, Seoul National University; Hollywood, CA, Oct. 2012) | Verified (publisher page) |
 | 28 | `sang2024qos` | QoS-aware power management via scheduling and governing co-optimization on mobile devices, IEEE Trans. Mobile Comput. 23(12) 13654–13669, Dec. 2024 | 10.1109/TMC.2024.3438267 | Crossref; OpenAlex W4401325834; doi.org → ieeexplore.ieee.org/document/10623412/ | Verified, not retracted |
 | 29 | `saha2022tinyml` | Machine learning for microcontroller-class hardware: A review, IEEE Sensors J. 22(22) 21362–21390, Nov. 2022 | 10.1109/JSEN.2022.3210773 | Crossref; OpenAlex W4309287541; doi.org → ieeexplore.ieee.org/document/9912325/ | Verified, not retracted |
+
+</details>
 
 ## Citation / bibliography consistency
 

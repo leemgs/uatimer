@@ -1,5 +1,64 @@
 # JSA r2 revision summary — `leemgs/uatimer` (2027-01-02)
 
+> **What this page gives you:** what the JSA **r2** revision (2027-01-02) changed in response to the $0 review — prior-publication delta table, honest browsing attribution, fairer LR / spin-down baselines, a $P_s$ sweep, eight traceability fixes, 31 live-verified references — and the full build/test/verifier results.
+
+## At a glance
+
+| Item | r1 → r2 | Source (this page) |
+|---|---|---|
+| Pages (elsarticle preprint) | 34 → **38** | header · §4 |
+| Abstract | 242 → **240** words (≤250) | header |
+| References | 29 → **31** | header · Part B |
+| Simulation campaign | 780 runs / 13 conditions → **960 runs / 16 conditions** | W3 |
+| Holm contrast family | 48 → **72** contrasts (12 pairs) | W3 · W5 #6 |
+| Review items addressed | [23]→[22] delta, W1–W5 (W5 = 8 fixes) | §1 |
+| Build · tests · verifiers | **13 / 13 OK** `██████████` (산출: §2 table rows) | §2 |
+
+> [!IMPORTANT]
+> No device power, suspend current or radio-tail measurement was added or implied. All energy/delay values below are **modeled** simulator outputs (§4).
+
+### Browsing energy by policy after the baseline fix (W3, Table 5, modeled)
+
+```mermaid
+xychart-beta
+  title "Browsing energy, mJ (lower is better)"
+  x-axis [ "LR single-shot", "LR + floor", "LR re-arming", "Spin-down", "UATimer" ]
+  y-axis "mJ" 0 --> 10500
+  bar [10013.5, 4020.2, 3076.0, 2834.3, 2674.2]
+```
+
+| Policy (browsing) | Energy (mJ) | Delay (ms) | UATimer vs this policy |
+|---|---:|---:|---:|
+| LR single-shot (old baseline) | 10,013.5 | 92.2 | — |
+| LR + $T_{be}$ floor | 4,020.2 | 21.8 | −33.5 % |
+| LR re-arming | 3,076.0 | 106.3 | −13.1 % |
+| Adaptive spin-down | 2,834.3 | 58.7 | −5.6 % |
+| **UATimer** | **2,674.2** | **24.5** | — |
+
+All three UATimer contrasts: $p_{\mathrm{Holm}}=1.4\times10^{-4}$ (W3).
+
+> [!NOTE]
+> W2 makes the attribution explicit: on browsing, EWMA-only A0 (2,671.7 mJ) and full UATimer (2,674.2 mJ) differ by 0.09 %, so the 76.7 % browsing reduction comes from the Hwang & Wu predictor [4]; UATimer's new components pay off on periodic sensing, latency-critical inhibit and misconfiguration.
+
+### How the r2 pass is organised
+
+```mermaid
+flowchart LR
+  B["Base commit dacc395<br/>JSA r1"] --> A["Part A · review weaknesses"]
+  A --> A0["[23]→[22] delta Table 1"]
+  A --> A2["W2 browsing attribution"]
+  A --> A3["W3 fair baselines<br/>960 runs"]
+  A --> A4["W4 P_s sweep + Eq. 8"]
+  A --> A5["W5 eight traceability fixes"]
+  A --> A1["W1 wording honesty §7.3"]
+  B --> PB["Part B · 31 refs live-verified"]
+  A0 & A2 & A3 & A4 & A5 & A1 & PB --> V["§2 build · tests · verifiers<br/>13/13 OK"]
+  V --> R2["r2 manuscript<br/>38 pages"]
+```
+
+---
+
+
 - **Base commit:** `dacc395f8ee1ed88295e8bdcbee9593e4ed3ddbe` (JSA retarget after IoT-J desk reject, `review_jsa_v1_20270102.md`)
 - **This revision:** the commit that adds this file to `origin/main`
 - **Deliverables (downloads/uatimer-jsa-20270102-r2/):** `uatimer_jsa_manuscript_r2_20270102.pdf`,
