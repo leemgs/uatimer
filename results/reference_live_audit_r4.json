@@ -1,7 +1,7 @@
 {
-  "generated_at": "2027-01-02T10:02:14.924728+00:00",
+  "generated_at": "2027-01-02T10:16:54.285270+00:00",
   "bib_entries": 36,
-  "verified": 35,
+  "verified": 36,
   "check": 0,
   "references": [
     {
@@ -167,7 +167,7 @@
     },
     {
       "key": "qiu2001stochastic",
-      "title": "Stochastic modeling of a power-managed system---Construction and optimization",
+      "title": "Stochastic modeling of a power-managed system---Construction and Optimization",
       "year": "2001",
       "doi": "10.1109/43.952737",
       "url": "",
@@ -192,7 +192,7 @@
     },
     {
       "key": "pallipadi2007cpuidle",
-      "title": "cpuidle: Do nothing, efficiently",
+      "title": "cpuidle---Do nothing, efficiently...",
       "year": "2007",
       "doi": "",
       "url": "https://www.kernel.org/doc/ols/2007/ols2007v2-pages-119-126.pdf",
@@ -801,13 +801,25 @@
       "year": "1965",
       "doi": "",
       "url": "",
-      "checks": {},
-      "status": "unverified"
+      "checks": {
+        "openlibrary_http": true,
+        "title_matches": true,
+        "year_matches": true,
+        "authors_match": true
+      },
+      "status": "verified",
+      "api_title": "Mathematical theory of reliability",
+      "title_overlap": 1.0,
+      "api_year": "1965",
+      "api_authors": [
+        "Richard E. Barlow",
+        "Frank Proschan"
+      ]
     },
     {
       "key": "armv7m",
       "title": "ARMv7-M Architecture Reference Manual",
-      "year": "2025",
+      "year": "2021",
       "doi": "",
       "url": "https://developer.arm.com/documentation/ddi0403/latest/",
       "checks": {

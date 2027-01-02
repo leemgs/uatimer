@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Live audit of every bibliography entry of the manuscript (r4, 2027-01-02).
+"""Live audit of every bibliography entry of the manuscript (r5, 2027-01-02).
 
 For each entry in paper/references.bib:
   * DOI entries: doi.org handle API (must resolve), Crossref or DataCite
     metadata (title overlap, year, authors/venue), and OpenAlex retraction flag;
-  * URL-only entries: HTTP GET status of the official URL.
+  * URL-only entries: HTTP GET status of the official URL;
+  * book entries without DOI/URL: Open Library search (title, authors, year).
 Writes results/reference_live_audit_r4.json and prints a summary table.
 
 Network access is required; no entry is modified by this script.
@@ -166,6 +167,41 @@ def audit_one(e):
             m = re.search(r"<title[^>]*>(.*?)</title>", body.decode("utf-8", "ignore"), re.S | re.I)
             rec["api_title"] = re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
         rec["status"] = "verified" if rec["checks"]["url_http_200"] else "CHECK"
+    else:
+        # Book without DOI/URL: Open Library search (title, authors, first year).
+        q = urllib.parse.quote(e.get("title", ""))
+        st, body = http_get("https://openlibrary.org/search.json?q=" + q + "&limit=3")
+        rec["checks"]["openlibrary_http"] = (st == 200)
+        if st == 200:
+            try:
+                docs = json.loads(body).get("docs", [])
+                surnames = [a.split(" ")[-1].strip(".,") for a in e.get("author", "").split(" and ") if a.strip()]
+                hit = None
+                for d in docs:
+                    au_d = " ".join(d.get("author_name", [])).lower()
+                    if (overlap(e.get("title", ""), d.get("title", "")) >= 0.8
+                            and all(s.lower() in au_d for s in surnames)):
+                        hit = d
+                        break
+                if hit is None:
+                    for d in docs:
+                        if overlap(e.get("title", ""), d.get("title", "")) >= 0.8:
+                            hit = d
+                            break
+                if hit is None and docs:
+                    hit = docs[0]
+                if hit:
+                    rec["api_title"] = hit.get("title", "")
+                    rec["title_overlap"] = round(overlap(e.get("title", ""), rec["api_title"]), 2)
+                    rec["api_year"] = str(hit.get("first_publish_year", ""))
+                    rec["api_authors"] = hit.get("author_name", [])
+                    rec["checks"]["title_matches"] = rec["title_overlap"] >= 0.6
+                    rec["checks"]["year_matches"] = rec["api_year"] == e.get("year", "")
+                    au = " ".join(rec["api_authors"]).lower()
+                    rec["checks"]["authors_match"] = all(s.lower() in au for s in surnames) if surnames else None
+            except Exception:  # noqa: BLE001
+                rec["checks"]["title_matches"] = False
+        rec["status"] = "verified" if all(v for v in rec["checks"].values() if v is not None) else "CHECK"
     return rec
 
 
