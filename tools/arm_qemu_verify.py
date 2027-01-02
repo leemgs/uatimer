@@ -375,7 +375,7 @@ def main():
         f"RTOS port \\texttt{{rtos\\_port.c}}, \\texttt{{-Os}} / \\texttt{{-O2}} & {r_os['text']:,} / {r_o2['text']:,} & {r_os['rodata']} / {r_o2['rodata']} & {r_os['data']} / {r_o2['data']} & {r_os['bss']} / {r_o2['bss']} \\\\",
         f"Bare-metal image (core+port+harness), \\texttt{{-Os}} / \\texttt{{-O2}} & {f_os['text']:,} / {f_o2['text']:,} & {f_os['rodata']} / {f_o2['rodata']} & {f_os['data']} / {f_o2['data']} & {f_os['bss']} / {f_o2['bss']} \\\\",
         "\\midrule",
-        f"Static stack: event / expiry path, \\texttt{{-Os}} & \\multicolumn{{4}}{{l}}{{{c_os['ua_on_event_path']} / {c_os['ua_rtos_idle_step_path']} B (\\texttt{{-O2}}: {c_o2['ua_on_event_path']} / {c_o2['ua_rtos_idle_step_path']} B)}} \\\\",
+        f"Static stack: event / RTOS expiry path, \\texttt{{-Os}} & \\multicolumn{{4}}{{l}}{{{c_os['ua_on_event_path']} / {c_os['ua_rtos_idle_step_path']} B (\\texttt{{-O2}}: {c_o2['ua_on_event_path']} / {c_o2['ua_rtos_idle_step_path']} B)}} \\\\",
         f"Runtime stack high-water (emulated M4) & \\multicolumn{{4}}{{l}}{{{e_os['policy_stack_watermark_bytes']} B (\\texttt{{-Os}} and \\texttt{{-O2}})}} \\\\",
         f"QEMU M4 vs.\\ host trace (400 events) & \\multicolumn{{4}}{{l}}{{{e_os['steps']} steps, "
         f"{'bit-identical' if e_os['bit_exact_vs_host'] and e_o2['bit_exact_vs_host'] else 'MISMATCH'}, digest \\texttt{{{e_os['digest'].split()[-1]}}}}} \\\\",

@@ -34,22 +34,22 @@
     {
       "id": "T2a-curvature-floor",
       "status": "pass",
-      "detail": "min C''(T)b/q over alpha in [1.25,2], T in [b,2b] = 0.13139 >= 1/8"
+      "detail": "symbolic d/dT C'(T)/q matches closed form: True; min C''(T)b/q over alpha in [1.25,2], T in [b,2b] = 0.032848 = (5/16)2^-13/4 at alpha=1.25, T=2b"
     },
     {
       "id": "T2a-pigeonhole-constant",
       "status": "pass",
-      "detail": "half-curvature * (0.375 b/S)^2 = 0.008789 q b/S^2 >= q b/(128 S^2)"
+      "detail": "half-curvature * (0.375 b/S)^2 = 0.002310 q b/S^2 >= q b/(512 S^2)"
     },
     {
       "id": "T2a-counterexample-search",
       "status": "pass",
-      "detail": "1000/1000 random output sets exceed the lower bound qb/(128 S^2); minimum slack over S in 2..32: 9.789e-04 qb"
+      "detail": "1000/1000 random output sets exceed the lower bound qb/(512 S^2); minimum slack over S in 2..32: 9.846e-04 qb"
     },
     {
       "id": "T2a-regret-montecarlo",
       "status": "pass",
-      "detail": "alpha=2, S=4: min_theta C(theta)-C(T*)=0.0016 qb (bound 0.0005); empirical expected regret on 400k i.i.d. samples=0.2512 qb >= excess"
+      "detail": "alpha=2, S=4: min_theta C(theta)-C(T*)=0.0016 qb (bound 0.0001); empirical expected regret on 400k i.i.d. samples=0.2512 qb >= excess"
     },
     {
       "id": "T2b-union-bound",

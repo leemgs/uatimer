@@ -9,5 +9,5 @@ Each bullet is at most 85 characters (including spaces); measured lengths:
 - Fixed-point RTL: 920 LUT4, 504 FF, 38.55-40.46 MHz timing, 79 cycles/event
 - C core: 264 B state, 269 Cortex-M4 instructions, 1,256 B flash, no loops
 - C core runs bit-identically on emulated Cortex-M4 (116 B stack watermark)
-- Break-even timeout optimal (2-P_s/P_i); m-bit regret floor E_tr/(128*4^m)
+- Break-even timeout optimal (2-P_s/P_i); m-bit regret floor E_tr/(512*4^m)
 - Measured ESP32 and LTE-M waveforms replayed; balanced label 198% over bound

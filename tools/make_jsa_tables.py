@@ -7,6 +7,7 @@ results (all MODELED simulation outputs except the static compiler results):
   paper/table_jsa_adversarial.tex from results/sim_adversarial_summary.csv
   paper/table_jsa_flags.tex       from results/core_flags.csv +
                                   results/core_static_paths.csv
+  paper/table_jsa_context.tex     from results/sim_mislabelled_context.csv
 
 SPDX-License-Identifier: Apache-2.0
 """
@@ -188,8 +189,9 @@ def context():
     for wl in ("web", "arvr", "sensing"):
         r = next(x for x in rows if x["workload"] == wl)
         pct = float(r["energy_pct_vs_uatimer"])
-        ratio = float(r["energy_ratio_vs_uatimer"])
-        vs = f"{pct:+.1f}" if abs(pct) <= 200 else f"$\\times${ratio:.0f}"
+        # the column is a percentage throughout: a ratio in the % column (the old
+        # "x1152" cell) mixed units, so report the value in % (ratio = 1 + pct/100)
+        vs = f"{pct:+,.1f}"
         label = {"web": "duty-cycled", "arvr": "duty-cycled", "sensing": "balanced"}[wl]
         lines.append(
             f"{WL[wl]} & {label} & {fmt_e(r['energy_mj'])} & {float(r['mean_delay_ms']):.1f} & "

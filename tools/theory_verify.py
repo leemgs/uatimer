@@ -14,7 +14,7 @@ step with SymPy and searches numerically for counterexamples:
        (Pareto alpha=2 at f=b; two-point distribution) and the sufficient
        inverse-hazard condition
   T2a  finite-state resolution lower bound: curvature floor, spacing argument,
-       bound  q b / (128 S^2)  for S = 2^m states, plus a Monte-Carlo check of
+       bound  q b / (512 S^2)  for S = 2^m states, plus a Monte-Carlo check of
        the expected-regret implication on i.i.d. samples
   T2b  sample-complexity upper side: Hoeffding/union bound constant check
   T1e  identity applied to the actual 20 browsing traces and to the EMWA/
@@ -259,33 +259,45 @@ def t1d_optimum():
 
 def t2a_memory_lower_bound():
     # family F_alpha: Pareto with support b, shape alpha in [1.25, 2.0]
-    # C''(T) = q alpha b^alpha T^{-alpha-2} ((alpha+1) b - T), so
-    #   C''(T) * b / q = alpha (b/T)^alpha ((alpha+1) - T/b)
-    # minimum over alpha in [1.25,2], T in [b,2b] is 0.13139 >= 1/8 (attained at
-    # alpha=1.25, T=2b).
+    # C'(T)/q = S(T) - b f(T) = (b/T)^alpha (1 - alpha b/T), and differentiating
+    #   C''(T)/q = alpha (b/T)^{alpha+2} ((alpha+1) - T/b) / b, i.e.
+    #   C''(T) * b / q = alpha (b/T)^{alpha+2} ((alpha+1) - T/b).
+    # The closed form is checked symbolically against d/dT C'(T).  Over
+    # alpha in [1.25,2], T in [b,2b] the minimum is attained at alpha=1.25,
+    # T=2b and equals (5/16) 2^{-13/4} = 0.0328475 (in earlier drafts the
+    # factor (b/T)^2 was missing, giving a spurious 0.13139).
     al = sp.symbols("al", positive=True)
-    curv = al * (b / T) ** al * ((al + 1) * b - T) / (b ** 2)   # C''/q in units 1/b
-    fcurv = sp.lambdify((al, T), curv.subs(b, 1), "numpy")
+    Cp_q = (b / T) ** al * (1 - al * b / T)          # C'(T)/q for Pareto T>=b
+    Cpp_q = sp.diff(Cp_q, T)                         # d/dT C'(T)/q
+    curv = al * (b / T) ** (al + 2) * ((al + 1) - T / b) / b   # C''/q, units 1/b
+    sym_ok = sp.simplify(Cpp_q - curv) == 0
+    fcurv = sp.lambdify((al, T), (curv * b).subs(b, 1), "numpy")
     al_grid = np.linspace(1.25, 2.0, 301)
     T_grid = np.linspace(1.0, 2.0, 201)
     vals = fcurv(al_grid[:, None], T_grid[None, :])
     cmin = float(vals.min())
-    ok1 = cmin >= 1.0 / 8.0
+    exact_min = float(sp.Rational(5, 16) * sp.Integer(2) ** sp.Rational(-13, 4))
+    # analytic corner: T=2b minimises T for every alpha (d/dT < 0 on [b,2b] since
+    # alpha+2 > 2 >= T/b), then alpha(alpha-1)2^{-(alpha+2)} increases on [1.25,2]
+    ok1 = sym_ok and abs(cmin - exact_min) <= 1e-5 and abs(cmin - 0.0328475) < 1e-5
     # spacing: N = S+1 environments alpha_j = 1.25 + 0.75 j / S (j=0..S), so the
     # optimal thresholds T*_j = alpha_j b are spaced Delta = 0.75 b / S.  With at
-    # most S outputs, some T*_j lies at distance >= Delta/2 = 0.375 b/S from
-    # every output; Taylor with curvature >= q/(8b) gives excess
-    #   >= 1/2 * (q/(8b)) * (0.375 b/S)^2 = 0.008789 q b / S^2 >= q b / (128 S^2).
-    coeff = 0.5 * (1 / 8.0) * (0.75 / 2.0) ** 2
-    ok2 = coeff >= 1.0 / 128.0
+    # most S outputs (T_be >= b, so all lie in [b,2b]), some T*_j lies at distance
+    # >= Delta/2 = 0.375 b/S from every output; Taylor with curvature
+    # >= cmin q/b gives excess
+    #   >= 1/2 * (cmin q/b) * (0.375 b/S)^2 = 0.002310 q b / S^2 >= q b / (512 S^2).
+    coeff = 0.5 * cmin * (0.75 / 2.0) ** 2
+    ok2 = coeff >= 1.0 / 512.0
     check("T2a-curvature-floor", ok1,
-          f"min C''(T)b/q over alpha in [1.25,2], T in [b,2b] = {cmin:.5f} >= 1/8")
+          f"symbolic d/dT C'(T)/q matches closed form: {sym_ok}; "
+          f"min C''(T)b/q over alpha in [1.25,2], T in [b,2b] = {cmin:.6f} "
+          f"= (5/16)2^-13/4 at alpha=1.25, T=2b")
     check("T2a-pigeonhole-constant", ok2,
-          f"half-curvature * (0.375 b/S)^2 = {coeff:.6f} q b/S^2 >= q b/(128 S^2)")
+          f"half-curvature * (0.375 b/S)^2 = {coeff:.6f} q b/S^2 >= q b/(512 S^2)")
 
     # explicit counterexample search: for small S, try many output sets Theta
     # (|Theta|=S) against the N=S+1 environments; the worst-environment excess
-    # min_theta C_alpha(theta) - C_alpha(alpha b) must be >= q b/(128 S^2).
+    # min_theta C_alpha(theta) - C_alpha(alpha b) must be >= q b/(512 S^2).
     rng = random.Random(23)
     n_test, n_ok = 0, 0
     worst_margin = 1e9
@@ -303,7 +315,7 @@ def t2a_memory_lower_bound():
     for m in (1, 2, 3, 4, 5):
         S = 2 ** m
         alphas = [1.25 + 0.75 * j / S for j in range(S + 1)]
-        bound = 1.0 / (128.0 * S * S)
+        bound = 1.0 / (512.0 * S * S)
         for _ in range(200):
             # outputs anywhere in [b, T_max] with T_max/b = 10; values above 2b
             # are clipped to 2b (C_alpha is increasing on [2b, inf))
@@ -319,7 +331,7 @@ def t2a_memory_lower_bound():
                 n_ok += 1
             worst_margin = min(worst_margin, worst - bound)
     check("T2a-counterexample-search", n_ok == n_test,
-          f"{n_ok}/{n_test} random output sets exceed the lower bound qb/(128 S^2); "
+          f"{n_ok}/{n_test} random output sets exceed the lower bound qb/(512 S^2); "
           f"minimum slack over S in 2..32: {worst_margin:.3e} qb")
 
     # Monte-Carlo check of the regret implication: for one worst-case environment
@@ -342,15 +354,15 @@ def t2a_memory_lower_bound():
     for t in thetas:
         reg.append(float(np.mean(e_vec(d, t) - e_min)))
     mc_reg = min(reg)
-    ok3 = mc_reg >= excess_theta - 1e-3 and excess_theta > 1.0 / (128.0 * S * S)
+    ok3 = mc_reg >= excess_theta - 1e-3 and excess_theta > 1.0 / (512.0 * S * S)
     check("T2a-regret-montecarlo", ok3,
-          f"alpha=2, S=4: min_theta C(theta)-C(T*)={excess_theta:.4f} qb (bound {1/(128*S*S):.4f}); "
+          f"alpha=2, S=4: min_theta C(theta)-C(T*)={excess_theta:.4f} qb (bound {1/(512*S*S):.4f}); "
           f"empirical expected regret on 400k i.i.d. samples={mc_reg:.4f} qb >= excess")
 
-    # non-vacuity note: the bound E_tr/(128*4^m) mJ exceeds 1 pJ (1e-9 mJ) only
+    # non-vacuity note: the bound E_tr/(512*4^m) mJ exceeds 1 pJ (1e-9 mJ) only
     # for m <= m_max; with the modeled E_tr=8 mJ compute m_max.
     E_tr_mj = 8.0
-    mmax = max(m for m in range(1, 40) if E_tr_mj / (128.0 * 4 ** m) >= 1e-9)
+    mmax = max(m for m in range(1, 40) if E_tr_mj / (512.0 * 4 ** m) >= 1e-9)
     return {"cmin": cmin, "coeff": coeff, "tests": n_test, "pass": n_ok,
             "monte_carlo_regret_qb": mc_reg, "nonvacuous_m_max_Etr8mJ": mmax}
 

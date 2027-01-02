@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build results/reproducibility_manifest.json (r5).
+"""Build results/reproducibility_manifest.json (r5.1).
 
 Records SHA-256 hashes of the manuscript, bibliography, tables, core sources,
 verification tools and key result artifacts together with the toolchain
@@ -91,7 +91,7 @@ def main():
         "pdflatex": run(["pdflatex", "--version"]),
         "python_deps": pydeps,
     }
-    out = {"note": "SHA-256 manifest of tracked r5 artifacts; no timestamps embedded",
+    out = {"note": "SHA-256 manifest of tracked r5.1 artifacts; no timestamps embedded",
            "environment": env, "files": files, "missing": missing}
     with open(OUT, "w") as f:
         json.dump(out, f, indent=2)

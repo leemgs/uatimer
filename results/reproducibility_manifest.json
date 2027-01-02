@@ -1,12 +1,12 @@
 {
-  "note": "SHA-256 manifest of tracked r5 artifacts; no timestamps embedded",
+  "note": "SHA-256 manifest of tracked r5.1 artifacts; no timestamps embedded",
   "environment": {
     "python": "3.12.16",
     "platform": "Linux-6.12.123-guest-1.2-x86_64-with-glibc2.41",
     "machine": "x86_64",
     "cpu": "AMD EPYC 9R45 96-Core Processor",
     "zig_cc": "clang version 22.1.8",
-    "pdflatex": "pdfTeX 3.141592653-2.6-1.40.29 (TeX Live 2026)",
+    "pdflatex": "pdfTeX 3.141592653-2.6-1.40.28 (TeX Live 2025)",
     "python_deps": {
       "sympy": "1.14.0",
       "numpy": "2.5.4"
@@ -15,28 +15,28 @@
   "files": {
     "manuscript": {
       "paper/main.tex": {
-        "sha256": "b3150617c2ead4aec2f2f57fd2f0d96a9922d73068856e20bcb3a232849a8203",
-        "bytes": 92932
+        "sha256": "bdcb834d2043d0a0d326cf66aa7b39801eb0eb3989e4ff3964585c35d68d94d6",
+        "bytes": 94869
       },
       "paper/main.pdf": {
-        "sha256": "e81a9c4444d85983ceeeccdb8d92ba86481ec1e95ba0bbb5a9aefa985b9ebaf1",
-        "bytes": 547159
+        "sha256": "bf33ba9e9f7f333c235148853f9115d5cef6aeb5d4f88b4bb39aa989b5958af4",
+        "bytes": 549357
       },
       "paper/references.bib": {
-        "sha256": "d925ef7d736d6ec368d3bccb35ec8df92986379eaa31af1b0ed57837cf8b7284",
-        "bytes": 13604
+        "sha256": "0816c92f49b8c10c735ad1cf528fb105b8e2ac81d62b6fd21c9b57214e104585",
+        "bytes": 13733
       },
       "paper/highlights_micpro.txt": {
-        "sha256": "5e8a27d61d8b6bad1dfc74dcf2f6ad371f265aab3ab03b838fea1cf2670ec62a",
+        "sha256": "2ac91eb43284910334072d1d3efe08dc532d96446a7c88023045185f28453099",
         "bytes": 765
       },
       "paper/cover_letter_micpro.md": {
-        "sha256": "cd4cefc606e1997fac5a44ff7bbd984b38cfc5e5b257eaf25a987ea63ae34bbe",
-        "bytes": 7197
+        "sha256": "4a0a888ee0926f9f5305fa037b4a08850cc48255219096966e382445f70ec6c3",
+        "bytes": 8129
       },
       "paper/SUBMISSION_METADATA_micpro.md": {
-        "sha256": "0c4fb902303b0ea464c79dc60f55565d3a537685b4bddb0dbbcddbe7a9c4327d",
-        "bytes": 3023
+        "sha256": "a19ee0028f6e055392986d60d94e910d7fde611823c684f55a5e83037fa8fc43",
+        "bytes": 3156
       }
     },
     "tables": {
@@ -49,8 +49,8 @@
         "bytes": 891
       },
       "paper/table_jsa_context.tex": {
-        "sha256": "1cea2597a45dbdc5ab674d3dd1748dd03f7f236511b217f1a21d926bdfcd9629",
-        "bytes": 410
+        "sha256": "555662252d5f1ffa635a8c44ee9aed5f5e5cd4dbb4d6289d673c6061d973d925",
+        "bytes": 408
       },
       "paper/table_jsa_flags.tex": {
         "sha256": "d06c8674abf139df3943d020a93558eeaeee6356da39a8cb9ec952d2fa858429",
@@ -129,16 +129,16 @@
         "bytes": 6377
       },
       "tools/arm_qemu_verify.py": {
-        "sha256": "d95d5c608cbfe9dc04f4bd24fb566ae38d9ec6aa34306bd93f41362e19566cf2",
-        "bytes": 19241
+        "sha256": "2bc638b3399d0991857cea87b8b089237095779f3766086acf4bf690bd978092",
+        "bytes": 19246
       },
       "tools/battery_projection.py": {
         "sha256": "0dc0d675415d3f006e0796fef9142685312d42adff0f3c2b796cd1200d49f98b",
         "bytes": 1475
       },
       "tools/build_manifest.py": {
-        "sha256": "65bb8085c58125a1fe46c04430a60641e40547af76cffe5cb41425c01e51fb11",
-        "bytes": 4693
+        "sha256": "025f8bb57bea63f1f0587831cbc3c8613f78d0a9ef44ef3c952e838bf8b5cba0",
+        "bytes": 4697
       },
       "tools/build_sim_configs.py": {
         "sha256": "ad93b478a79eef0d168018e1251c2874c37ea5e96591e3400feb10fdbd62c877",
@@ -189,12 +189,12 @@
         "bytes": 6233
       },
       "tools/make_jsa_tables.py": {
-        "sha256": "6ff565c81e639db70c3907529faaca33ba6a1ac7eec2456ec1029dc5ca91cf60",
-        "bytes": 9402
+        "sha256": "e616a1ea3ee4a8b2131713382f10168f8143dc678de6a61b24b116ff86973baa",
+        "bytes": 9544
       },
       "tools/make_memory_table.py": {
-        "sha256": "9b8b670f8162ba6005bada15990a783feb6085d447637de3529c4b9b0ed716b4",
-        "bytes": 2127
+        "sha256": "8c53836c67844b15042ab26ada869b0144bc1e7efe4d4e559573ea8e2fe9daf1",
+        "bytes": 2128
       },
       "tools/measure_overhead.sh": {
         "sha256": "fbe00c908c6f044078a0587d97f9776756c0803a4795c64fb21cb21fca069681",
@@ -217,16 +217,16 @@
         "bytes": 6547
       },
       "tools/reference_live_audit.py": {
-        "sha256": "cad45c98b38646fb3791179cf52378e499b5bacee1faa1cbafec7259b876532f",
-        "bytes": 7761
+        "sha256": "63fe5a0421af7f4620c68f3a22e2b8fa403bb7ad1b661b75a1f3b654881e44c5",
+        "bytes": 9856
       },
       "tools/robustness_sweep.py": {
         "sha256": "e34459e63c4550f1dec436f77679e645e4e3a75e85fea903a3ac1c9391a94c21",
         "bytes": 9194
       },
       "tools/rtl_verify.py": {
-        "sha256": "dc83e929271f92176d2e8365fcab3bde5de8861c08f80e94d362faa4fd810846",
-        "bytes": 12210
+        "sha256": "f79bfec61500db06bc2aefe07351f4585a8d09c0a0dff1e58ddd3b8c97535e16",
+        "bytes": 12310
       },
       "tools/rtos_port_test.c": {
         "sha256": "d47d1deee13ba466a42e29db6d21a515efd9f935cac16387e054461beb4c665b",
@@ -245,8 +245,8 @@
         "bytes": 33766
       },
       "tools/theory_verify.py": {
-        "sha256": "158078eceaa0efa845216ca55d9aa2b80527407a7c07eca355dc4994ffc0a0a3",
-        "bytes": 23850
+        "sha256": "b13a3dc0dd0566f4cfe2a16169e6479635a560c6484e9646590f4fc0d3b384f1",
+        "bytes": 24762
       },
       "tools/verify_adversarial.py": {
         "sha256": "73cb9414f92b0074bf7ee7777137c26abd03cea7610cf779381c53f0c6145d5b",
@@ -317,8 +317,8 @@
     },
     "results": {
       "results/theory_verification.json": {
-        "sha256": "d2dd640414e85d03fea270d4e8a7cd160ee142b89346108f0b09d97b7cf0697f",
-        "bytes": 4129
+        "sha256": "0ae1afadca8a6750b23692f82acc4b379e6226a28e1eacc621a8779bc66cc1d3",
+        "bytes": 4208
       },
       "results/core_fuzz.json": {
         "sha256": "ffb640d33bc9cd2c9d1fba3989b2ba19fcb6060d466d8557df0dca46d4902e96",
@@ -405,12 +405,12 @@
         "bytes": 9493
       },
       "results/pdf_submission_check.json": {
-        "sha256": "7fbbe9bb68e4a594ab18371f1508c8a2054eebc960f664899c596e9a18e004b9",
+        "sha256": "f7535dfc08a5b5daa6457ad9444b5515ee966a412967dc1b4e8e99f846c5447e",
         "bytes": 781
       },
       "results/reference_live_audit_r4.json": {
-        "sha256": "64f98931a26b00502d0614b8171ad03999777c9117137d3913bd20bba9dc69d9",
-        "bytes": 25386
+        "sha256": "2724a574f3c399b622a2d553b9b0c9cef4db406c178fdc2424b248d8d86b4977",
+        "bytes": 25717
       }
     }
   },
