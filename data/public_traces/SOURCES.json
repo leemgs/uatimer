@@ -1,0 +1,17 @@
+{
+  "esp32_ppk2_24h": {
+    "dataset": "Agentic IoT at the Milliwatt Edge: data, code and measurement materials",
+    "creator": "Montaser N. A. Ramadan",
+    "doi": "10.5281/zenodo.25514918",
+    "record_url": "https://zenodo.org/records/25514918",
+    "license": "CC BY 4.0",
+    "archive_sha256": "46ca501ba1f1ebd52036fe2b83c706aa192308eb7533dcf1ba126dc767d7d937"
+  },
+  "lorawan_indoor": {
+    "dataset": "Indoor LoRaWAN multi-environment dataset and analysis code (v2.4)",
+    "doi": "10.5281/zenodo.25089841",
+    "record_url": "https://zenodo.org/records/25089841",
+    "license": "CC BY 4.0",
+    "archive_sha256": "3e2e87b936a9082478875628bd4d5427b21dfe74b3e6f1b94d4e3a67440ccc79"
+  }
+}

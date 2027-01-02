@@ -67,9 +67,9 @@ simulate: $(BUILD)/uatimer_simulate
 	python3 tools/battery_projection.py
 
 # Layout gate: page ceiling, print area and (two-column builds) column gutter of the built PDF.
-# The Elsevier elsarticle manuscript is a full-width single column, so --single-column is passed
-# and the page ceiling is a sanity bound rather than a journal limit (JSA assesses full length).
-PAPER_MAX_PAGES ?= 45
+# The Elsevier elsarticle manuscript is a full-width single column preprint; MICPRO states no
+# page limit, so the page ceiling is a sanity bound for the full-length single-column preprint.
+PAPER_MAX_PAGES ?= 60
 layout:
 	python3 tools/check_pdf_layout.py paper/main.pdf --single-column --max-pages $(PAPER_MAX_PAGES)
 
@@ -104,6 +104,23 @@ core-analysis:
 	python3 tools/verify_core_analysis.py
 
 jsa-extras: robustness adversarial core-analysis
+
+# r3 additions (all deterministic, $0): theory checks (SymPy), sanitizer fuzzing of
+# the C core, public-trace derivation/evaluation and the memory-regret Pareto study.
+theory:
+	python3 tools/theory_verify.py
+
+fuzz:
+	python3 tools/run_core_fuzz.py 5000000 2000000
+
+public-traces:
+	python3 tools/extract_public_traces.py --raw-dir "$(RAW_DIR)"
+	python3 tools/public_trace_eval.py
+
+memory:
+	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Iinclude src/uatimer.c src/memory_regret.c -o $(BUILD)/uatimer_memory -lm
+	python3 tools/memory_pareto.py
+	python3 tools/make_memory_table.py
 
 # Hardware/OS experiment harness gate:
 #  (1) real-time C runner smoke replay on a short wall-clock slice,

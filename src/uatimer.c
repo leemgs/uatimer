@@ -9,14 +9,6 @@
  */
 #include "uatimer.h"
 
-/* Clamp helper. */
-static ua_ms_t clip(ua_ms_t v, ua_ms_t lo, ua_ms_t hi)
-{
-    if (v < lo) return lo;
-    if (v > hi) return hi;
-    return v;
-}
-
 void ua_config_default(ua_config_t *cfg)
 {
     /* Weights of Section III-D. Timing values are placeholders and MUST be
@@ -60,13 +52,23 @@ ua_ms_t ua_effective_threshold(const ua_timer_t *t)
 {
     const ua_mode_cfg_t *m = &t->cfg.modes[t->mode];
     double  rho   = ua_mode_scale(&t->cfg, t->mode);
-    ua_ms_t scaled = (ua_ms_t)(rho * t->t_hat + 0.5);
+    /* Saturate in double before the integer cast so an extreme or corrupted
+     * estimate (or NaN) cannot overflow the conversion.  For every value of
+     * the documented contract this is identical to clip(rho*t_hat, floor, T_max). */
+    double  scaled_d = rho * t->t_hat + 0.5;
+    ua_ms_t scaled;
+    if (!(scaled_d > 0.0)) scaled = 0;                    /* NaN or <= 0 -> 0 */
+    else if (scaled_d >= (double)t->cfg.t_max) scaled = t->cfg.t_max;
+    else scaled = (ua_ms_t)scaled_d;
     /* The floor is never allowed below the break-even time (Eq. 2), except
      * under the verified-periodicity rule above, which a violating interval
      * revokes at once. */
     ua_ms_t floor = m->t_min > t->cfg.t_be ? m->t_min : t->cfg.t_be;
     if (amortized(t)) floor = 0;
-    return clip(scaled, floor, t->cfg.t_max);
+    if (floor > t->cfg.t_max) floor = t->cfg.t_max;       /* inverted config: T_min > T_max */
+    if (scaled < floor) return floor;
+    if (scaled > t->cfg.t_max) return t->cfg.t_max;
+    return scaled;
 }
 
 /* Re-arm (or cancel) the one-shot timer for the current mode/estimate. */
@@ -81,8 +83,12 @@ static void ua_rearm(ua_timer_t *t, const ua_platform_t *plat)
         return;
     }
     t->armed = true;
-    if (plat && plat->arm_timer)
-        plat->arm_timer(plat->ctx, t->t_last + t->t_eff);
+    if (plat && plat->arm_timer) {
+        ua_ms_t dl;
+        if (t->t_eff > 0 && t->t_last > INT64_MAX - t->t_eff) dl = INT64_MAX;
+        else dl = t->t_last + t->t_eff;
+        plat->arm_timer(plat->ctx, dl);
+    }
 }
 
 void ua_init(ua_timer_t *t, const ua_config_t *cfg, ua_ms_t now_ms)
@@ -103,8 +109,13 @@ void ua_init(ua_timer_t *t, const ua_config_t *cfg, ua_ms_t now_ms)
 
 void ua_on_event(ua_timer_t *t, const ua_platform_t *plat, ua_ms_t now_ms)
 {
-    ua_ms_t idle = now_ms - t->t_last;
-    if (idle < 0) idle = 0;                 /* guard against clock skew */
+    ua_ms_t idle;
+    if (now_ms <= t->t_last) {
+        idle = 0;                               /* guard against clock skew / rewind */
+    } else {
+        uint64_t d = (uint64_t)now_ms - (uint64_t)t->t_last;
+        idle = d > (uint64_t)INT64_MAX ? INT64_MAX : (ua_ms_t)d;
+    }
     t->t_last = now_ms;
     t->n_events++;
 

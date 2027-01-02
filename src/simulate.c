@@ -42,6 +42,9 @@
  *   spin         adaptive spin-down: a timeout that adapts multiplicatively
  *                (x0.9 after an interval cut short by the event, x1.1 after a
  *                suspended interval that repaid), clamped to [T_be, T_max]
+ *   sliding      sliding-window oracle-free estimator (W = 16): minimises the
+ *                empirical Eq. (7) energy of a candidate threshold over the
+ *                last 16 observed intervals
  *   uatimer      full UATimer (A3): modes + floor + inhibit, with the shipped
  *                context rule table (periodic sensing -> duty-cycled mode)
  *   no_amort     uatimer without the period-amortized floor (duty floor stays T_be)
@@ -365,6 +368,66 @@ static res_t run_lr(const sim_cfg_t *c, const ua_ms_t *idle, int n)
  * after a suspended interval that repaid (d > T) it grows by 1.1, always
  * clamped to [T_be, T_max]. Waiting then suspending is the classic timeout
  * accounting of Eq. (7). */
+/* Sliding-window oracle-free threshold estimator (the stronger baseline added
+ * in r3). It keeps the last W observed intervals, evaluates the Eq. (7)
+ * energy of every candidate threshold on that window and uses the minimizer
+ * for the next interval. It uses no fitted coefficients, no future
+ * information and no workload label: only past observations. */
+#define SLIDE_GRID 48
+#define SLIDE_W    16
+
+static int sliding_grid(const sim_cfg_t *c, double *g)
+{
+    int m = 0;
+    double t = (double)c->t_be;
+    if (t < 1.0) t = 1.0;
+    while (m < SLIDE_GRID - 1 && t < (double)c->t_max) {
+        g[m++] = t;
+        t *= 1.25;
+    }
+    g[m++] = (double)c->t_max;
+    return m;
+}
+
+static double interval_energy_mj(const sim_cfg_t *c, double d, double thr)
+{
+    if (d <= thr)
+        return c->p_idle_mw * d / 1000.0;
+    return c->p_idle_mw * thr / 1000.0 + trans_energy_mj(c)
+         + c->p_sleep_mw * (d - thr) / 1000.0;
+}
+
+static res_t run_sliding(const sim_cfg_t *c, const ua_ms_t *idle, int n, int W)
+{
+    res_t r;
+    memset(&r, 0, sizeof(r));
+    g_sleep_n = 0;
+    double grid[SLIDE_GRID];
+    int m = sliding_grid(c, grid);
+    double win[SLIDE_W];
+    int have = 0;
+    for (int i = 0; i < n; i++) {
+        double d = (double)idle[i];
+        double best = grid[0], best_e = 1e300;
+        if (have > 0) {
+            for (int k = 0; k < m; k++) {
+                double tot = 0.0;
+                for (int j = 0; j < have; j++)
+                    tot += interval_energy_mj(c, win[j], grid[k]);
+                if (tot < best_e - 1e-12) { best_e = tot; best = grid[k]; }
+            }
+        }
+        account(&r, c, d, best);
+        if (have < W) {
+            win[have++] = d;
+        } else {
+            for (int j = 1; j < W; j++) win[j - 1] = win[j];
+            win[W - 1] = d;
+        }
+    }
+    return r;
+}
+
 static res_t run_spin(const sim_cfg_t *c, const ua_ms_t *idle, int n)
 {
     res_t r;
@@ -649,6 +712,7 @@ int main(int argc, char **argv)
     if (WANT("lr_oneshot")) { res_t r = run_lr_variant(&c, idle, n, LR_ONESHOT);    emit("lr_oneshot", &r, c.tau_tr_ms); }
     if (WANT("lr_floor"))  { res_t r = run_lr_variant(&c, idle, n, LR_FLOOR);      emit("lr_floor", &r, c.tau_tr_ms); }
     if (WANT("spin"))      { res_t r = run_spin(&c, idle, n);                       emit("spin", &r, c.tau_tr_ms); }
+    if (WANT("sliding"))   { res_t r = run_sliding(&c, idle, n, SLIDE_W);           emit("sliding", &r, c.tau_tr_ms); }
     if (WANT("uatimer"))   { res_t r = run_uatimer(&c, &ua_cfg, idle, mode, n, true); emit("uatimer", &r, c.tau_tr_ms); }
     if (WANT("no_amort"))  { ua_config_t na = ua_cfg; na.amort_k = 0;
                              res_t r = run_uatimer(&c, &na, idle, mode, n, true); emit("no_amort", &r, c.tau_tr_ms); }

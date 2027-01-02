@@ -1,10 +1,15 @@
-# UATimer — Elsevier Journal of Systems Architecture submission package (2027-01-02)
+# UATimer — Elsevier Microprocessors and Microsystems (MICPRO) submission package (2027-01-02, r3)
 
 Primary manuscript: `main.tex` / `main.pdf` (Elsevier `elsarticle`, `[preprint,12pt]`, single-anonymized review)
 
-Title: **UATimer: A break-even-bounded adaptive idle-timeout policy with a deterministic 264-byte C core for embedded and mobile systems**
+Title: **UATimer: competitive regime boundaries, memory-bounded regret and a 264-byte deterministic idle-timeout core for embedded hardware/software co-design**
 
-Target: *Journal of Systems Architecture: Embedded Software Design* (Elsevier, ISSN 1383-7621), subscription route (₩0 APC / no page charge).
+Target: *Microprocessors and Microsystems* (Elsevier, ISSN 0141-9331), Editor-in-Chief Eugenio Villar, subscription route (₩0 APC / no page charge).
+
+r3 state (2027-01-02): 56-page elsarticle preprint, abstract 239 words, 5 keywords, 5 highlights
+(`highlights_micpro.txt`, 72/71/72/70/72 chars), 33 references, MICPRO cover letter
+(`cover_letter_micpro.md`) and metadata (`SUBMISSION_METADATA_micpro.md`). Earlier JSA r2 files
+(`cover_letter_jsa.md`, `highlights_jsa.txt`, `docs/revision_summary_r2_20270102.md`) are kept as history.
 
 ## Current state (2027-01-02, r2 after the JSA review pass)
 

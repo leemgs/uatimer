@@ -5,10 +5,11 @@
 # UATimer
 
 Reference implementation and evaluation harness of **UATimer**, the break-even-bounded
-adaptive idle-timeout policy described in *"UATimer: A break-even-bounded adaptive
-idle-timeout policy with a deterministic 264-byte C core for embedded and mobile systems"*
-(manuscript in [`paper/`](paper/), submitted to Elsevier *Journal of Systems Architecture* after
-an IEEE IoT-J desk reject `IoT-81582-2026`; see `docs/iotj_rejection_analysis_and_jsa_revision_20270102.md`).
+adaptive idle-timeout policy described in *"UATimer: competitive regime boundaries, memory-bounded
+regret and a 264-byte deterministic idle-timeout core for embedded hardware/software co-design"*
+(manuscript in [`paper/`](paper/), prepared for Elsevier *Microprocessors and Microsystems* (MICPRO)
+after the JSA desk reject `JSA-D-27-00011` and the IEEE IoT-J desk reject `IoT-81582-2026`; r3 adds
+theorems, sanitizer fuzzing, public measured traces and a memory-regret Pareto study).
 
 UATimer is a portable power-management **policy layer**. It keeps an
 exponential-average estimate of recent idle intervals, scales that estimate per a

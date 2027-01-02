@@ -1,23 +1,20 @@
 # Policy overhead measurement
-date: 2026-12-18T02:47:19Z (UTC)
-host: Linux 6.18.44-fc-v2836 x86_64
-compiler: clang
-# (measurement-time note: the compiler was invoked through a temporary wrapper script
-#  that forwarded to the Ubuntu clang 18.1.3 below; its scratch path was removed from
-#  this archived log on 2027-01-02 -- the wrapper is not part of the artifact.)
-Ubuntu clang version 18.1.3 (1ubuntu1)
-Target: x86_64-pc-linux-gnu
-cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+date: 2027-01-02T06:59:23Z (UTC)
+host: Linux 6.12.123-guest-1.2 x86_64
+compiler: python3 -m ziglang cc
+clang version 22.1.8
+Target: x86_64-unknown-linux6.12.123-gnu2.41.0
+cpu: AMD EPYC 9R45 96-Core Processor
 nproc: 4
 commands:
-  clang -std=c11 -O2 -Wall -Wextra -Iinclude src/uatimer.c src/lr_baseline.c tools/overhead.c -o build/uatimer_overhead -lm
+  python3 -m ziglang cc -std=c11 -O2 -Wall -Wextra -Iinclude src/uatimer.c src/lr_baseline.c tools/overhead.c -o build/uatimer_overhead -lm
   ./build/uatimer_overhead 9 2000000
-  clang -std=c11 -O2 -Wall -Wextra -Iinclude -c src/uatimer.c -o build/uatimer_host.o
-  clang -std=c11 -O2 -Wall -Wextra -Iinclude -c src/lr_baseline.c -o build/lr_baseline_host.o
-  clang -target thumbv7em-none-eabi -mcpu=cortex_m4 -std=c11 -O2 -Wall -Wextra -Iinclude -ffreestanding -c src/uatimer.c -o build/uatimer_m4_O2.o
-  clang -target thumbv7em-none-eabi -mcpu=cortex_m4 -std=c11 -Os -Iinclude -ffreestanding -c src/uatimer.c -o build/uatimer_m4_Os.o
+  python3 -m ziglang cc -std=c11 -O2 -Wall -Wextra -Iinclude -c src/uatimer.c -o build/uatimer_host.o
+  python3 -m ziglang cc -std=c11 -O2 -Wall -Wextra -Iinclude -c src/lr_baseline.c -o build/lr_baseline_host.o
+  python3 -m ziglang cc --target=thumb-freestanding-eabi -mcpu=cortex_m4 -std=c11 -O2 -Wall -Wextra -Iinclude -ffreestanding -c src/uatimer.c -o build/uatimer_m4_O2.o
+  python3 -m ziglang cc --target=thumb-freestanding-eabi -mcpu=cortex_m4 -std=c11 -Os -Iinclude -ffreestanding -c src/uatimer.c -o build/uatimer_m4_Os.o
   python3 tools/elf_size.py --provenance build/*.o
-build/uatimer_host.o: .text 1222 B, .rodata 120 B, .data 0 B, .bss 0 B (flash 1342 B, ram 0 B)
-build/lr_baseline_host.o: .text 1456 B, .rodata 32 B, .data 0 B, .bss 0 B (flash 1488 B, ram 0 B)
-build/uatimer_m4_O2.o: .text 1270 B, .rodata 0 B, .data 0 B, .bss 0 B (flash 1270 B, ram 0 B)
-build/uatimer_m4_Os.o: .text 1084 B, .rodata 0 B, .data 0 B, .bss 0 B (flash 1084 B, ram 0 B)
+build/uatimer_host.o: .text 1479 B, .rodata 48 B, .data 0 B, .bss 0 B (flash 1527 B, ram 0 B)
+build/lr_baseline_host.o: .text 1327 B, .rodata 24 B, .data 0 B, .bss 0 B (flash 1351 B, ram 0 B)
+build/uatimer_m4_O2.o: .text 1466 B, .rodata 0 B, .data 0 B, .bss 0 B (flash 1466 B, ram 0 B)
+build/uatimer_m4_Os.o: .text 1256 B, .rodata 0 B, .data 0 B, .bss 0 B (flash 1256 B, ram 0 B)
