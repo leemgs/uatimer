@@ -1,23 +1,21 @@
 {
-  "pages": 56,
-  "abstract_words": 239,
-  "keywords": 5,
+  "pages": 37,
+  "abstract_words": 199,
+  "keywords": 3,
   "keyword_list": [
     "dynamic power management",
     "idle-timeout policy",
-    "embedded operating systems",
-    "hardware/software co-design",
-    "deterministic verification"
+    "hardware/software co-design"
   ],
   "highlight_bullets": 5,
   "highlight_lengths": [
+    79,
     72,
     71,
-    72,
-    70,
-    72
+    77,
+    70
   ],
-  "highlight_max_len": 72,
+  "highlight_max_len": 79,
   "samsung_in_pdf": 0,
   "gmail_in_pdf": 0,
   "sungkyunkwan_in_pdf": 1,
@@ -25,7 +23,7 @@
   "undefined_refs_or_cites": 0,
   "overfull_hbox": 0,
   "latex_errors": 0,
-  "references": 33,
+  "references": 36,
   "checks": {
     "abstract_le_250": true,
     "keywords_1_to_7": true,

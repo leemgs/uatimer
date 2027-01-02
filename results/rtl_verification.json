@@ -1,0 +1,99 @@
+{
+  "tools": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "yosys": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)"
+  },
+  "rtl_equivalence": {
+    "stimulus_commands": 10897,
+    "bit_exact": true,
+    "mismatches": 0,
+    "cycles_per_event_min": 79,
+    "cycles_per_event_max": 79,
+    "cycles_mode_set_max": 22,
+    "note": "activating edges of cmd_valid to done; the event path is a fixed number of cycles (17-cycle shared sequential multiplier, no data-dependent loop)"
+  },
+  "fixed_vs_double": {
+    "traces": 111,
+    "events": 70671,
+    "exact_threshold_matches": 70666,
+    "exact_threshold_pct": 99.9929,
+    "max_abs_diff_ms": 1.0,
+    "max_abs_energy_diff_pct": 0.0,
+    "by_group": {
+      "web": {
+        "traces": 20,
+        "events": 2947,
+        "exact": 2947,
+        "max_abs_diff_ms": 0.0,
+        "max_energy_diff_pct": 0.0
+      },
+      "arvr": {
+        "traces": 20,
+        "events": 23179,
+        "exact": 23174,
+        "max_abs_diff_ms": 1.0,
+        "max_energy_diff_pct": 0.0
+      },
+      "sensing": {
+        "traces": 20,
+        "events": 1211,
+        "exact": 1211,
+        "max_abs_diff_ms": 0.0,
+        "max_energy_diff_pct": 0.0
+      },
+      "esp32": {
+        "traces": 1,
+        "events": 283,
+        "exact": 283,
+        "max_abs_diff_ms": 0.0,
+        "max_energy_diff_pct": 0.0
+      },
+      "lorawan50": {
+        "traces": 50,
+        "events": 43051,
+        "exact": 43051,
+        "max_abs_diff_ms": 0.0,
+        "max_energy_diff_pct": 0.0
+      }
+    }
+  },
+  "synthesis": {
+    "ice40": {
+      "cells": {
+        "SB_CARRY": 417,
+        "SB_DFFER": 487,
+        "SB_DFFES": 14,
+        "SB_DFFR": 3,
+        "SB_LUT4": 920
+      },
+      "LUT4": 920,
+      "FF": 504,
+      "CARRY": 417,
+      "note": "yosys synth_ice40; fits iCE40 UP5K (5280 LUT4, 5280 FF) at 17.4% LUT, 9.5% FF"
+    },
+    "xc7": {
+      "cells": {
+        "BUFG": 1,
+        "CARRY4": 102,
+        "FDCE": 491,
+        "FDPE": 14,
+        "IBUF": 38,
+        "INV": 532,
+        "LUT1": 4,
+        "LUT2": 304,
+        "LUT3": 90,
+        "LUT4": 42,
+        "LUT5": 157,
+        "LUT6": 169,
+        "MUXF7": 29,
+        "MUXF8": 1,
+        "OBUF": 97
+      },
+      "LUTs": 766,
+      "FF": 505,
+      "CARRY4": 102,
+      "note": "yosys synth_xilinx -family xc7 (LUT6-based); no vendor place-and-route or timing"
+    },
+    "scope": "open-source logic synthesis with yosys 0.52 (LUT/FF/carry cell counts only); no commercial tool, no place-and-route, no measured Fmax/power"
+  }
+}

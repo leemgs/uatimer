@@ -14,7 +14,7 @@ endif
 CORE    := src/uatimer.c src/lr_baseline.c
 BUILD   := build
 
-.PHONY: all test replay clean demo ablate simulate layout realtime hw-test os-testbed verify-os-testbed
+.PHONY: all test replay clean demo ablate simulate layout realtime hw-test os-testbed verify-os-testbed waveform rtl
 all: $(BUILD)/uatimer_replay $(BUILD)/uatimer_test $(BUILD)/uatimer_ablate $(BUILD)/uatimer_simulate $(BUILD)/uatimer_realtime
 
 $(BUILD):
@@ -121,6 +121,20 @@ memory:
 	$(CC) -std=c11 -O2 -Wall -Wextra -Werror -Iinclude src/uatimer.c src/memory_regret.c -o $(BUILD)/uatimer_memory -lm
 	python3 tools/memory_pareto.py
 	python3 tools/make_memory_table.py
+
+# r4 additions (all $0, deterministic):
+#   waveform  measured-current waveform replay of every policy over the archived
+#             10 ms ESP32 PPK2 samples (needs the raw npz; see tools/waveform_replay.py)
+#   rtl       fixed-point RTL core: iverilog equivalence vs the C twin, fixed-vs-double
+#             comparison on all traces, yosys logic synthesis cell counts
+$(BUILD)/waveform_decisions: $(CORE) tools/waveform_decisions.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -o $@ $(LDLIBS)
+
+waveform: $(BUILD)/uatimer_simulate $(BUILD)/waveform_decisions
+	python3 tools/waveform_replay.py
+
+rtl:
+	python3 tools/rtl_verify.py
 
 # Hardware/OS experiment harness gate:
 #  (1) real-time C runner smoke replay on a short wall-clock slice,

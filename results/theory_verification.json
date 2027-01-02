@@ -14,7 +14,7 @@
     {
       "id": "T1c-regime-boundary-identity",
       "status": "pass",
-      "detail": "max |left-right| over 200 random empirical distributions = 2.665e-15; symbolic exponential closed form matches: True"
+      "detail": "max |left-right| over 200 random empirical distributions = 2.665e-15; symbolic exponential closed form matches: True; corrected inequality direction (Pareto alpha=2: I<0 on (b,inf), I(2b)=-b/4, C' sign change at 2b, I->0): True; T->inf limit E[(d-f)^+]=S(f)MRL(f): True"
     },
     {
       "id": "T1d-pareto-optimum",
@@ -22,24 +22,34 @@
       "detail": "for Pareto arrivals S(T)=(b/T)^alpha the unique static optimum is T* = alpha b and the curvature of E[e] there is q/(alpha^{alpha+1} b)"
     },
     {
-      "id": "T1d-mean-residual-life",
+      "id": "T1d-inverse-hazard",
       "status": "pass",
-      "detail": "Pareto alpha=2: mean residual life at f is f, so the floor f=b is improved iff f>b*1"
+      "detail": "Pareto: r(T)=S/f=T/alpha, optimum r(T*)=b at T*=alpha b; r(T)>=b on [f,inf) iff f>=alpha b is the sufficient condition. Counterexample to the old MRL claim: alpha=2, f=b has MRL(b)=b<=b yet C(2b)-C(b)=-b/4<0 (T*=2b is the minimiser) with P_i=2,P_s=1,q=1,K=b"
+    },
+    {
+      "id": "T1d-two-point-counterexample",
+      "status": "pass",
+      "detail": "two-point law (d=f+0.01b w.p. 0.9, f+9b w.p. 0.1; P_i=2,P_s=1,q=1,K=b): MRL(f)=0.909b<=b, C(f)=3.909, C(f+1.5b)=3.068, C(f+0.01b)=3.019 (atom jump), C(f+9b)=3.818"
     },
     {
       "id": "T2a-curvature-floor",
       "status": "pass",
-      "detail": "min C''(T)/q over alpha in [1.25,2], T in [b,2b] = 0.13139/b >= 1/32 /b"
+      "detail": "min C''(T)b/q over alpha in [1.25,2], T in [b,2b] = 0.13139 >= 1/8"
     },
     {
       "id": "T2a-pigeonhole-constant",
       "status": "pass",
-      "detail": "half-curvature * (0.1875 b/S)^2 = 0.000549 q b/S^2 >= q b/(2048 S^2)"
+      "detail": "half-curvature * (0.375 b/S)^2 = 0.008789 q b/S^2 >= q b/(128 S^2)"
     },
     {
       "id": "T2a-counterexample-search",
       "status": "pass",
-      "detail": "1000/1000 random output sets of S states violate the lower bound; minimum (worst excess - bound) over S in 2..32: 1.290e-04"
+      "detail": "1000/1000 random output sets exceed the lower bound qb/(128 S^2); minimum slack over S in 2..32: 9.789e-04 qb"
+    },
+    {
+      "id": "T2a-regret-montecarlo",
+      "status": "pass",
+      "detail": "alpha=2, S=4: min_theta C(theta)-C(T*)=0.0016 qb (bound 0.0005); empirical expected regret on 400k i.i.d. samples=0.2512 qb >= excess"
     },
     {
       "id": "T2b-union-bound",

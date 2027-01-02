@@ -115,6 +115,8 @@ def extract_esp32(zip_path):
     p_i, p_s = p_awake_mw, p_sleep_uw / 1000.0
     b_ms = (e_tr_measured - p_s * tau_tr_ms / 1000.0) / (p_i - p_s) * 1000.0
     t_be = max(tau_tr_ms, b_ms)
+    # b of the paper's energy accounting Eq. (8): b = 1000 E_tr / (P_i - P_s)
+    b_accounting = 1000.0 * e_tr_measured / (p_i - p_s)
     scalars = {
         "source": "Zenodo 25514918 (doi:10.5281/zenodo.25514918), CC BY 4.0",
         "instrument": "Nordic Power Profiler Kit II, ampere-meter mode, 10 ms samples, 24 h",
@@ -126,7 +128,8 @@ def extract_esp32(zip_path):
         "tau_tr_ms_median": round(tau_tr_ms, 1),
         "E_tr_mJ_mean": round(e_tr_measured, 5),
         "E_tr_mJ_p95": round(sorted(e_tr_mj)[int(0.95 * len(e_tr_mj))], 5),
-        "b_ms": round(b_ms, 4),
+        "b_eq1_premax_ms": round(b_ms, 4),
+        "b_accounting_ms": round(b_accounting, 4),
         "T_be_EQ1_ms": round(t_be, 3),
         "V_rail": V_RAIL,
         "gap_ms_min": min(gaps_ms), "gap_ms_median": int(st.median(gaps_ms)),

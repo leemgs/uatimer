@@ -9,9 +9,13 @@ step with SymPy and searches numerically for counterexamples:
   T1b  adversarial lower bound 2 - P_s/P_i for any deterministic causal policy
   T1c  regime-boundary identity  E[e(d,T)-e(d,f)] = q[ Int_f^T S - b(F(T)-F(f)) ]
        on parametric distributions (two-point, exponential, uniform, Pareto)
-  T1d  optimality condition S(T*) = b f(T*) and curvature for Pareto
+  T1d  optimality condition S(T*) = b f(T*) (inverse hazard 1/h(T*) = b) and
+       curvature for Pareto; counterexamples to the old mean-residual-life claim
+       (Pareto alpha=2 at f=b; two-point distribution) and the sufficient
+       inverse-hazard condition
   T2a  finite-state resolution lower bound: curvature floor, spacing argument,
-       bound  q b / (2048 S^2)  for S = 2^m states
+       bound  q b / (128 S^2)  for S = 2^m states, plus a Monte-Carlo check of
+       the expected-regret implication on i.i.d. samples
   T2b  sample-complexity upper side: Hoeffding/union bound constant check
   T1e  identity applied to the actual 20 browsing traces and to the EMWA/
        floor policy difference (matches the simulator's A1 - A0)
@@ -160,11 +164,36 @@ def t1c_identity():
     E3 = sp.integrate(((c * mu) - (a * mu)) * dens, (x, c * mu, sp.oo))
     direct = sp.simplify(E2 + E3)
     sym_ok = sp.simplify(lhs - direct) == 0
-    ok = max_err < 1e-9 and bool(sym_ok)
+    # direction check (corrected Eq. 10): for Pareto alpha=2 with f=b, the band
+    # quantity I(T)=int_f^T S - b(F(T)-F(f)) is negative on (b,inf) (raising the
+    # floor above b always helps, approaching the limit C(inf)=C(b) from below),
+    # is minimised at T*=2b (I=-b/4), and C'(T)=q(S(T)-b f(T)) changes sign there.
+    I = lambda TT: (sp.integrate((b / x) ** 2, (x, b, TT))
+                    - b * (sp.integrate(sp.diff(-((b / x) ** 2), x), (x, b, TT))))
+    cprime_sign = lambda TT: sp.simplify(((b / TT) ** 2) - b * (2 * b ** 2 / TT ** 3))
+    I2 = sp.simplify(I(2 * b) / b)          # in units of b
+    I3 = sp.simplify(I(3 * b) / b)
+    ok_dir = (bool(I(1.5 * b).subs(b, 1) < 0) and sp.simplify(I2 + sp.Rational(1, 4)) == 0
+              and bool(I3 < 0) and bool(I3 > I2)
+              and bool(cprime_sign(1.5 * b).subs(b, 1) < 0)
+              and bool(cprime_sign(3 * b).subs(b, 1) > 0)
+              and sp.limit(I(T) / b, T, sp.oo) == 0)
+    # T->inf limit: int_f^inf S = S(f) MRL(f), so E[Delta]/q = S(f)(MRL(f)-b)
+    # verify symbolically on a parametric residual life: S(x)=exp(-h (x-f)) has MRL=1/h
+    h = sp.symbols("h", positive=True)
+    fS = sp.symbols("fS", positive=True)
+    Sexp = sp.exp(-h * (x - fS))
+    mrl_exp = sp.simplify(sp.integrate(Sexp, (x, fS, sp.oo)) / Sexp.subs(x, fS))
+    lim_ok = sp.simplify(mrl_exp - 1 / h) == 0
+    # and E[Delta] for f->inf equals q S(f)(MRL - b) in that case: S(f)(1/h - b)
+    lim_ok2 = sp.simplify(Sexp.subs(x, fS) * (mrl_exp - b) - (sp.exp(0) * (1 / h - b))) == 0
+    ok = max_err < 1e-9 and bool(sym_ok) and ok_dir and lim_ok and lim_ok2
     check("T1c-regime-boundary-identity", ok,
           f"max |left-right| over 200 random empirical distributions = {max_err:.3e}; "
-          f"symbolic exponential closed form matches: {bool(sym_ok)}")
-    return {"max_abs_err": max_err, "symbolic_exponential": bool(sym_ok)}
+          f"symbolic exponential closed form matches: {bool(sym_ok)}; corrected inequality "
+          f"direction (Pareto alpha=2: I<0 on (b,inf), I(2b)=-b/4, C' sign change at 2b, I->0): {ok_dir}; "
+          f"T->inf limit E[(d-f)^+]=S(f)MRL(f): {lim_ok and lim_ok2}")
+    return {"max_abs_err": max_err, "symbolic_exponential": bool(sym_ok), "direction_ok": ok_dir}
 
 
 def t1d_optimum():
@@ -185,84 +214,145 @@ def t1d_optimum():
     check("T1d-pareto-optimum", ok1 and ok2 and ok3,
           "for Pareto arrivals S(T)=(b/T)^alpha the unique static optimum is T* = alpha b and "
           "the curvature of E[e] there is q/(alpha^{alpha+1} b)")
-    # check regime-boundary corollary: at f with mean residual life <= b the floor is optimal
-    # Pareto mean residual life m(f) = f/(alpha-1) > b whenever f > (alpha-1)b, so a floor
-    # below (alpha-1)b is beaten and a floor at/above is not -- verify with alpha=2: m(f)=f
-    ok4 = sp.simplify(sp.integrate(((b / x) ** 2), (x, f, sp.oo)) / ((b / f) ** 2) - f) == 0
-    check("T1d-mean-residual-life", ok4,
-          "Pareto alpha=2: mean residual life at f is f, so the floor f=b is improved iff f>b*1")
-    return {"Tstar": str(Tstar), "curvature": str(curv)}
+    # The optimum condition S(T*)/f(T*) = b is the INVERSE HAZARD rate 1/h(T*) = b,
+    # not the mean residual life.  Verify r(T) = S/f = T/alpha for Pareto and that
+    # r(T) >= b for all T >= f iff f >= alpha b.
+    r = sp.simplify(S / dens_T)
+    ok4 = sp.simplify(r - T / alpha) == 0
+    # Counterexample to the old Corollary 1 (MRL(f) <= b => floor optimal):
+    # Pareto alpha=2, f=b: MRL(b)=b<=b but C'(b)<0 and T*=2b minimizes.
+    h = sp.symbols("h", positive=True)
+    ok5 = sp.simplify(sp.integrate(((b / x) ** 2), (x, f, sp.oo)) / ((b / f) ** 2) - f) == 0
+    C2_T = sp.simplify(sp.Integer(2) * (sp.integrate(sp.Integer(1), (x, 0, b)) + sp.integrate((b / x) ** 2, (x, b, T)))
+                        + b * (b / T) ** 2 + sp.integrate((b / x) ** 2, (x, T, sp.oo)))
+    # with P_i=2, P_s=1, q=1, K=b: C(T) is q*b times a dimensionless shape;
+    # evaluate at f=b (T=b) and at T*=2b symbolically with b>0
+    diff_sym = sp.simplify(C2_T.subs(T, 2 * b) - C2_T.subs(T, b))
+    ok6 = sp.simplify(diff_sym + b / 4) == 0 and bool(diff_sym.is_negative)
+    # Sufficient condition: C'(T) = q f_T(T) (r(T) - b); verify the factorisation.
+    S_gen, fT = sp.symbols("S_gen fT", positive=True)
+    ok7 = sp.simplify((q_expr * (S_gen - b * fT)) - q_expr * fT * (S_gen / fT - b)) == 0
+    ok_all = ok1 and ok2 and ok3 and ok4 and ok5 and ok6 and ok7
+    check("T1d-inverse-hazard", ok_all,
+          "Pareto: r(T)=S/f=T/alpha, optimum r(T*)=b at T*=alpha b; "
+          "r(T)>=b on [f,inf) iff f>=alpha b is the sufficient condition. "
+          "Counterexample to the old MRL claim: alpha=2, f=b has MRL(b)=b<=b yet "
+          f"C(2b)-C(b)={sp.simplify(diff_sym)}<0 (T*=2b is the minimiser) with P_i=2,P_s=1,q=1,K=b")
+    # two-point counterexample (discrete): d=f+0.01b w.p. 0.9, d=f+9b w.p. 0.1
+    d1, d2 = 1.01, 10.0
+    def e2(d, TT):
+        return 2.0 * min(d, TT) + ((1.0 + (d - TT)) if d > TT else 0.0)
+    def C2(TT):
+        return 0.9 * e2(d1, TT) + 0.1 * e2(d2, TT)
+    mrl = 0.9 * (d1 - 1.0) + 0.1 * (d2 - 1.0)
+    vals = {"C_f": C2(1.0), "C_1.5b": C2(1.5), "C_d1": C2(d1), "C_d2": C2(d2), "C_inf": C2(1e9)}
+    ok_tp = (abs(mrl - 0.909) < 1e-12 and abs(vals["C_f"] - 3.909) < 1e-12
+             and abs(vals["C_1.5b"] - 3.068) < 1e-12 and abs(vals["C_d1"] - 3.019) < 1e-12
+             and vals["C_1.5b"] < vals["C_f"] and vals["C_d2"] < vals["C_f"])
+    check("T1d-two-point-counterexample", ok_tp,
+          f"two-point law (d=f+0.01b w.p. 0.9, f+9b w.p. 0.1; P_i=2,P_s=1,q=1,K=b): "
+          f"MRL(f)={mrl:.3f}b<=b, C(f)={vals['C_f']:.3f}, C(f+1.5b)={vals['C_1.5b']:.3f}, "
+          f"C(f+0.01b)={vals['C_d1']:.3f} (atom jump), C(f+9b)={vals['C_d2']:.3f}")
+    return {"Tstar": str(Tstar), "curvature": str(curv), "inverse_hazard": str(r),
+            "two_point": vals}
 
 
 def t2a_memory_lower_bound():
     # family F_alpha: Pareto with support b, shape alpha in [1.25, 2.0]
-    # C''(T) = q alpha (1-alpha...) derive: for S=(b/T)^alpha:
-    #   C''(T)/q = alpha b^alpha T^{-alpha-2} ((alpha+1) b - T)
-    # min over alpha in [1.25,2], T in [b, 2b]
+    # C''(T) = q alpha b^alpha T^{-alpha-2} ((alpha+1) b - T), so
+    #   C''(T) * b / q = alpha (b/T)^alpha ((alpha+1) - T/b)
+    # minimum over alpha in [1.25,2], T in [b,2b] is 0.13139 >= 1/8 (attained at
+    # alpha=1.25, T=2b).
     al = sp.symbols("al", positive=True)
     curv = al * (b / T) ** al * ((al + 1) * b - T) / (b ** 2)   # C''/q in units 1/b
-    # numerically find the minimum over the box
     fcurv = sp.lambdify((al, T), curv.subs(b, 1), "numpy")
     al_grid = np.linspace(1.25, 2.0, 301)
     T_grid = np.linspace(1.0, 2.0, 201)
     vals = fcurv(al_grid[:, None], T_grid[None, :])
     cmin = float(vals.min())
-    ok1 = cmin >= 1.0 / 32.0
-    # spacing: N = 2S+1 targets alpha_j = 1.25 + j*0.75/(2S), j=0..2S, spacing 0.75/(2S)
-    # -> in threshold units T*_j = alpha_j b spacing 0.75 b/(2S) = 0.375 b/S
-    # nearest-target distance > spacing/2 = 0.1875 b/S ; excess >= 1/2 cmin (dist)^2
-    # with cmin>=1/32: excess >= q/(64 b) * (0.1875 b/S)^2 = q b * 0.0005493 / S^2 >= q b/(2048 S^2)
-    coeff = 0.5 * (1 / 32.0) * (0.1875) ** 2
-    ok2 = coeff >= 1.0 / 2048.0
+    ok1 = cmin >= 1.0 / 8.0
+    # spacing: N = S+1 environments alpha_j = 1.25 + 0.75 j / S (j=0..S), so the
+    # optimal thresholds T*_j = alpha_j b are spaced Delta = 0.75 b / S.  With at
+    # most S outputs, some T*_j lies at distance >= Delta/2 = 0.375 b/S from
+    # every output; Taylor with curvature >= q/(8b) gives excess
+    #   >= 1/2 * (q/(8b)) * (0.375 b/S)^2 = 0.008789 q b / S^2 >= q b / (128 S^2).
+    coeff = 0.5 * (1 / 8.0) * (0.75 / 2.0) ** 2
+    ok2 = coeff >= 1.0 / 128.0
     check("T2a-curvature-floor", ok1,
-          f"min C''(T)/q over alpha in [1.25,2], T in [b,2b] = {cmin:.5f}/b >= 1/32 /b")
+          f"min C''(T)b/q over alpha in [1.25,2], T in [b,2b] = {cmin:.5f} >= 1/8")
     check("T2a-pigeonhole-constant", ok2,
-          f"half-curvature * (0.1875 b/S)^2 = {coeff:.6f} q b/S^2 >= q b/(2048 S^2)")
-    # explicit counterexample search: for small S, try many output sets Theta (|Theta|=S)
-    # and environments F_alpha (N=2S+1); verify max excess >= bound.
+          f"half-curvature * (0.375 b/S)^2 = {coeff:.6f} q b/S^2 >= q b/(128 S^2)")
+
+    # explicit counterexample search: for small S, try many output sets Theta
+    # (|Theta|=S) against the N=S+1 environments; the worst-environment excess
+    # min_theta C_alpha(theta) - C_alpha(alpha b) must be >= q b/(128 S^2).
     rng = random.Random(23)
     n_test, n_ok = 0, 0
     worst_margin = 1e9
+
+    def C_norm(alpha, th):
+        # C_alpha(T)/(q b) with b=1, P_s/q=1 (so P_i/q=2), K=q b:
+        # C = P_i int_0^T S + K S(T) + P_s int_T^inf S ; in units qb
+        th = np.asarray(th, float)
+        if th <= 1.0:
+            return 2.0 * th + 1.0 + (1.0 + 1.0 / (alpha - 1.0) - th)
+        int0T = 1.0 + (1.0 - th ** (1.0 - alpha)) / (alpha - 1.0)
+        intTinf = th ** (1.0 - alpha) / (alpha - 1.0)
+        return 2.0 * int0T + th ** (-alpha) + intTinf
+
     for m in (1, 2, 3, 4, 5):
         S = 2 ** m
-        N = 2 * S + 1
-        alphas = [1.25 + (2.0 - 1.25) * j / (2 * S) for j in range(N)]
-        # note: j=2S gives alpha=2.0; spacing 0.75/(2S)
-        targets = [a for a in alphas]
-
-        def ex(curve_a, th):
-            # excess / (q b) at threshold th (in units of b) for environment alpha
-            Ts = np.linspace(1.0, 2.0, 2001)
-            c = al * 0  # placeholder
-            return None
-        # curve C_alpha(th)/q b = Int_b^th S + b S(th) ... compute numerically:
-        def C(alpha, th):
-            # C(T) = P_i Int_0^T S + K S(T) + P_s Int_T^inf S ; /(q b):
-            # with b=1,K=q: P_i/q = 1 + P_s/q; normalize P_s=0 for shape only? keep P_s/q=1
-            th = np.asarray(th, float)
-            # Int_0^th S: S=1 on [0,1], (1/x)^a beyond
-            int_0_th = np.where(th <= 1, th, 1.0 + np.where(th > 1, ((1.0) ** (1 - alpha)) * (th ** (1 - alpha) - 1) / (1 - alpha), 0.0))
-            S_th = np.where(th <= 1, 1.0, th ** (-alpha))
-            return int_0_th + 1.0 * S_th  # q b units, K/q = b =1
+        alphas = [1.25 + 0.75 * j / S for j in range(S + 1)]
+        bound = 1.0 / (128.0 * S * S)
         for _ in range(200):
-            thetas = sorted(rng.uniform(1.0, 2.0) for _ in range(S))
+            # outputs anywhere in [b, T_max] with T_max/b = 10; values above 2b
+            # are clipped to 2b (C_alpha is increasing on [2b, inf))
+            raw = sorted(rng.uniform(1.0, 10.0) for _ in range(S))
+            thetas = [min(x, 2.0) for x in raw]
             worst = 0.0
-            for a in targets:
-                # nearest theta
-                i = int(np.argmin([abs(t - a) for t in thetas]))
-                d_ = abs(thetas[i] - a)
-                # excess via Taylor with numeric second derivative bound is >= 1/2*(1/32)*d^2
-                excess = C(a, thetas[i]) - C(a, a)
+            for a in alphas:
+                best_theta = min(thetas, key=lambda th: C_norm(a, th))
+                excess = C_norm(a, best_theta) - C_norm(a, a)
                 worst = max(worst, excess)
-            bound = 1.0 / (2048.0 * S * S)
             n_test += 1
             if worst >= bound - 1e-12:
                 n_ok += 1
             worst_margin = min(worst_margin, worst - bound)
     check("T2a-counterexample-search", n_ok == n_test,
-          f"{n_ok}/{n_test} random output sets of S states violate the lower bound; "
-          f"minimum (worst excess - bound) over S in 2..32: {worst_margin:.3e}")
-    return {"cmin": cmin, "coeff": coeff, "tests": n_test, "pass": n_ok}
+          f"{n_ok}/{n_test} random output sets exceed the lower bound qb/(128 S^2); "
+          f"minimum slack over S in 2..32: {worst_margin:.3e} qb")
+
+    # Monte-Carlo check of the regret implication: for one worst-case environment
+    # (alpha=2, S=4, random Theta) the empirical expected regret
+    # E[e(d,theta) - min_{T'} e(d,T')] on i.i.d. samples is >= min_theta C(theta)-C(T*).
+    rng2 = np.random.default_rng(5)
+    a, S = 2.0, 4
+    thetas = np.array([1.05, 1.4, 1.7, 1.85])
+    # i.i.d. Pareto(alpha=2) on [b,inf): d = 1/sqrt(U) in units b
+    u = rng2.random(400000)
+    d = 1.0 / np.sqrt(u)
+    def e_vec(dd, TT):
+        return 2.0 * np.minimum(dd, TT) + (dd > TT) * (1.0 + (dd - TT))
+    # regret relative to the restricted-domain clairvoyant min over T' >= 1
+    # (in units b; e(d,T') is minimised at T'->d- or T'=1; compute min over T')
+    # min_{T' in [1,2]} e: for d>2: min(e(d,1), e(d,2)) ; for 1<d<=2: e(d,d-)=2d
+    e_min = np.where(d <= 2.0, 2.0 * d, np.minimum(e_vec(d, 1.0), e_vec(d, 2.0)))
+    excess_theta = np.min(np.stack([C_norm(a, t) for t in thetas]) - C_norm(a, a))
+    reg = []
+    for t in thetas:
+        reg.append(float(np.mean(e_vec(d, t) - e_min)))
+    mc_reg = min(reg)
+    ok3 = mc_reg >= excess_theta - 1e-3 and excess_theta > 1.0 / (128.0 * S * S)
+    check("T2a-regret-montecarlo", ok3,
+          f"alpha=2, S=4: min_theta C(theta)-C(T*)={excess_theta:.4f} qb (bound {1/(128*S*S):.4f}); "
+          f"empirical expected regret on 400k i.i.d. samples={mc_reg:.4f} qb >= excess")
+
+    # non-vacuity note: the bound E_tr/(128*4^m) mJ exceeds 1 pJ (1e-9 mJ) only
+    # for m <= m_max; with the modeled E_tr=8 mJ compute m_max.
+    E_tr_mj = 8.0
+    mmax = max(m for m in range(1, 40) if E_tr_mj / (128.0 * 4 ** m) >= 1e-9)
+    return {"cmin": cmin, "coeff": coeff, "tests": n_test, "pass": n_ok,
+            "monte_carlo_regret_qb": mc_reg, "nonvacuous_m_max_Etr8mJ": mmax}
 
 
 def t2b_sample_complexity():

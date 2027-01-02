@@ -297,7 +297,7 @@ class TestCalibrateAndVerify(unittest.TestCase):
     def test_parse_paper_params(self):
         tbl = cav.parse_paper_param_table(os.path.join(ROOT, "paper", "main.tex"))
         self.assertEqual(set(tbl), {"web", "arvr", "sensing"})
-        self.assertAlmostEqual(tbl["web"]["p_idle_mw"], 37.1, places=3)
+        self.assertAlmostEqual(tbl["web"]["p_idle_mw"], 37.0757, places=4)
         self.assertAlmostEqual(tbl["web"]["p_sleep_mw"], 3.8, places=3)
         self.assertAlmostEqual(tbl["sensing"]["p_sleep_mw"], 0.006, places=6)
         self.assertAlmostEqual(tbl["arvr"]["tau_tr_ms"], 120.0, places=3)
