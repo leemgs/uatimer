@@ -1,0 +1,23 @@
+{
+  "valid_transitions": 10000000,
+  "extreme_transitions": 4000000,
+  "valid_violations": 0,
+  "extreme_violations": 0,
+  "violation_I1_range": 0,
+  "violation_I2_floor": 0,
+  "violation_I3_monotone": 0,
+  "determinism_replay_checked": true,
+  "valid_state_hash": "7520c5cc5c46e528",
+  "extreme_state_hash": "45266086ef5d733c",
+  "first_failure": "",
+  "compiler": "python3 -m ziglang cc (clang 22.1.8)",
+  "sanitizers": [
+    "address",
+    "undefined",
+    "-fno-sanitize-recover=all"
+  ],
+  "static_forbidden_calls": [],
+  "static_loops_in_core": 0,
+  "flags": "-std=c11 -O1 -g -Wall -Wextra -Werror",
+  "all_pass": true
+}

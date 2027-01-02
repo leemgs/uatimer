@@ -1,0 +1,37 @@
+{
+  "esp32": {
+    "source": "Zenodo 25514918 (doi:10.5281/zenodo.25514918), CC BY 4.0",
+    "instrument": "Nordic Power Profiler Kit II, ampere-meter mode, 10 ms samples, 24 h",
+    "samples": 8640001,
+    "duration_s": 86400.0,
+    "wake_cycles": 284,
+    "P_sleep_uW": 24.818,
+    "P_awake_mW": 51.404,
+    "tau_tr_ms_median": 30.0,
+    "E_tr_mJ_mean": 0.00172,
+    "E_tr_mJ_p95": 0.00746,
+    "b_ms": 0.019,
+    "T_be_EQ1_ms": 30.0,
+    "V_rail": 3.3,
+    "gap_ms_min": 303300,
+    "gap_ms_median": 303550,
+    "gap_ms_max": 303900,
+    "note": "Measured scalars extracted from the archived PPK2 trace. P_awake is the mean current of the active windows times 3.3 V; it is the idle-wait power of the modelled counterfactual in which the node stays awake between wake events. E_tr is the excess energy of the rising edge over the steady active current.",
+    "sha256_trace": "dfd529614fccb1b98c8d15919471f4543bbcdf6b3a579a049722e654c9099a46"
+  },
+  "lorawan": {
+    "sessions": 50,
+    "intervals": 43051,
+    "gap_ms_p10": 29158,
+    "gap_ms_p50": 30120,
+    "gap_ms_p90": 58495,
+    "gap_ms_max": 1597060,
+    "fraction_gt_45s": 0.1051,
+    "environments": [
+      "Laboratory",
+      "MultiFloorBuilding",
+      "Residential",
+      "UndergroundIndustrial"
+    ]
+  }
+}

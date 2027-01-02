@@ -1,0 +1,108 @@
+{
+  "sympy_version": "1.14.0",
+  "checks": [
+    {
+      "id": "T1a-fixed-threshold-ratio",
+      "status": "pass",
+      "detail": "rho(T) = (K+P_i T)/(K+P_s T) for T>=b and 1+K/(P_i T) for T<=b, both decreasing/increasing towards T=b where rho(b) = 2 - P_s/P_i"
+    },
+    {
+      "id": "T1b-deterministic-lower-bound",
+      "status": "pass",
+      "detail": "over 20000 random (P_i,P_s,E_tr,T>=b) draws, (K+P_i T)/(K+P_s T) - (2-P_s/P_i) >= 4.002e-06"
+    },
+    {
+      "id": "T1c-regime-boundary-identity",
+      "status": "pass",
+      "detail": "max |left-right| over 200 random empirical distributions = 2.665e-15; symbolic exponential closed form matches: True"
+    },
+    {
+      "id": "T1d-pareto-optimum",
+      "status": "pass",
+      "detail": "for Pareto arrivals S(T)=(b/T)^alpha the unique static optimum is T* = alpha b and the curvature of E[e] there is q/(alpha^{alpha+1} b)"
+    },
+    {
+      "id": "T1d-mean-residual-life",
+      "status": "pass",
+      "detail": "Pareto alpha=2: mean residual life at f is f, so the floor f=b is improved iff f>b*1"
+    },
+    {
+      "id": "T2a-curvature-floor",
+      "status": "pass",
+      "detail": "min C''(T)/q over alpha in [1.25,2], T in [b,2b] = 0.13139/b >= 1/32 /b"
+    },
+    {
+      "id": "T2a-pigeonhole-constant",
+      "status": "pass",
+      "detail": "half-curvature * (0.1875 b/S)^2 = 0.000549 q b/S^2 >= q b/(2048 S^2)"
+    },
+    {
+      "id": "T2a-counterexample-search",
+      "status": "pass",
+      "detail": "1000/1000 random output sets of S states violate the lower bound; minimum (worst excess - bound) over S in 2..32: 1.290e-04"
+    },
+    {
+      "id": "T2b-union-bound",
+      "status": "pass",
+      "detail": "eps = B sqrt(ln(S/delta)/(2n)) solves S exp(-2 n eps^2/B^2) = delta"
+    },
+    {
+      "id": "T1e-trace-identity",
+      "status": "pass",
+      "detail": "pointwise identity on 171 floor-binding steps of the 20 web traces: max |lhs-rhs| = 2.842e-14 mJ; mean(A1-A0) from identity = 2.453 mJ vs direct replay 2.453 mJ"
+    }
+  ],
+  "platform_numbers": {
+    "web": {
+      "P_i_mW": 37.0757,
+      "P_s_mW": 3.8,
+      "E_tr_mJ": 8.0,
+      "tau_tr_ms": 120.0,
+      "b_ms": 240.4157,
+      "T_be_EQ1_ms": 226.712,
+      "T_be_config_ms": 226.0,
+      "floor_minus_b_ms": -14.4157,
+      "worst_case_ratio": 1.89751
+    },
+    "arvr": {
+      "P_i_mW": 125.0521,
+      "P_s_mW": 3.8,
+      "E_tr_mJ": 8.0,
+      "tau_tr_ms": 120.0,
+      "b_ms": 65.9782,
+      "T_be_EQ1_ms": 120.0,
+      "T_be_config_ms": 120.0,
+      "floor_minus_b_ms": 54.0218,
+      "worst_case_ratio": 1.96961
+    },
+    "sensing": {
+      "P_i_mW": 9.6668,
+      "P_s_mW": 0.006,
+      "E_tr_mJ": 0.02,
+      "tau_tr_ms": 2.0,
+      "b_ms": 2.0702,
+      "T_be_EQ1_ms": 2.069,
+      "T_be_config_ms": 2.0,
+      "floor_minus_b_ms": -0.0702,
+      "worst_case_ratio": 1.99938
+    },
+    "public_esp32": {
+      "P_i_mW": 51.404,
+      "P_s_mW": 0.024818,
+      "E_tr_mJ": 0.00172,
+      "tau_tr_ms": 30.0,
+      "b_ms": 0.0335,
+      "T_be_EQ1_ms": 30.0,
+      "T_be_config_ms": 30.0,
+      "floor_minus_b_ms": 29.9665,
+      "worst_case_ratio": 1.99952
+    }
+  },
+  "web_trace_identity": {
+    "floor_binding_steps": 171,
+    "mean_A1_minus_A0_mJ": 2.4528,
+    "identity_mean_mJ": 2.4528,
+    "max_pointwise_err": 2.842170943040401e-14
+  },
+  "all_pass": true
+}
