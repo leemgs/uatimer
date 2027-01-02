@@ -5,7 +5,7 @@
 - **Deliverables (downloads/uatimer-jsa-20270102-r2/):** `uatimer_jsa_manuscript_r2_20270102.pdf`,
   `ref_audit_uatimer_20270102.md`, `revision_summary_r2_20270102.md` (= this file)
 - **Manuscript state:** 38 pages (elsarticle preprint, single column, 12 pt), 0 overfull hboxes, 0 undefined
-  references/citations; abstract 245 words (≤ 250); 6 keywords; 5 highlights ≤ 85 chars (73/75/70/63/73);
+  references/citations; abstract 240 words (≤ 250); 6 keywords; 5 highlights ≤ 85 chars (73/75/70/63/73);
   31 references; SKKU-only author block (`Samsung` 0, `gmail` 0 in the PDF text).
 - **PDF SHA-256:** `3cd1680f3d23fee868e81409045e328d531aa525a92e9d3c8b6c79f7362aa7e3` (504,941 bytes)
 
@@ -142,7 +142,7 @@ checks in `verify_robustness.py`).
 |---|---|
 | `pdflatex` ×2 + `bibtex` (elsarticle 12 pt) | 38 pages, 0 errors, 0 overfull hbox, 0 undefined refs/cites, 1 benign bibtex warning (kim2012diapause pages) |
 | `tools/check_pdf_layout.py paper/main.pdf --single-column --max-pages 45` | layout ok (print area; single column) |
-| Abstract / keywords / highlights / SKKU | 245 words / 6 / 5 bullets 73,75,70,63,73 chars / `Samsung`=0, `gmail`=0, `Sungkyunkwan`=1, `leemgs@g.skku.edu`=1 |
+| Abstract / keywords / highlights / SKKU | 240 words / 6 / 5 bullets 73,75,70,63,73 chars / `Samsung`=0, `gmail`=0, `Sungkyunkwan`=1, `leemgs@g.skku.edu`=1 |
 | `./build/uatimer_test` (C unit tests) | 20/20 ok (`ALL TESTS PASSED (0 failures)`) |
 | `python3 -m unittest discover -s tests` | 4/4 OK |
 | `python3 -m unittest discover -s tools/hw_bench/tests` | 16/16 OK (paper-table test updated to effective floors) |

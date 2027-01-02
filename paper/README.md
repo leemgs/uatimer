@@ -9,7 +9,7 @@ Target: *Journal of Systems Architecture: Embedded Software Design* (Elsevier, I
 ## Current state (2027-01-02, r2 after the JSA review pass)
 
 - **38 pages** in the elsarticle preprint layout (single column, 12 pt), **0 overfull hboxes**, **0 undefined
-  references/citations**, abstract **245 words** (≤ 250), **6 keywords**, **5 highlights** (each ≤ 85 characters,
+  references/citations**, abstract **240 words** (≤ 250), **6 keywords**, **5 highlights** (each ≤ 85 characters,
   `highlights_jsa.txt`), **31 references** numbered in order of citation (BibTeX `elsarticle-num`, `references.bib`),
   author block SKKU-only (`Geunsik Lim`, `Sungkyunkwan University`, `leemgs@g.skku.edu`; zero `Samsung`/`gmail`).
 - **Retarget after IEEE IoT-J desk reject `IoT-81582-2026` (2027-01-02 00:14 KST).** The sentence-by-sentence
