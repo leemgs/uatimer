@@ -1,0 +1,42 @@
+{
+  "tools": {
+    "yosys": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)",
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()"
+  },
+  "stimulus": {
+    "commands": 1625,
+    "kind": "4 browsing traces with duty-amortisation segments + randomized stress",
+    "sha256": "e2709a6eb6378bfba45ccde6b678c1647239964e194e72e843a9553df0de0f80"
+  },
+  "designs": {
+    "base": {
+      "rtl": "rtl/uatimer_core.v",
+      "top": "uatimer_core",
+      "tb": "rtl/tb_uatimer_core.v",
+      "netlist_cells_from_yosys": true,
+      "netlist_lines": 16000,
+      "netlist_sha256": "1ad634150d230eaa21bc4ac21f50f826804417ac0e8708da86da5ef2d05f6d4a",
+      "commands": 1625,
+      "output_lines": 1625,
+      "mismatches": 0,
+      "bit_exact": true,
+      "sim_seconds": 55.4,
+      "scope": "post-synthesis iCE40 gate-level functional simulation with yosys cell models; no timing annotation, no power, not a board"
+    },
+    "pipe": {
+      "rtl": "rtl/uatimer_core_pipe.v",
+      "top": "uatimer_core_pipe",
+      "tb": "rtl/tb_uatimer_core_pipe.v",
+      "netlist_cells_from_yosys": true,
+      "netlist_lines": 16198,
+      "netlist_sha256": "10f2242259ff0459c64a89546b9992a541137c9ede80a9e76e52ac4a24cd84aa",
+      "commands": 1625,
+      "output_lines": 1625,
+      "mismatches": 0,
+      "bit_exact": true,
+      "sim_seconds": 51.3,
+      "scope": "post-synthesis iCE40 gate-level functional simulation with yosys cell models; no timing annotation, no power, not a board"
+    }
+  },
+  "scope": "synthesis (yosys synth_ice40) followed by gate-level functional simulation of the mapped netlist against the C twin; functional equivalence, no gate delays and no power"
+}

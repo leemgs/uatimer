@@ -1,0 +1,49 @@
+{
+  "scope": "exhaustive scan of every Q20.12 estimate in the unclipped range for the shipped Q0.16 mode coefficients against exact rational double-precision arithmetic; integer-exact comparison, no sampling",
+  "T_max_ms": 30000,
+  "states_scanned_total": 515854340,
+  "max_abs_diff_ms": 1,
+  "modes": [
+    {
+      "mode": "energy",
+      "rho_q": 45875,
+      "h_max": 175550464,
+      "states_scanned": 175550465,
+      "mismatches": 11460356,
+      "max_abs_diff_ms": 1,
+      "first_mismatch_h": 8777,
+      "last_mismatch_h": 175540696
+    },
+    {
+      "mode": "balanced",
+      "rho_q": 65536,
+      "h_max": 122888192,
+      "states_scanned": 122888193,
+      "mismatches": 0,
+      "max_abs_diff_ms": 0,
+      "first_mismatch_h": 0,
+      "last_mismatch_h": 0
+    },
+    {
+      "mode": "latency",
+      "rho_q": 85197,
+      "h_max": 94527488,
+      "states_scanned": 94527489,
+      "mismatches": 3338790,
+      "max_abs_diff_ms": 1,
+      "first_mismatch_h": 1575,
+      "last_mismatch_h": 94521501
+    },
+    {
+      "mode": "duty",
+      "rho_q": 0,
+      "h_max": 122888192,
+      "states_scanned": 122888193,
+      "mismatches": 0,
+      "max_abs_diff_ms": 0,
+      "first_mismatch_h": 0,
+      "last_mismatch_h": 0
+    }
+  ],
+  "statement": "for every Q20.12 estimate up to clipping and every shipped mode, the fixed-point threshold differs from the rounded double-precision threshold by at most 1 ms; balanced and duty modes are exact"
+}

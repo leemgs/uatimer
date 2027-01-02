@@ -136,6 +136,26 @@ waveform: $(BUILD)/uatimer_simulate $(BUILD)/waveform_decisions
 rtl:
 	python3 tools/rtl_verify.py
 
+# r6 additions (all deterministic, $0): pipelined 48 MHz RTL + P&R, post-synthesis
+# gate-level simulation, Z3 SMT proofs, exhaustive fixed-point scan, bootstrap
+# intervals and figure generation.
+pipe:
+	python3 tools/rtl_verify_pipe.py
+	python3 tools/pnr_verify_pipe.py
+
+formal:
+	python3 tools/z3_core_proof.py
+	python3 tools/fx_error_scan.py
+
+gatelevel:
+	python3 tools/gatelevel_verify.py
+
+bootstrap:
+	python3 tools/bootstrap_stats.py
+
+figs:
+	python3 tools/make_figs.py
+
 # Hardware/OS experiment harness gate:
 #  (1) real-time C runner smoke replay on a short wall-clock slice,
 #  (2) unittest suite for tools/hw_bench (extract_scalars, calibrate_and_verify,

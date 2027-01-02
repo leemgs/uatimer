@@ -1,0 +1,66 @@
+{
+  "design": "uatimer_core_pipe",
+  "rtl": "rtl/uatimer_core_pipe.v",
+  "testbench": "rtl/tb_uatimer_core_pipe.v",
+  "tools": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "yosys": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)"
+  },
+  "rtl_equivalence": {
+    "stimulus_commands": 10897,
+    "bit_exact": true,
+    "mismatches": 0,
+    "cycles_per_event_min": 81,
+    "cycles_per_event_max": 81,
+    "cycles_mode_set_max": 24,
+    "note": "pipelined variant (three registered threshold stages S_FIN0/S_FIN1/S_FIN2); the event path is 81 fixed cycles, mode change 24 cycles, no data-dependent loop"
+  },
+  "fixed_vs_double": {
+    "traces": 111,
+    "events": 70671,
+    "exact_threshold_matches": 70666,
+    "exact_threshold_pct": 99.9929,
+    "max_abs_diff_ms": 1.0,
+    "max_abs_energy_diff_pct": 0.0,
+    "note": "datapath arithmetic identical to rtl/uatimer_core.v; only register boundaries moved"
+  },
+  "synthesis": {
+    "ice40": {
+      "cells": {
+        "SB_CARRY": 432,
+        "SB_DFFER": 527,
+        "SB_DFFES": 14,
+        "SB_DFFR": 3,
+        "SB_LUT4": 893
+      },
+      "LUT4": 893,
+      "FF": 544,
+      "CARRY": 432,
+      "note": "yosys synth_ice40; UP5K LUT4 16.9%"
+    },
+    "xc7": {
+      "cells": {
+        "BUFG": 1,
+        "CARRY4": 102,
+        "FDCE": 531,
+        "FDPE": 14,
+        "IBUF": 38,
+        "INV": 571,
+        "LUT1": 5,
+        "LUT2": 366,
+        "LUT3": 96,
+        "LUT4": 67,
+        "LUT5": 117,
+        "LUT6": 154,
+        "MUXF7": 33,
+        "MUXF8": 3,
+        "OBUF": 97
+      },
+      "LUTs": 805,
+      "FF": 545,
+      "CARRY4": 102,
+      "note": "yosys synth_xilinx -family xc7 (LUT6-based); no vendor place-and-route"
+    },
+    "scope": "open-source logic synthesis with yosys 0.52 (cell counts only); no power number"
+  }
+}

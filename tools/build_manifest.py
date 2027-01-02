@@ -26,7 +26,10 @@ GROUPS = {
                      if f.startswith("table_") and f.endswith(".tex")),
     "core_sources": ["include/uatimer.h", "include/rtos_port.h", "src/uatimer.c",
                      "src/simulate.c", "src/memory_regret.c", "src/rtos_port.c",
-                     "src/lr_baseline.c", "src/realtime.c"],
+                     "src/lr_baseline.c", "src/realtime.c",
+                     "rtl/uatimer_core.v", "rtl/uatimer_core_pipe.v",
+                     "rtl/uatimer_fixed_ref.c", "rtl/tb_uatimer_core.v",
+                     "rtl/tb_uatimer_core_pipe.v"],
     "tools": sorted("tools/" + f for f in os.listdir(os.path.join(ROOT, "tools"))
                     if f.endswith((".py", ".c", ".sh")))
              + sorted("tools/arm_fw/" + f for f in os.listdir(os.path.join(ROOT, "tools", "arm_fw"))),
@@ -43,6 +46,10 @@ GROUPS = {
                 "results/waveform_replay_nrf9151.json", "results/pnr_flow.json",
                 "results/pnr_timing.csv", "results/arm_qemu_verification.json",
                 "results/arm_memmap.csv", "results/arm_stack_usage.csv",
+                "results/rtl_verification.json", "results/rtl_verification_pipe.json",
+                "results/pnr_flow_pipe.json", "results/pnr_timing_pipe.csv",
+                "results/gatelevel_verification.json", "results/core_formal_proofs.json",
+                "results/fx_error_scan.json", "results/bootstrap_stats.json",
                 "results/pdf_submission_check.json",
                 "results/reference_live_audit_r4.json"],
 }

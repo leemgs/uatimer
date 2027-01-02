@@ -1,0 +1,67 @@
+{
+  "solver": "Z3 5.5.0",
+  "method": "each claim is asserted negated over mathematical integers with the RTL floor-shift and saturation semantics; unsat means the claim holds for all states/configurations in the stated domain",
+  "all_proved": true,
+  "claims": [
+    {
+      "claim": "F1a_T_eff_le_T_max",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.005
+    },
+    {
+      "claim": "F1b_T_eff_nonnegative",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.002
+    },
+    {
+      "claim": "F1c_below_T_be_only_when_amortised",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.004
+    },
+    {
+      "claim": "F1d_floor_restored_without_amortisation",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.002
+    },
+    {
+      "claim": "F2_deadline_saturates_to_32_bits",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.008
+    },
+    {
+      "claim": "F3a_scaled_monotone_in_rho",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.022
+    },
+    {
+      "claim": "F3b_scaled_monotone_in_hat",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.014
+    },
+    {
+      "claim": "F4_ewma_in_uint32",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.001
+    },
+    {
+      "claim": "F5_ewma_quantisation_one_step",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.001
+    },
+    {
+      "claim": "F6_violation_resets_n_stable",
+      "result": "unsat",
+      "proved": true,
+      "seconds": 0.001
+    }
+  ]
+}

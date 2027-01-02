@@ -1,0 +1,302 @@
+{
+  "tools": {
+    "yosys": "Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)",
+    "nextpnr-ice40": "\"nextpnr-ice40\" -- Next Generation Place and Route (Version 0.7-1+b2)",
+    "icepack/icetime": "fpga-icestorm 0~20250207git7fbf8c0+dfsg1-1 (Debian icepack + icetime)"
+  },
+  "scope": "open-source synthesis (yosys synth_ice40), place-and-route (nextpnr-ice40 0.7, 48 MHz target) and static timing (nextpnr STA + icetime) of the pipelined core on the iCE40 HX8K CT256 timing model; block-level, no board I/O constraints; no silicon and no power measurement; UP5K packing utilisation reported separately",
+  "device": {
+    "family": "iCE40",
+    "pnr_device": "hx8k",
+    "pnr_package": "ct256",
+    "reason_not_up5k": "UP5K die has 96 SB_IO sites; the core exposes 135 interface bits so it cannot be pin-placed on UP5K. Packed logic would use the reported LC count."
+  },
+  "synthesis_ice40": {
+    "cells": {
+      "SB_CARRY": 432,
+      "SB_DFFER": 527,
+      "SB_DFFES": 14,
+      "SB_DFFR": 3,
+      "SB_LUT4": 893
+    },
+    "SB_LUT4": 893,
+    "FF": 544,
+    "SB_CARRY": 432,
+    "up5k_lut4_utilisation_pct": 16.91,
+    "up5k_ff_utilisation_pct": 10.3
+  },
+  "synthesis_generic": {
+    "cells": {
+      "$_ANDNOT_": 1016,
+      "$_AND_": 153,
+      "$_DFFE_PN0P_": 525,
+      "$_DFFE_PN1P_": 14,
+      "$_DFF_PN0_": 3,
+      "$_MUX_": 118,
+      "$_NAND_": 170,
+      "$_NOR_": 314,
+      "$_NOT_": 115,
+      "$_ORNOT_": 184,
+      "$_OR_": 462,
+      "$_XNOR_": 173,
+      "$_XOR_": 351
+    },
+    "combinational": 3056,
+    "FF": 542
+  },
+  "synthesis_cmos2": {
+    "cells": {
+      "$_DFFE_PN0P_": 525,
+      "$_DFFE_PN1P_": 14,
+      "$_DFF_PN0_": 3,
+      "$_NAND_": 1915,
+      "$_NOR_": 1527,
+      "$_NOT_": 792
+    },
+    "two_input_gates": 4234,
+    "FF": 542,
+    "note": "ABC cmos2 NAND2/NOR2/INV gate-equivalent reference, not silicon area"
+  },
+  "up5k_pack": {
+    "lc_used": 1272,
+    "lc_available": 5280,
+    "sb_io_required": 135,
+    "sb_io_available": 96,
+    "note": "UP5K die has 96 SB_IO sites; the core exposes 135 interface bits so it cannot be pin-placed on UP5K. Packed logic would use the reported LC count."
+  },
+  "pnr": {
+    "frequency_target_mhz": 48.0,
+    "seeds": [
+      {
+        "seed": 1,
+        "fmax_mhz": 57.4,
+        "critical_path_ns": 17.423,
+        "levels": 113,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "hat_new_SB_LUT4_O_10_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1272,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "build/pnr_pipe/core_pipe_hx8k_ct256_s1.asc",
+        "report": "build/pnr_pipe/core_pipe_hx8k_ct256_s1.report.json",
+        "log": "build/pnr_pipe/nextpnr_s1.log"
+      },
+      {
+        "seed": 2,
+        "fmax_mhz": 58.62,
+        "critical_path_ns": 17.059,
+        "levels": 113,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "hat_new_SB_LUT4_O_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1272,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "build/pnr_pipe/core_pipe_hx8k_ct256_s2.asc",
+        "report": "build/pnr_pipe/core_pipe_hx8k_ct256_s2.report.json",
+        "log": "build/pnr_pipe/nextpnr_s2.log"
+      },
+      {
+        "seed": 3,
+        "fmax_mhz": 59.52,
+        "critical_path_ns": 16.8,
+        "levels": 109,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "hat_new_SB_LUT4_O_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1272,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "build/pnr_pipe/core_pipe_hx8k_ct256_s3.asc",
+        "report": "build/pnr_pipe/core_pipe_hx8k_ct256_s3.report.json",
+        "log": "build/pnr_pipe/nextpnr_s3.log"
+      },
+      {
+        "seed": 4,
+        "fmax_mhz": 61.02,
+        "critical_path_ns": 16.387,
+        "levels": 113,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "hat_new_SB_LUT4_O_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1272,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "build/pnr_pipe/core_pipe_hx8k_ct256_s4.asc",
+        "report": "build/pnr_pipe/core_pipe_hx8k_ct256_s4.report.json",
+        "log": "build/pnr_pipe/nextpnr_s4.log"
+      },
+      {
+        "seed": 5,
+        "fmax_mhz": 59.67,
+        "critical_path_ns": 16.758,
+        "levels": 113,
+        "from": "posedge clk$SB_IO_IN_$glb_clk",
+        "to_cell": "hat_new_SB_LUT4_O_LC",
+        "to_port": "I0",
+        "utilisation": {
+          "ICESTORM_LC": {
+            "used": 1272,
+            "available": 7680
+          },
+          "ICESTORM_PLL": {
+            "used": 0,
+            "available": 2
+          },
+          "ICESTORM_RAM": {
+            "used": 0,
+            "available": 32
+          },
+          "SB_GB": {
+            "used": 6,
+            "available": 8
+          },
+          "SB_IO": {
+            "used": 135,
+            "available": 256
+          },
+          "SB_WARMBOOT": {
+            "used": 0,
+            "available": 1
+          }
+        },
+        "asc": "build/pnr_pipe/core_pipe_hx8k_ct256_s5.asc",
+        "report": "build/pnr_pipe/core_pipe_hx8k_ct256_s5.report.json",
+        "log": "build/pnr_pipe/nextpnr_s5.log"
+      }
+    ],
+    "fmax_mhz_min": 57.4,
+    "fmax_mhz_max": 61.02,
+    "fmax_mhz_mean": 59.25,
+    "critical_path_ns_min": 16.387,
+    "critical_path_ns_max": 17.423,
+    "best_seed": 4,
+    "worst_seed": 1
+  },
+  "bitstream": {
+    "file": "core_pipe_hx8k_ct256.bin",
+    "bytes": 135100,
+    "sha256": "6208fe0a271befe3fc32d823cd3796ec403d13157cae83b7aadb3f58d899a080"
+  },
+  "icetime": {
+    "total_path_delay_ns": 16.56,
+    "fmax_mhz": 60.38,
+    "logic_levels": 56,
+    "flags": "-d hx8k -P ct256 -m (max_span_hack conservative)"
+  },
+  "event_latency": {
+    "cycles_per_event": 81,
+    "cycles_mode_set": 24,
+    "arrival_time": {
+      "16": {
+        "event_us": 5.062,
+        "mode_set_us": 1.5,
+        "timing_closed_at_fmax": true
+      },
+      "24": {
+        "event_us": 3.375,
+        "mode_set_us": 1.0,
+        "timing_closed_at_fmax": true
+      },
+      "48": {
+        "event_us": 1.688,
+        "mode_set_us": 0.5,
+        "timing_closed_at_fmax": true
+      }
+    },
+    "note": "pipelined design closes timing at 57.40 MHz; 16, 24 and 48 MHz all lie inside the closed-timing envelope"
+  }
+}
