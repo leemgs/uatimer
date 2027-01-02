@@ -1,88 +1,89 @@
-# uatimer docs
+# UATimer documentation map
 
-> The submission log of the UATimer manuscript: why IEEE IoT-J desk-rejected it, how it was retargeted to Elsevier *JSA* (r1, then r2), and three live reference audits. Read it to see what changed, which numbers are modeled, and what is still open before submitting.
+> Author-side revision and evidence index (repository snapshot, 2027-01-02). Start with the latest documented revision below. Older documents remain useful as historical records, but their manuscript targets, assumptions, file sizes, and numbers should not be substituted for newer ones.
 
 ## At a glance
 
-| Item | Value | Source |
+| Item | Latest documented state | Source |
 |---|---|---|
-| Documents | **5** + this hub — 1 rejection analysis · 1 revision summary · 3 reference audits | folder listing |
-| Period | **2026-12-31 → 2027-01-02** | file names and headers |
-| Target journal now | Elsevier *Journal of Systems Architecture* (after IoT-J desk reject `IoT-81582-2026`) | [rejection analysis](iotj_rejection_analysis_and_jsa_revision_20270102.md) header |
-| Latest manuscript state (r2) | 38 pages · abstract 240 words · 6 keywords · 5 highlights · **31 references** | [r2 summary](revision_summary_r2_20270102.md) header |
-| Latest reference audit | 31 / 31 verified · 0 hallucinated · 0 retracted | [r2 audit](reference_audit_2027-01-02_r2.md) |
-| Submitted to JSA? | ⏳ **No** — prepared, not submitted | r2 summary §4 · rejection analysis §3 |
-| Hardware power / radio measured? | ❌ **No** — all energy/delay numbers are modeled | rejection analysis §3 · r2 summary §4 |
+| Documents | 12 revision/audit documents plus this index | [directory listing](./) |
+| Period | 2026-12-31 to 2027-01-02 | Document names and headers |
+| Latest revision report | MICPRO r6; 47 pages, 25 tables, 4 figures, 36 references (reported) | [r6 summary](revision_summary_r6_micpro_20270102.md) §1 |
+| Previous targets | IoT-J, then JSA; historical retargeting records | [IoT-J/JSA analysis](iotj_rejection_analysis_and_jsa_revision_20270102.md), [r3 summary](revision_summary_r3_20270102.md) |
+| Most recent standalone reference-audit document in this folder | r4 audit (filename ends in r3): 35/35 verified as reported | [audit](reference_audit_2027-01-02_r3.md) |
+| Physical hardware evidence | No new board or device-power measurement claimed in the latest report | [r6 summary](revision_summary_r6_micpro_20270102.md) ethical scope |
+| Submission / editorial status | Not inferred from repository revisions; consult the actual journal system | A local PDF or mock review is not a journal receipt or decision |
 
 > [!IMPORTANT]
-> Every energy/delay number in these documents is a **simulation output** over synthetic traces and modeled power profiles. Measured values are limited to host CPU/compiler footprint and the Linux OS timer testbed (no mW/mJ).
+> This index distinguishes reported simulation, public-trace replay, emulator execution, formal checks, and synthesis/placement timing results from physical-device measurements. Reported test outcomes are not guarantees of real-world power savings or official peer-review results. Values below are transcribed from the linked author-side reports, not newly benchmarked.
 
-## Structure map
+## Revision and evidence map
 
 ```mermaid
 flowchart TD
-  RA0["reference_audit_2026-12-31.md<br/>IoT-J · 29 refs · 4 fixes"] --> SUB["IoT-J submission<br/>IoT-81582-2026"]
-  SUB --> REJ["Desk reject 2027-01-02"]
-  REJ --> IOTJ["iotj_rejection_analysis_and_jsa_revision_20270102.md<br/>3 sentences → JSA r1"]
-  IOTJ --> RA1["reference_audit_2027-01-02.md<br/>r1 · 29 refs"]
-  IOTJ --> REV["revision_summary_r2_20270102.md<br/>$0 review W1–W5 → r2"]
-  REV --> RA2["reference_audit_2027-01-02_r2.md<br/>r2 · 31 refs · claim alignment"]
-  RA1 --> RA2
-  REV -. "manuscript, tables" .-> PAPER[("paper/<br/>main.tex · cover_letter_jsa.md")]
-  IOTJ -. "sweeps, verifiers" .-> TOOLS[("tools/ · results/")]
+  I["IoT-J-era audit"] --> J["JSA r1 retarget"]
+  J --> R2["JSA r2: stronger baselines, traceability"]
+  R2 --> R3["MICPRO r3: theory and reproducibility"]
+  R3 --> R4["MICPRO r4: corrections and added verification"]
+  R4 --> R5["MICPRO r5: placement/timing and emulator evidence"]
+  R5 --> R51["MICPRO r5.1: corrected proof assumptions and notation"]
+  R51 --> R6["MICPRO r6: additional formal, RTL and statistical evidence"]
+  R6 --> LIMIT["Remaining distinction: model/tool outputs vs physical measurements"]
 ```
 
-## Timeline
+| Reported revision | What to consult | Source |
+|---|---|---|
+| IoT-J / JSA r1 | Rejection analysis, first retarget and limits | [analysis](iotj_rejection_analysis_and_jsa_revision_20270102.md) |
+| JSA r2 | Baseline comparison and traceability | [r2](revision_summary_r2_20270102.md) |
+| MICPRO r3 | Theory and verification changes | [r3](revision_summary_r3_20270102.md) |
+| MICPRO r4 | Corrections, counterexamples, static verification; separate layout summaries | [r4 MICPRO](revision_summary_r4_micpro_20270102.md), [r4 revision](revision_summary_r4_20270102.md) |
+| MICPRO r5 | Placement/timing, emulator and public-trace replay; adverse outcomes retained | [r5](revision_summary_r5_micpro_20270102.md) |
+| MICPRO r5.1 | Correction to earlier theoretical bounds and text, not new experiments | [r5.1](revision_summary_r5_1_micpro_20270102.md) |
+| MICPRO r6 | Further formal verification, gate-level simulation and interval estimates | [r6](revision_summary_r6_micpro_20270102.md) |
 
-```mermaid
-timeline
-  title From IoT-J to JSA r2
-  2026-12-31 : Reference audit of the IoT-J version, 29 refs, 8 pages
-  2027-01-02 : IoT-J desk reject at 00:14 KST
-             : JSA r1 retarget, 34 pages, 29 refs, reference audit r1
-             : JSA r2 revision, 38 pages, 31 refs, reference audit r2
-```
+These are repository revision paths, not a chain of formal editorial decisions. The two r4 summaries record different preparation/layout states (60-page and 37-page versions); do not combine their page counts.
 
-## How the manuscript changed
-
-| Version | Journal · class | Pages | Abstract | References | Campaign runs | Source |
-|---|---|---:|---:|---:|---:|---|
-| IoT-J | IEEE IoT-J · IEEEtran | 8 (limit 8) | — | 29 | — | [audit 2026-12-31](reference_audit_2026-12-31.md) |
-| JSA r1 | Elsevier JSA · elsarticle preprint | 34 | 242 | 29 | 780 | [rejection analysis §2, §4](iotj_rejection_analysis_and_jsa_revision_20270102.md) |
-| JSA r2 | Elsevier JSA · elsarticle preprint | 38 | 240 | 31 | 960 | [r2 summary](revision_summary_r2_20270102.md) |
+### Latest manuscript structure, as reported in r5–r6
 
 ```mermaid
 xychart-beta
-  title "Manuscript pages by version"
-  x-axis [ "IoT-J", "JSA r1", "JSA r2" ]
-  y-axis "pages" 0 --> 40
-  bar [8, 34, 38]
+  title "Reported preprint pages (not a quality score)"
+  x-axis ["r5", "r5.1", "r6"]
+  y-axis "Pages" 0 --> 50
+  bar [40, 40, 47]
 ```
 
-"—" means the documents do not state that value for the version. The 780-run figure is the r1 campaign (rejection analysis §1 row 2; r2 summary W3 "was 780 = 13 conditions").
+| Version | Pages | Tables | Figures | References | Source |
+|---|---:|---:|---:|---:|---|
+| r5 | 40 | 21 | 2 | 36 | [r5 §1](revision_summary_r5_micpro_20270102.md) |
+| r5.1 | 40 | 21 | 2 | 36 | [r6 §1 baseline](revision_summary_r6_micpro_20270102.md) |
+| r6 | 47 | 25 | 4 | 36 | [r6 §1](revision_summary_r6_micpro_20270102.md) |
 
-## Reference audits side by side
+## Read each type of evidence correctly
 
-| Audit | Refs | DOI verified | Non-DOI pages | Retracted | Fixes | Link |
-|---|---:|---:|---:|---:|---|---|
-| 2026-12-31 (IoT-J) | 29 | 25 | 4 | 0 | 4 bibliographic | [open](reference_audit_2026-12-31.md) |
-| 2027-01-02 r1 (JSA) | 29 | 25 | 4 | 0 | 3 brace protections | [open](reference_audit_2027-01-02.md) |
-| 2027-01-02 r2 (JSA) | 31 | 27 (26 Crossref + 1 DataCite) | 4 | 0 | 0 bibliographic · 4 claim wording | [open](reference_audit_2027-01-02_r2.md) |
-
-## Document catalogue
-
-| Document | What it holds (one line) | Date | Read it when |
+| Evidence class | What it supports | What it does not establish | Where to read |
 |---|---|---|---|
-| [`iotj_rejection_analysis_and_jsa_revision_20270102.md`](iotj_rejection_analysis_and_jsa_revision_20270102.md) | The 3 desk-reject sentences, root cause and fix for each; new modeled sweeps; JSA guideline compliance; reproduce commands | 2027-01-02 | you need the story behind the retarget |
-| [`revision_summary_r2_20270102.md`](revision_summary_r2_20270102.md) | r2 response to the $0 review: delta table, W1–W5, fair baselines (960 runs), $P_s$ sweep, 13 checks | 2027-01-02 | checking the latest numbers before submission |
-| [`reference_audit_2027-01-02_r2.md`](reference_audit_2027-01-02_r2.md) | Live audit of 31 refs + claim-to-reference alignment (4 wording fixes) | 2027-01-02 | a reviewer questions a citation |
-| [`reference_audit_2027-01-02.md`](reference_audit_2027-01-02.md) | r1 live audit of 29 refs under `elsarticle-num`; 3 brace fixes | 2027-01-02 | comparing r1 with r2 |
-| [`reference_audit_2026-12-31.md`](reference_audit_2026-12-31.md) | IoT-J-era live audit of 29 refs; 4 corrections; 8-page build | 2026-12-31 | tracing an older bibliography fix |
+| Analysis and formal checks | Properties under the specified assumptions | All deployment conditions or unproved properties | [r5.1 corrections](revision_summary_r5_1_micpro_20270102.md), [r6](revision_summary_r6_micpro_20270102.md) |
+| Synthetic workloads / trace replay | Policy comparisons for the stated model and input traces | New physical-device energy measurements | [r2](revision_summary_r2_20270102.md), [r5](revision_summary_r5_micpro_20270102.md) |
+| Emulator and functional simulation | Reproducible output for the specified test cases | Physical runtime or power | [r5](revision_summary_r5_micpro_20270102.md), [r6](revision_summary_r6_micpro_20270102.md) |
+| Tool-based static timing / placement | Timing under a particular tool, design and model | Physical board timing measurements | [r5](revision_summary_r5_micpro_20270102.md), [r6](revision_summary_r6_micpro_20270102.md) |
+| Reference audit | Documented bibliographic checks for the audited version | Verification of later additions or research correctness | [r4 audit](reference_audit_2027-01-02_r3.md) |
+
+## Reference audit catalogue
+
+| Document | Version described | References (as reported) |
+|---|---|---:|
+| [2026-12-31 audit](reference_audit_2026-12-31.md) | IoT-J | 29 |
+| [2027-01-02 audit](reference_audit_2027-01-02.md) | JSA r1 | 29 |
+| [2027-01-02 r2 audit](reference_audit_2027-01-02_r2.md) | JSA r2 | 31 |
+| [2027-01-02 r3 filename audit](reference_audit_2027-01-02_r3.md) | MICPRO r4 (document heading) | 35 |
+
+The earlier audit's verification count does not automatically extend to the 36 references reported in later revision summaries.
 
 ## Where to start
 
-1. **Submitting to JSA?** Read [`revision_summary_r2_20270102.md`](revision_summary_r2_20270102.md) (state, §2 checks, §4 limits), then the cover letter in `paper/cover_letter_jsa.md`.
-2. **Answering "why not IoT-J?"** Read the flowchart and table at the top of [`iotj_rejection_analysis_and_jsa_revision_20270102.md`](iotj_rejection_analysis_and_jsa_revision_20270102.md).
-3. **Checking a citation?** Start with [`reference_audit_2027-01-02_r2.md`](reference_audit_2027-01-02_r2.md); older fixes are in the two earlier audits.
-4. **Reproducing a number?** Use the *Reproduce every check* block of the rejection analysis (§5) and the r2 §2 table.
-5. **Planning hardware work?** The open items are the measurement and radio protocol in the manuscript's §7.4 (rejection analysis §3).
+1. **Latest documented revision:** read [r6 §1](revision_summary_r6_micpro_20270102.md), then its evidence categories and limitations.
+2. **Why a claim changed:** compare the [r4 correction](revision_summary_r4_micpro_20270102.md) and [r5.1 correction](revision_summary_r5_1_micpro_20270102.md); do not use a superseded theorem statement.
+3. **Bibliography:** begin with the relevant version in the audit catalogue.
+4. **Publication status:** confirm with the actual journal portal; this source tree is a work log rather than proof of submission or acceptance.
+5. **Artifacts:** consult [the repository run guide](../RUN_GUIDE.md), [tools](../tools/), and [results](../results/) for exact documented reproduction scope.
