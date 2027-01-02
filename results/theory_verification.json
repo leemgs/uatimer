@@ -17,14 +17,24 @@
       "detail": "max |left-right| over 200 random empirical distributions = 2.665e-15; symbolic exponential closed form matches: True"
     },
     {
+      "id": "T1c-regime-boundary-direction",
+      "status": "pass",
+      "detail": "over 200 random trials: raising f to T lowered energy in 56 cases, never in the opposite direction of Int_f^T S - b(F(T)-F(f)) (mismatches: 0); correct rule is Int_f^T S < b(F(T)-F(f))"
+    },
+    {
       "id": "T1d-pareto-optimum",
       "status": "pass",
       "detail": "for Pareto arrivals S(T)=(b/T)^alpha the unique static optimum is T* = alpha b and the curvature of E[e] there is q/(alpha^{alpha+1} b)"
     },
     {
-      "id": "T1d-mean-residual-life",
+      "id": "T1d-hazard-optimum-mrl-counterexample",
       "status": "pass",
-      "detail": "Pareto alpha=2: mean residual life at f is f, so the floor f=b is improved iff f>b*1"
+      "detail": "S(T*)/f(T*) = b is the inverse-hazard condition (Pareto alpha=2: S/f = T/alpha = b at T*=2b); C'/qS = 1 - b*alpha/T; old MRL claim refuted by two-point law with E[d]=10.99 <= b=11.00 where raising f=0 to T=1 changes E[e] by -9.7911 (<0, lowers energy)"
+    },
+    {
+      "id": "T1f-floor-alignment",
+      "status": "pass",
+      "detail": "Eq. (1) T_be = max(tau, b - P_s tau/q); for T_be = b - P_s tau/q <= b the exact worst-case ratio is rho(T_be) = 2 - P_s/P_i + P_s tau/(P_i T_be), i.e. the floor gap costs P_s tau/(P_i T_be) over the theorem's optimum b"
     },
     {
       "id": "T2a-curvature-floor",
@@ -40,6 +50,11 @@
       "id": "T2a-counterexample-search",
       "status": "pass",
       "detail": "1000/1000 random output sets of S states violate the lower bound; minimum (worst excess - bound) over S in 2..32: 1.290e-04"
+    },
+    {
+      "id": "T2a-regret-vs-opt",
+      "status": "pass",
+      "detail": "E[OPT(d)] <= C_alpha(T*_alpha) over Pareto alpha in [1.25,2]; min margin 7.500e-01 (q b units)"
     },
     {
       "id": "T2b-union-bound",
@@ -62,7 +77,11 @@
       "T_be_EQ1_ms": 226.712,
       "T_be_config_ms": 226.0,
       "floor_minus_b_ms": -14.4157,
-      "worst_case_ratio": 1.89751
+      "worst_case_ratio": 1.89751,
+      "rho_at_b": 1.89751,
+      "rho_at_Tbe_config": 1.95476,
+      "rho_at_Tbe_EQ1": 1.95176,
+      "aligned_floor_ceil_b_ms": 241
     },
     "arvr": {
       "P_i_mW": 125.0521,
@@ -73,7 +92,11 @@
       "T_be_EQ1_ms": 120.0,
       "T_be_config_ms": 120.0,
       "floor_minus_b_ms": 54.0218,
-      "worst_case_ratio": 1.96961
+      "worst_case_ratio": 1.96961,
+      "rho_at_b": 1.96961,
+      "rho_at_Tbe_config": 2.7207,
+      "rho_at_Tbe_EQ1": 2.7207,
+      "aligned_floor_ceil_b_ms": 66
     },
     "sensing": {
       "P_i_mW": 9.6668,
@@ -84,7 +107,11 @@
       "T_be_EQ1_ms": 2.069,
       "T_be_config_ms": 2.0,
       "floor_minus_b_ms": -0.0702,
-      "worst_case_ratio": 1.99938
+      "worst_case_ratio": 1.99938,
+      "rho_at_b": 1.99938,
+      "rho_at_Tbe_config": 2.03447,
+      "rho_at_Tbe_EQ1": 1.99998,
+      "aligned_floor_ceil_b_ms": 3
     },
     "public_esp32": {
       "P_i_mW": 51.404,
@@ -95,7 +122,11 @@
       "T_be_EQ1_ms": 30.0,
       "T_be_config_ms": 30.0,
       "floor_minus_b_ms": 29.9665,
-      "worst_case_ratio": 1.99952
+      "worst_case_ratio": 1.99952,
+      "rho_at_b": 1.99952,
+      "rho_at_Tbe_config": 626.42116,
+      "rho_at_Tbe_EQ1": 626.42116,
+      "aligned_floor_ceil_b_ms": 1
     }
   },
   "web_trace_identity": {

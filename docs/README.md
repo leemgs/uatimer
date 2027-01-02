@@ -1,5 +1,7 @@
 # uatimer docs
 
+> **Update 2027-01-02 (r3 → r4, MICPRO)**: after JSA-D-27-00011 was rejected (decision 2 Jan 2027, 15:33 KST), the manuscript was retargeted to Elsevier *Microprocessors and Microsystems* (r3) and then strengthened to **r4**: 60 pages, abstract 245 words, 5 keywords, **35 references (35/35 live-verified)**, corrected hazard-rate boundary corollary + counterexample, floor-alignment proposition/replay, 112-B mode-gated hybrid, 24-build x86-64/Cortex-M4·M3·M0+ static analysis + stack budget. See [`revision_summary_r4_micpro_20270102.md`](revision_summary_r4_micpro_20270102.md) and [`reference_audit_2027-01-02_r3.md`](reference_audit_2027-01-02_r3.md). Sections below describe the earlier JSA r1/r2 snapshot and are kept as history.
+
 > The submission log of the UATimer manuscript: why IEEE IoT-J desk-rejected it, how it was retargeted to Elsevier *JSA* (r1, then r2), and three live reference audits. Read it to see what changed, which numbers are modeled, and what is still open before submitting.
 
 ## At a glance
@@ -78,6 +80,9 @@ xychart-beta
 | [`reference_audit_2027-01-02_r2.md`](reference_audit_2027-01-02_r2.md) | Live audit of 31 refs + claim-to-reference alignment (4 wording fixes) | 2027-01-02 | a reviewer questions a citation |
 | [`reference_audit_2027-01-02.md`](reference_audit_2027-01-02.md) | r1 live audit of 29 refs under `elsarticle-num`; 3 brace fixes | 2027-01-02 | comparing r1 with r2 |
 | [`reference_audit_2026-12-31.md`](reference_audit_2026-12-31.md) | IoT-J-era live audit of 29 refs; 4 corrections; 8-page build | 2026-12-31 | tracing an older bibliography fix |
+| [`revision_summary_r3_20270102.md`](revision_summary_r3_20270102.md) | r3 retarget to MICPRO: Theorems 1–2, 14M fuzzing, public traces, memory–regret Pareto | 2027-01-02 | tracing the r3 baseline (commit `109c0d3`) |
+| [`revision_summary_r4_micpro_20270102.md`](revision_summary_r4_micpro_20270102.md) | r4 after strict R1: corrected Theorem 1(c) direction, hazard-rate Corollary + MRL counterexample, floor-alignment replay, 112-B hybrid, 24-build stack analysis, 35 refs live | 2027-01-02 | latest revision (commit after `109c0d3`) |
+| [`reference_audit_2027-01-02_r3.md`](reference_audit_2027-01-02_r3.md) | Live audit of 35 refs (35/35 verified) incl. 2 new r4 refs | 2027-01-02 | a reviewer questions a citation |
 
 ## Where to start
 

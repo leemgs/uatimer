@@ -13,6 +13,7 @@ sel = [("floor", "Fixed floor ($T_{be}$)"), ("ewma16", "EWMA 16-bit fixed point"
        ("hist16", "Histogram $H=16$"), ("win16", "Window $W=16$"),
        ("win32", "Window $W=32$"), ("hist64", "Histogram $H=64$"),
        ("win64", "Window $W=64$"), ("uatimer", "UATimer core (80 B mutable)"),
+       ("uatimer_sw", "UATimer+SW hybrid (112 B)"),
        ("win128", "Window $W=128$"), ("win256", "Window $W=256$"),
        ("win512", "Window $W=512$"), ("win2048", "Window $W=2048$"),
        ("fullpast", "Whole past (unbounded)")]

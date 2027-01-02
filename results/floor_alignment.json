@@ -1,0 +1,105 @@
+{
+  "note": "MODELED Eq. (7) simulator; no device was measured",
+  "platform": {
+    "web": {
+      "b_ms": 240.41567870848698,
+      "K_mWms": 8000.0,
+      "q_mW": 33.2757,
+      "T_be_EQ1_ms": 226.71198502210322,
+      "T_be_config_ms": 226.0,
+      "rho_opt_b": 1.8975069924505807,
+      "rho_Tbe_config": 1.9547555430779617,
+      "rho_Tbe_EQ1": 1.9517571500006161,
+      "aligned_floor_ms": 241,
+      "aligned_config": "build/floor_aligned_web.cfg"
+    },
+    "arvr": {
+      "b_ms": 65.97823872741174,
+      "K_mWms": 8000.0,
+      "q_mW": 121.2521,
+      "T_be_EQ1_ms": 120.0,
+      "T_be_config_ms": 120.0,
+      "rho_opt_b": 1.9696126654410442,
+      "rho_Tbe_config": 2.72070151371807,
+      "rho_Tbe_EQ1": 2.72070151371807,
+      "aligned_floor_ms": 66,
+      "aligned_config": "build/floor_aligned_arvr.cfg"
+    },
+    "sensing": {
+      "b_ms": 2.070221927790659,
+      "K_mWms": 20.0,
+      "q_mW": 9.6608,
+      "T_be_EQ1_ms": 2.0689797946339845,
+      "T_be_config_ms": 2.0,
+      "rho_opt_b": 1.9993793189059461,
+      "rho_Tbe_config": 2.034468490089792,
+      "rho_Tbe_EQ1": 1.9999793064898401,
+      "aligned_floor_ms": 3,
+      "aligned_config": "build/floor_aligned_sensing.cfg"
+    },
+    "esp32": {
+      "b_ms": 0.03347659369119579,
+      "K_mWms": 1.72,
+      "q_mW": 51.379182,
+      "T_be_EQ1_ms": 30.0,
+      "T_be_config_ms": 30.0,
+      "rho_opt_b": 1.9995171971052836,
+      "rho_Tbe_config": 626.4211577008286,
+      "rho_Tbe_EQ1": 626.4211577008286,
+      "aligned_floor_ms": 1,
+      "aligned_config": "build/floor_aligned_esp32.cfg"
+    }
+  },
+  "summary": [
+    {
+      "suite": "web",
+      "traces": 20,
+      "events": 2947,
+      "energy_configured_mj": "53483.98",
+      "energy_aligned_mj": "53511.78",
+      "pct_change_aligned_vs_conf": "+0.052",
+      "delay_configured_ms": "24.554",
+      "delay_aligned_ms": "24.309"
+    },
+    {
+      "suite": "arvr",
+      "traces": 20,
+      "events": 23179,
+      "energy_configured_mj": "151339.55",
+      "energy_aligned_mj": "151339.55",
+      "pct_change_aligned_vs_conf": "+0.000",
+      "delay_configured_ms": "0.000",
+      "delay_aligned_ms": "0.000"
+    },
+    {
+      "suite": "sensing",
+      "traces": 20,
+      "events": 1211,
+      "energy_configured_mj": "98.42",
+      "energy_aligned_mj": "99.20",
+      "pct_change_aligned_vs_conf": "+0.785",
+      "delay_configured_ms": "2.000",
+      "delay_aligned_ms": "2.000"
+    },
+    {
+      "suite": "lorawan50",
+      "traces": 50,
+      "events": 43051,
+      "energy_configured_mj": "10153.96",
+      "energy_aligned_mj": "10306.52",
+      "pct_change_aligned_vs_conf": "+1.503",
+      "delay_configured_ms": "2.000",
+      "delay_aligned_ms": "2.000"
+    },
+    {
+      "suite": "esp32",
+      "traces": 1,
+      "events": 283,
+      "energy_configured_mj": "2138.71",
+      "energy_aligned_mj": "2132.75",
+      "pct_change_aligned_vs_conf": "-0.279",
+      "delay_configured_ms": "30.000",
+      "delay_aligned_ms": "30.000"
+    }
+  ]
+}

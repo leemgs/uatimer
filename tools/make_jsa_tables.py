@@ -159,17 +159,20 @@ def flags():
         r" & & (B) & (B) & (B) & (B) & (instr.) & (instr.) & \\",
         r"\midrule",
     ]
-    for target in ("host", "m4"):
+    labels = {"host": "x86-64", "m4": "Cortex-M4", "m3": "Cortex-M3", "m0plus": "Cortex-M0+"}
+    for ti, target in enumerate(("host", "m4", "m3", "m0plus")):
         for opt in ("-O1", "-O2", "-O3", "-Os", "-Oz"):
             r = next(x for x in rows if x["target"] == target and x["opt"] == opt)
             ev = next(x for x in paths if x["target"] == target and x["opt"] == opt and x["entry"] == "ua_on_event")
             ex = next(x for x in paths if x["target"] == target and x["opt"] == opt and x["entry"] == "ua_on_expiry")
             lines.append(
-                f"{'x86-64' if target == 'host' else 'Cortex-M4'} & {opt} & {int(r['text_B']):,} & "
+                f"{labels[target]} & {opt} & {int(r['text_B']):,} & "
                 f"{int(r['rodata_B']):,} & {int(r['data_B']):,} & {int(r['flash_B']):,} & "
                 f"{ev['path_instructions']} & {ex['path_instructions']} & {int(ev['cycles']) + int(ex['cycles'])} \\\\")
         if target == "host":
             lines.append(r"\midrule")
+        elif ti < 3:
+            lines.append(r"\addlinespace")
     lines += [r"\bottomrule", r"\end{tabular}"]
     write("table_jsa_flags.tex", lines)
 

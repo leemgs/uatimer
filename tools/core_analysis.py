@@ -5,7 +5,8 @@ For every optimization level in {-O0, -O1, -O2, -O3, -Os, -Oz} this tool
 compiles the unmodified core (src/uatimer.c) for
 
   * the host x86-64 target, and
-  * a Cortex-M4 Thumb target (thumb-freestanding-eabi -mcpu=cortex_m4),
+  * Cortex-M4, Cortex-M3 and Cortex-M0+ Thumb targets
+    (thumb-freestanding-eabi with -mcpu=cortex_m4 / cortex_m3 / cortex_m0plus),
 
 reads the ELF section sizes with tools/elf_size.py, emits the compiler assembly
 (-S) and analyses each function's control-flow graph: instruction count,
@@ -34,6 +35,8 @@ import shlex
 import subprocess
 import sys
 
+sys.setrecursionlimit(100000)
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RES = os.path.join(ROOT, "results")
 BUILD = os.path.join(ROOT, "build", "core_analysis")
@@ -43,6 +46,8 @@ from elf_size import measure as elf_measure  # noqa: E402
 TARGETS = {
     "host": [],
     "m4": ["--target=thumb-freestanding-eabi", "-mcpu=cortex_m4", "-ffreestanding"],
+    "m3": ["--target=thumb-freestanding-eabi", "-mcpu=cortex_m3", "-ffreestanding"],
+    "m0plus": ["--target=thumb-freestanding-eabi", "-mcpu=cortex_m0plus", "-ffreestanding"],
 }
 OPTS = ["-O0", "-O1", "-O2", "-O3", "-Os", "-Oz"]
 ENTRIES = ["ua_on_event", "ua_on_expiry", "ua_set_mode", "ua_init"]

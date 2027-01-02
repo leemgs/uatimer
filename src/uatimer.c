@@ -1,7 +1,7 @@
 /*
  * uatimer.c - Portable policy core for the User-Aware Adaptive Timer.
  *
- * Implements Algorithm 1 and Eqs. (3), (6), (7) of the manuscript. No
+ * Implements Algorithm 1 and Eqs. (3), (5), (6) of the manuscript. No
  * OS-specific calls appear here; all platform interaction goes through
  * the ua_platform_t callbacks. See include/uatimer.h.
  *
@@ -11,7 +11,7 @@
 
 void ua_config_default(ua_config_t *cfg)
 {
-    /* Weights of Section III-D. Timing values are placeholders and MUST be
+    /* Weights of Section 3.4. Timing values are placeholders and MUST be
      * replaced with platform measurements (see header contract). */
     cfg->lambda = 0.5;
     cfg->alpha  = 0.5;

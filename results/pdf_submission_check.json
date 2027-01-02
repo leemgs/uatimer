@@ -1,6 +1,6 @@
 {
-  "pages": 56,
-  "abstract_words": 239,
+  "pages": 60,
+  "abstract_words": 245,
   "keywords": 5,
   "keyword_list": [
     "dynamic power management",
@@ -12,10 +12,10 @@
   "highlight_bullets": 5,
   "highlight_lengths": [
     72,
-    71,
-    72,
-    70,
-    72
+    63,
+    64,
+    69,
+    67
   ],
   "highlight_max_len": 72,
   "samsung_in_pdf": 0,
@@ -25,7 +25,7 @@
   "undefined_refs_or_cites": 0,
   "overfull_hbox": 0,
   "latex_errors": 0,
-  "references": 33,
+  "references": 35,
   "checks": {
     "abstract_le_250": true,
     "keywords_1_to_7": true,

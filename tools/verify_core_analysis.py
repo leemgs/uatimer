@@ -3,7 +3,8 @@
 
 Checks
   1. Re-running tools/core_analysis.py into a temporary directory reproduces the
-     three CSVs byte for byte with the local compiler.
+     three CSVs byte for byte with the local compiler; likewise the static
+     stack-frame budget of tools/core_stack.py (r4).
   2. Every function in the core has zero CFG cycles (the event path has no loop),
      every entry-path instruction bound is positive and does not exceed the sum
      of the instruction counts of the reachable functions, and optimized builds
@@ -20,6 +21,7 @@ import tempfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RES = os.path.join(ROOT, "results")
 TOOL = os.path.join(ROOT, "tools", "core_analysis.py")
+STACK_TOOL = os.path.join(ROOT, "tools", "core_stack.py")
 
 
 def read(path):
@@ -36,6 +38,15 @@ def main():
                      "core_static_functions.csv"):
             a = open(os.path.join(RES, name), "rb").read()
             b = open(os.path.join(tmp, name), "rb").read()
+            if a != b:
+                problems.append(f"re-run differs from committed {name}")
+        stack_out = os.path.join(tmp, "stack")
+        os.makedirs(stack_out, exist_ok=True)
+        subprocess.run([sys.executable, STACK_TOOL, "--out-dir", stack_out], check=True,
+                       capture_output=True)
+        for name in ("core_stack_usage.csv", "core_stack_functions.csv"):
+            a = open(os.path.join(RES, name), "rb").read()
+            b = open(os.path.join(stack_out, name), "rb").read()
             if a != b:
                 problems.append(f"re-run differs from committed {name}")
 
@@ -59,6 +70,10 @@ def main():
     for r in flags:
         if r["opt"] not in ("-O0",) and int(r["flash_B"]) > 4096:
             problems.append(f"flash above 4 KB: {r['target']} {r['opt']} {r['flash_B']}")
+    stack = read(os.path.join(RES, "core_stack_usage.csv"))
+    for r in stack:
+        if r["entry"] in ("ua_on_event", "ua_on_expiry") and int(r["stack_bytes"]) > 256:
+            problems.append(f"event/expiry stack above 256 B: {r['target']} {r['opt']} {r['entry']} {r['stack_bytes']}")
 
     if problems:
         for p in problems[:20]:
@@ -66,7 +81,8 @@ def main():
         print(f"\n{len(problems)} core-analysis problems")
         return 1
     print(f"core analysis verified: {len(flags)} builds, {len(funcs)} function rows, "
-          f"{len(paths)} path rows; zero cycles in every build; deterministic re-run matches")
+          f"{len(paths)} path rows; zero cycles in every build; deterministic re-run matches; "
+          f"static stack budget verified ({len(stack)} entries)")
     return 0
 
 

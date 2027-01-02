@@ -27,6 +27,7 @@ results/*
 !results/fig_tradeoff.tex
 !results/fig_*.pdf
 !results/sim_*.csv
+!results/floor_*.csv
 !results/core_*.csv
 !results/core_flags_env.txt
 !results/synthetic_profile_validation.csv

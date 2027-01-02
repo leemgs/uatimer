@@ -8,10 +8,16 @@ step with SymPy and searches numerically for counterexamples:
   T1a  fixed-threshold worst-case competitive ratio rho(T) and its minimiser
   T1b  adversarial lower bound 2 - P_s/P_i for any deterministic causal policy
   T1c  regime-boundary identity  E[e(d,T)-e(d,f)] = q[ Int_f^T S - b(F(T)-F(f)) ]
-       on parametric distributions (two-point, exponential, uniform, Pareto)
-  T1d  optimality condition S(T*) = b f(T*) and curvature for Pareto
+       on parametric distributions (two-point, exponential, uniform, Pareto),
+       and the direction: raising f to T lowers energy iff Int_f^T S < b(F(T)-F(f))
+  T1d  optimality condition h(T*) = 1/b, i.e. S(T*)/f(T*) = b (inverse hazard,
+       not mean residual life), curvature for Pareto, and an explicit two-point
+       counterexample showing that "mean residual life <= b => floor optimal" is false
+  T1f  reconciliation of Eq. (1) T_be and Eq. (7) b: symbolic identity and the
+       implemented-floor worst-case ratio bound rho(T_be) = 2-P_s/P_i + P_s tau/(P_i T_be)
   T2a  finite-state resolution lower bound: curvature floor, spacing argument,
-       bound  q b / (2048 S^2)  for S = 2^m states
+       bound  q b / (2048 S^2)  for S = 2^m states, and E[OPT] <= C(T*) so the
+       bound also holds for regret against the unconstrained clairvoyant OPT
   T2b  sample-complexity upper side: Hoeffding/union bound constant check
   T1e  identity applied to the actual 20 browsing traces and to the EMWA/
        floor policy difference (matches the simulator's A1 - A0)
@@ -130,6 +136,8 @@ def t1c_identity():
     rng = random.Random(11)
     max_err = 0.0
     b_ = 3.7
+    n_improve = 0
+    dir_bad = 0
     # empirical identity on random samples (covers any distribution shape)
     for trial in range(200):
         n = rng.randint(5, 400)
@@ -146,6 +154,12 @@ def t1c_identity():
         T_ = f_ + rng.uniform(0.5, 15.0)
         L, R = empirical_boundary_delta(s, f_, T_)
         max_err = max(max_err, abs(L - R))
+        # Correct direction of Theorem 1(c): raising f to T lowers expected
+        # energy (L < 0) exactly when Int_f^T S - b(F(T)-F(f)) < 0 (R < 0).
+        if L < -1e-12:
+            n_improve += 1
+        if (L < -1e-9 and R >= 0.0) or (L > 1e-9 and R <= 0.0):
+            dir_bad += 1
     # symbolic check for exponential: S=exp(-x/mu), f(x)=exp(-x/mu)/mu
     mu = sp.symbols("mu", positive=True)
     x = sp.symbols("x", positive=True)
@@ -164,7 +178,12 @@ def t1c_identity():
     check("T1c-regime-boundary-identity", ok,
           f"max |left-right| over 200 random empirical distributions = {max_err:.3e}; "
           f"symbolic exponential closed form matches: {bool(sym_ok)}")
-    return {"max_abs_err": max_err, "symbolic_exponential": bool(sym_ok)}
+    check("T1c-regime-boundary-direction", dir_bad == 0 and n_improve > 0,
+          f"over 200 random trials: raising f to T lowered energy in {n_improve} cases, never in the "
+          f"opposite direction of Int_f^T S - b(F(T)-F(f)) (mismatches: {dir_bad}); correct rule is "
+          f"Int_f^T S < b(F(T)-F(f))")
+    return {"max_abs_err": max_err, "symbolic_exponential": bool(sym_ok),
+            "n_improve": n_improve, "direction_mismatches": dir_bad}
 
 
 def t1d_optimum():
@@ -185,13 +204,57 @@ def t1d_optimum():
     check("T1d-pareto-optimum", ok1 and ok2 and ok3,
           "for Pareto arrivals S(T)=(b/T)^alpha the unique static optimum is T* = alpha b and "
           "the curvature of E[e] there is q/(alpha^{alpha+1} b)")
-    # check regime-boundary corollary: at f with mean residual life <= b the floor is optimal
-    # Pareto mean residual life m(f) = f/(alpha-1) > b whenever f > (alpha-1)b, so a floor
-    # below (alpha-1)b is beaten and a floor at/above is not -- verify with alpha=2: m(f)=f
-    ok4 = sp.simplify(sp.integrate(((b / x) ** 2), (x, f, sp.oo)) / ((b / f) ** 2) - f) == 0
-    check("T1d-mean-residual-life", ok4,
-          "Pareto alpha=2: mean residual life at f is f, so the floor f=b is improved iff f>b*1")
-    return {"Tstar": str(Tstar), "curvature": str(curv)}
+    # Corrected characterisation (r4): the stationary condition is on the hazard
+    # rate h(T) = f_T(T)/S(T); S/f is the inverse hazard, NOT the mean residual life.
+    # (i) S(T*)/f(T*) = b for Pareto alpha=2 at T* = 2b, and castle S/f = T/alpha
+    S_f = sp.simplify(S / dens_T)
+    ok4 = sp.simplify(S_f - T / alpha) == 0 and sp.simplify(S_f.subs(T, Tstar) - b) == 0
+    # (ii) C'(T) = q S(T) [1 - b h(T)] with h(T) = alpha/T for Pareto
+    bracket = sp.simplify(Cp / S)
+    ok5 = sp.simplify(bracket - (1 - b * alpha / T)) == 0
+    # Pareto alpha=2 mean residual life at f is f (a different quantity)
+    mrl_ok = sp.simplify(sp.integrate(((b / x) ** 2), (x, f, sp.oo)) / ((b / f) ** 2) - f) == 0
+    # (iii) explicit two-point counterexample to the r3 sentence
+    # "mean residual life at the floor <= b => floor is optimal":
+    # P(d=1)=0.99, P(d=1000)=0.01, P_i=1, P_s=0.01, K=10.89 -> q=0.99, b=11
+    pi_c, ps_c, K_c = 1.0, 0.01, 10.89
+    b_c = K_c / (pi_c - ps_c)
+    def e_c(dd, TT):
+        return pi_c * min(dd, TT) + (K_c + ps_c * (dd - TT) if dd > TT else 0.0)
+    mean_d = 0.99 * 1.0 + 0.01 * 1000.0
+    delta = 0.99 * (e_c(1.0, 1.0) - e_c(1.0, 0.0)) + 0.01 * (e_c(1000.0, 1.0) - e_c(1000.0, 0.0))
+    ok6 = (mean_d <= b_c + 1e-12) and (delta < -1e-6)
+    check("T1d-hazard-optimum-mrl-counterexample", ok4 and ok5 and mrl_ok and ok6,
+          f"S(T*)/f(T*) = b is the inverse-hazard condition (Pareto alpha=2: S/f = T/alpha = b at T*=2b); "
+          f"C'/qS = 1 - b*alpha/T; old MRL claim refuted by two-point law with E[d]={mean_d:.2f} <= b={b_c:.2f} "
+          f"where raising f=0 to T=1 changes E[e] by {delta:.4f} (<0, lowers energy)")
+    return {"Tstar": str(Tstar), "curvature": str(curv),
+            "mrl_counterexample_delta": delta}
+
+
+def t1f_floor_alignment():
+    """Reconcile Eq. (1) T_be with the accounting break-even b of Eq. (7).
+
+    Eq. (1): T_be = max(tau, b - P_s*tau/q) with b = K/q (K = 1000 E_tr).
+    The simulator/policy enforce the configured T_be as floor while Theorem 1
+    is stated for the Eq. (7) accounting whose optimum is b. On the branch
+    T_be = b - P_s tau/q <= b the implemented floor has the exact ratio
+      rho(T_be) = 1 + K/(P_i T_be) = 2 - P_s/P_i + P_s tau/(P_i T_be),
+    i.e. it exceeds the optimum by P_s tau/(P_i T_be). Verify symbolically.
+    """
+    tau = sp.symbols("tau", positive=True)
+    tbe_lt = b - P_s * tau / (P_i - P_s)
+    rho_tbe = 1 + q_expr * b / (P_i * tbe_lt)
+    target = 2 - P_s / P_i + P_s * tau / (P_i * tbe_lt)
+    ok = sp.simplify(rho_tbe - target) == 0
+    # Eq. (1) identity: T_be equals max(tau, b - P_s tau/q) (algebra check)
+    eq1 = sp.simplify(((q_expr * b - P_s * tau) / q_expr) - (b - P_s * tau / q_expr))
+    ok2 = eq1 == 0
+    check("T1f-floor-alignment", ok and ok2,
+          "Eq. (1) T_be = max(tau, b - P_s tau/q); for T_be = b - P_s tau/q <= b the exact worst-case "
+          "ratio is rho(T_be) = 2 - P_s/P_i + P_s tau/(P_i T_be), i.e. the floor gap costs "
+          "P_s tau/(P_i T_be) over the theorem's optimum b")
+    return {"formula": str(target)}
 
 
 def t2a_memory_lower_bound():
@@ -265,6 +328,28 @@ def t2a_memory_lower_bound():
     return {"cmin": cmin, "coeff": coeff, "tests": n_test, "pass": n_ok}
 
 
+def t2a_regret_opt_check():
+    """The regret of Theorem 2 is taken against the unconstrained clairvoyant
+    OPT(d) = min(P_i d, K + P_s d) of Eq. (7) (the oracle used by the released
+    memory-regret study). Since OPT(d) <= e(d,T*_alpha) pointwise,
+    E[OPT(d)] <= C_alpha(T*_alpha), so E[regret(d,theta)] >= C_alpha(theta) - C_alpha(T*_alpha)
+    and the lower bound of Theorem 2(a) applies unchanged. Verify numerically
+    on the Pareto family (normalised b=1, q=1, K=1, P_i=2, P_s=1)."""
+    worst = 1e9
+    for alpha_v in (1.25, 1.5, 1.75, 2.0):
+        Tstar = alpha_v + 0.0
+        intS = 1.0 + (Tstar ** (1 - alpha_v) - 1.0) / (1.0 - alpha_v)
+        Cstar = 2.0 * intS + 1.0 * Tstar ** (-alpha_v) + 1.0 * (Tstar ** (1 - alpha_v) / (alpha_v - 1.0))
+        ds = np.geomspace(1.0, 1e6, 400001)
+        pdf = alpha_v * ds ** (-alpha_v - 1.0)
+        Eopt = float(np.trapezoid(np.minimum(2.0 * ds, 1.0 + ds) * pdf, ds))
+        worst = min(worst, Cstar - Eopt)
+    ok = worst >= -1e-9
+    check("T2a-regret-vs-opt", ok,
+          f"E[OPT(d)] <= C_alpha(T*_alpha) over Pareto alpha in [1.25,2]; min margin {worst:.3e} (q b units)")
+    return {"min_margin": worst}
+
+
 def t2b_sample_complexity():
     # Hoeffding + union bound: with S candidate thresholds, losses in [0,B], n samples
     # P(R(th_hat) > min R + eps) <= S exp(-2 n eps^2 / B^2) = delta
@@ -296,11 +381,21 @@ def workload_numbers():
         b_ = 1000.0 * e / (pi - ps)
         tbe_formula = max(tau, b_ - ps * tau / (pi - ps))
         rho = 2.0 - ps / pi
+        K_ = 1000.0 * e
+        q_ = pi - ps
+        Tconf = kv.get("t_be", 0)
+        rho_conf = (1.0 + K_ / (pi * Tconf)) if Tconf <= b_ else ((K_ + pi * Tconf) / (K_ + ps * Tconf))
+        rho_eq1 = ((1.0 + K_ / (pi * tbe_formula)) if tbe_formula <= b_
+                   else ((K_ + pi * tbe_formula) / (K_ + ps * tbe_formula)))
         out[name] = {"P_i_mW": pi, "P_s_mW": ps, "E_tr_mJ": e, "tau_tr_ms": tau,
                      "b_ms": round(b_, 4), "T_be_EQ1_ms": round(tbe_formula, 4),
-                     "T_be_config_ms": kv.get("t_be"),
-                     "floor_minus_b_ms": round(kv.get("t_be", 0) - b_, 4),
-                     "worst_case_ratio": round(rho, 5)}
+                     "T_be_config_ms": Tconf,
+                     "floor_minus_b_ms": round(Tconf - b_, 4),
+                     "worst_case_ratio": round(rho, 5),
+                     "rho_at_b": round(rho, 5),
+                     "rho_at_Tbe_config": round(rho_conf, 5),
+                     "rho_at_Tbe_EQ1": round(rho_eq1, 5),
+                     "aligned_floor_ceil_b_ms": int(math.ceil(b_))}
     return out
 
 
@@ -377,7 +472,9 @@ def main():
     t1b_lower_bound()
     t1c_identity()
     t1d_optimum()
+    t1f_floor_alignment()
     t2a_memory_lower_bound()
+    t2a_regret_opt_check()
     t2b_sample_complexity()
     nums = workload_numbers()
     ident = trace_identity()

@@ -109,7 +109,8 @@ def main():
 
     order = ["floor", "ewma8", "ewma16", "ewma32", "ewma64", "hist8", "hist16", "hist32",
              "hist64", "hist128", "hist256", "win4", "win8", "win16", "win32", "win64",
-             "win128", "win256", "win512", "win1024", "win2048", "fullpast", "uatimer"]
+             "win128", "win256", "win512", "win1024", "win2048", "fullpast", "uatimer",
+             "uatimer_sw"]
     agg = []
     for suite in ("burst20", "drift20", "lorawan50", "esp32"):
         for pol in order + ["baseline", "oracle_opt"]:

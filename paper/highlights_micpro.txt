@@ -5,9 +5,9 @@ Manuscript: UATimer: competitive regime boundaries, memory-bounded regret and a
 Author: Geunsik Lim (Sungkyunkwan University, leemgs@g.skku.edu)
 
 Each bullet is at most 85 characters (including spaces); measured lengths:
-72, 71, 72, 70, 72.
+72, 63, 64, 69, 67.
 - 264-byte loop-free C core: 1,256 B Cortex-M4 flash, 269-instr event path
-- Fixed break-even timeout is the optimal deterministic policy, 2-P_s/P_i
-- Exact regime boundary and m-bit regret bound E_tr/(2048*4^m) mJ/interval
-- Tickless-idle and radio-tail wrapper; 14M ASan/UBSan transitions clean
-- Real 24 h ESP32 power trace and 43k LoRaWAN uplinks: 0.3-3.1% over bound
+- Fixed break-even timeout is optimal, worst-case ratio 2-P_s/P_i
+- Hazard-rate floor rule and m-bit regret bound E_tr/(2048*4^m) mJ
+- 112 B sliding-window hybrid: <=20.9% regret on all four memory suites
+- Measured 24 h ESP32 trace, 43k LoRaWAN uplinks: 0.3-3.1% over bound

@@ -7,10 +7,12 @@
  * interest is the REGRET against the best threshold a policy could have used
  * on the same interval had it known it in advance (Theorem 2 of the paper):
  *
- *   C*(d) = min_{T in [T_be, inf)}  e(d, T)
- *         = P_i d / 1000                              if d <= 2 b
- *           P_s d / 1000 + 2 E_tr                     if d >  2 b
- *   regret(d, T) = e(d, T) - C*(d) >= 0,
+ *   OPT(d) = min_{T >= 0} e(d, T) = min(P_i d, K + P_s d) / 1000
+ *          = P_i d / 1000                             if d <= b
+ *            E_tr + P_s d / 1000                      if d >  b
+ *   regret(d, T) = e(d, T) - OPT(d) >= 0,
+ * (the unconstrained clairvoyant OPT(d) of Eq. (7), matching the oracle used
+ * by the paper and the public-trace evaluation; b = 1000 E_tr/(P_i-P_s)).
  *
  * where b = 1000 E_tr / (P_i - P_s) is the break-even idle length of the
  * accounting model (Eq. 7).  The regret is the energy an online policy pays
@@ -24,7 +26,10 @@
  *   histH        2H B  log-spaced histogram, H = 8..256 bins of 16-bit counts
  *   winW         2W B  sliding window of the last W intervals (16-bit ms)
  *   uatimer      80 B  the shipped core (mutable state; src/uatimer.c)
- *   oracle_opt         sum of C*(d) (not a policy)
+ *   uatimer_sw  112 B  mode-gated hybrid: the shipped core with a W=16
+ *                      sliding-window empirical minimiser (32 B) in
+ *                      mean-tracking modes (r4 addition)
+ *   oracle_opt         sum of OPT(d) (not a policy)
  *   baseline           no suspension (not a policy)
  *
  * Output: CSV rows
@@ -353,6 +358,74 @@ int main(int argc, char **argv)
             ua_on_event(&t, &plat, clock);
         }
         emit("uatimer", 80, &a, oracle, reg);
+    }
+    {   /* Mode-gated sliding-window hybrid (r4): the shipped core keeps its
+         * floor, mode ordering, inhibit flag and amortized duty rule; in
+         * mean-tracking modes the EWMA threshold is replaced by the W=16
+         * sliding-window empirical minimiser of the Eq. (7) energy on the
+         * same grid, scaled by rho_m and clamped to the mode floor/T_max.
+         * Mutable state: 80 B core + 32 B window = 112 B. */
+        acc_t a = {0}; double reg = 0.0;
+        ua_config_t ucfg;
+        memset(&ucfg, 0, sizeof ucfg);
+        ucfg.lambda = c.lambda; ucfg.alpha = c.alpha; ucfg.t_hat0 = c.t_hat0;
+        ucfg.t_be = c.t_be; ucfg.t_max = c.t_max;
+        ucfg.amort_k = (uint8_t)c.amort_k; ucfg.amort_tol = c.amort_tol;
+        static const double w_e[4] = {0.8, 0.5, 0.2, 1.0};
+        static const double w_d[4] = {0.2, 0.5, 0.8, 0.0};
+        for (int m = 0; m < 4; m++) {
+            ucfg.modes[m].w_e = w_e[m]; ucfg.modes[m].w_d = w_d[m];
+            ucfg.modes[m].t_min = c.t_min[m];
+            ucfg.modes[m].inhibit = (m == 2);
+            ucfg.modes[m].immediate = (m == 3);
+        }
+        ua_ms_t sleep_left = 0;
+        ua_platform_t plat = { dummy_suspend, NULL, NULL, &sleep_left };
+        ua_timer_t t;
+        ua_init(&t, &ucfg, 0);
+        ua_ms_t clock = 0;
+        enum { SW_W = 16 };
+        uint16_t win[SW_W];
+        memset(win, 0, sizeof win);
+        int have = 0, pos = 0;
+        for (int i = 0; i < n; i++) {
+            if (mode[i] >= 0 && mode[i] < 4) ua_set_mode(&t, &plat, (ua_mode_t)mode[i]);
+            double d = (double)idle[i];
+            if (ucfg.modes[t.mode].inhibit) {
+                a.events++;
+                a.energy_mj += c.p_idle_mw * d / 1000.0;
+            } else {
+                double T;
+                if (ucfg.modes[t.mode].immediate) {
+                    T = (double)ua_effective_threshold(&t);
+                } else {
+                    double best = g_grid[0], best_e = 1e300;
+                    if (have > 0) {
+                        int cnt = have < SW_W ? have : SW_W;
+                        for (int g = 0; g < g_grid_n; g++) {
+                            double tot = 0.0;
+                            for (int j = 0; j < cnt; j++)
+                                tot += e_interval(&c, (double)win[j], g_grid[g]);
+                            if (tot < best_e - 1e-12) { best_e = tot; best = g_grid[g]; }
+                        }
+                    }
+                    double floor = (double)ucfg.modes[t.mode].t_min;
+                    if (floor < (double)ucfg.t_be) floor = (double)ucfg.t_be;
+                    double rho = ua_mode_scale(&ucfg, t.mode);
+                    T = clipd(rho * best, floor, (double)ucfg.t_max);
+                }
+                reg += regret_of(&c, d, T);
+                acc_add(&a, &c, d, T);
+                sleep_left = (ua_ms_t)(d > T ? d - T : 0);
+                ua_on_expiry(&t, &plat, clock + (ua_ms_t)T, false);
+            }
+            clock += idle[i];
+            ua_on_event(&t, &plat, clock);
+            win[pos] = (uint16_t)(d > 65535.0 ? 65535.0 : d);
+            pos = (pos + 1) % SW_W;
+            if (have < SW_W) have++;
+        }
+        emit("uatimer_sw", 112, &a, oracle, reg);
     }
     return 0;
 }

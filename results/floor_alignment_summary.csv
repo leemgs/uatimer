@@ -1,0 +1,6 @@
+suite,traces,events,energy_configured_mj,energy_aligned_mj,pct_change_aligned_vs_conf,delay_configured_ms,delay_aligned_ms
+web,20,2947,53483.98,53511.78,+0.052,24.554,24.309
+arvr,20,23179,151339.55,151339.55,+0.000,0.000,0.000
+sensing,20,1211,98.42,99.20,+0.785,2.000,2.000
+lorawan50,50,43051,10153.96,10306.52,+1.503,2.000,2.000
+esp32,1,283,2138.71,2132.75,-0.279,30.000,30.000
