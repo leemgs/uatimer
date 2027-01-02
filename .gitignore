@@ -37,6 +37,7 @@ results/*
 !results/waveform_replay_esp32.csv
 !results/waveform_replay_nrf9151.csv
 !results/pnr_timing.csv
+!results/pnr_timing_pipe.csv
 !results/arm_memmap.csv
 !results/arm_stack_usage.csv
 !results/*.json

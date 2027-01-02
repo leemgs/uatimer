@@ -24,7 +24,7 @@
 **Format check (elsarticle, built 2027-01-02, r6):**
 - `\documentclass[preprint,12pt]{elsarticle}`, `\journal{Microprocessors and Microsystems}`; pdflatex + bibtex + pdflatex ×2; 0 errors, 0 undefined refs/citations, 0 overfull hboxes.
 - 47 pages; 25 tables placed in the body beside the citing text; 4 figures; 36 references.
-- Abstract 245 words (limit 250), completes on page 1, no citations; keywords 3 (limit 1–7); highlights 5 bullets ≤85 chars. Theorem 2(a) is stated as E_tr/(512·4^m) mJ for T_be ≥ b with the exact curvature floor (5/16)·2^(−13/4) q/b = 0.03285 q/b; ten Z3 SMT proofs and an exhaustive 515,854,340-state scan accompany the algebra checks.
+- Abstract 245 words (limit 250), starts on page 1 and runs onto page 2 (3 lines), no citations; keywords 3 (limit 1–7); highlights 5 bullets ≤85 chars. Theorem 2(a) is stated as E_tr/(512·4^m) mJ for T_be ≥ b with the exact curvature floor (5/16)·2^(−13/4) q/b = 0.03285 q/b; ten Z3 SMT proofs and an exhaustive 515,854,340-state scan accompany the algebra checks.
 - Declarations present: CRediT, competing interests, funding, data availability, generative-AI declaration.
 
 **r6 portal notes:**
