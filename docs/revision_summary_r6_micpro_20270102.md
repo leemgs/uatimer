@@ -10,6 +10,11 @@
 
 r5의 최대 내부 보완점이던 ① 48 MHz 미클로즈(파이프라이닝 필요), ② 형식 증명 부재(수치/기호 검사만), ③ 합성 후 넷리스트 검증 부재, ④ 고정소수점 오차의 이론적 상한 부재, ⑤ 표본 신뢰구간의 제한(LoRaWAN 50 세션 등), ⑥ 도판 부족(2개)을 모두 공략했다. **3단 파이프라인 RTL 변형**이 비트 동일을 유지한 채 48 MHz를 클로즈(81 cycles, $F_{\max}$ 57.40–61.02 MHz, 1.69 µs/event, 기준 코어 24 MHz 3.29 µs 대비 1.95× 저지연)했고, **Z3 SMT 10개 불변식 증명**과 **515,854,340개 Q20.12 상태 전수 스캔(최대 1 ms 차)**으로 고정소수점 정확도를 형식적으로 뒷받침했으며, **합성 후 iCE40 게이트레벨 넷리스트 2종**을 1,625 커맨드에서 C twin과 비트 동일(0 mismatch)로 검증했다. 또한 **짝지은 부트스트랩 95% CI**를 캠페인·LoRaWAN 50 세션에 제시하고, **메모리–후회 Pareto·경쟁비 도판 2개**를 추가했다. 원고는 40쪽 → **47쪽**(표 25, 그림 4, 참고문헌 36 유지).
 
+
+![KPI 카드: Z3 10/10 unsat, 515,854,340 상태 전수 스캔, 최대 차이 1 ms, 파이프 RTL 불일치 0/10,897, 게이트레벨 불일치 0/1,625, 1,272 LC, 47쪽, Overfull·undefined 0](figures/r6_checks.svg)
+
+<sub>§4 검증 결과 표의 보고값(515.9 M = 515,854,340 상태). 도구·형식 검사 출력이며 보드 측정 아님.</sub>
+
 ## 1. r5.1(`8af3a9b`) → r6 Before / After
 
 | 항목 | r5.1 기준 `8af3a9b` (Theorem 2 상수 1/512) | r6 |
@@ -35,6 +40,21 @@ r5의 최대 내부 보완점이던 ① 48 MHz 미클로즈(파이프라이닝 �
 - 동일한 10,897 커맨드 자극(20개 browsing 트레이스 + 무작위 스트레스: 4개 모드, 감가상각·철회, inhibit, 시계 역행·중복, 포화 갭)에서 C twin 출력과 **0 mismatch**.
 - 5개 seed nextpnr-ice40(48 MHz 타깃, HX8K CT256 모델): seed별 $F_{\max}$ 57.40/58.62/59.52/61.02/59.67 MHz, 임계경로 17.42/17.06/16.80/16.39/16.76 ns, 1,272 LC(7,680의 16.6%). icetime 교차검증 60.38 MHz/16.56 ns/56 logic levels. yosys `synth_ice40`: 893 LUT4, 544 FF, 432 SB_CARRY; ABC cmos2 4,234 2입력 게이트+542 FF.
 - 도착 시간: 16 MHz 5.06 µs, 24 MHz 3.38 µs, **48 MHz 1.69 µs**(기준 코어의 최속 클로즈 포인트 24 MHz 3.29 µs의 1.95× 단축).
+
+![막대: seed별 Fmax 57.40, 58.62, 59.52, 61.02, 59.67 MHz, 목표 48 MHz 점선](figures/r6_fmax_seeds.svg)
+
+<sub>§2.1 5개 seed nextpnr-ice40 결과(HX8K CT256 타이밍 모델).</sub>
+
+
+![불릿: 기준 코어 평균 39.91 MHz(48 미달), 파이프라인 평균 59.25 MHz(48 초과)](figures/r6_fmax_vs_base.svg)
+
+<sub>기준 코어 값은 r5 §1, 파이프라인 값은 §1·§2.1.</sub>
+
+
+![가로 막대: 기준 4.94·3.29 µs, 파이프 5.06·3.38·1.69 µs](figures/r6_latency.svg)
+
+<sub>r5 §1 이벤트 지연 · §2.1 도착 시간. 1.69 µs는 기준 코어 최속 3.29 µs의 1.95× 단축.</sub>
+
 - 스크립트: `tools/rtl_verify_pipe.py` → `results/rtl_verification_pipe.json`, `results/table_rtl_pipe.tex`; `tools/pnr_verify_pipe.py` → `results/pnr_flow_pipe.json`, `results/pnr_timing_pipe.csv`, `results/table_pnr_pipe.tex`.
 - 한계(정직): 8k 다이 chipdb 타이밍 모델 결과이며 실리콘/전력 측정이 아니다.
 
@@ -57,6 +77,11 @@ r5의 최대 내부 보완점이던 ① 48 MHz 미클로즈(파이프라이닝 �
 - sensing: 1.60% (1.59–1.60), 모든 비교군 대비 우위. AR/VR: 0.00% (inhibit).
 - LoRaWAN 50 세션: 세션별 평균 초과 2.93% (2.44–3.45; 집계 3.10%), LR이 세션당 3.0 mJ 우위(P=0.00), fixed_tbe/sliding은 +10.5 mJ 열위. ESP32는 단일 기록이라 CI 미정의(점값만).
 - 결과: `results/bootstrap_stats.json`, `results/table_bootstrap.tex`. 가정(교환가능성, 모델 오설정 미포함) 명시.
+
+
+![구간 그림: web 15.94% [14.77–17.18], sensing 1.60% [1.59–1.60], LoRaWAN 2.93% [2.44–3.45]](figures/r6_bootstrap.svg)
+
+<sub>§1 통계 행 · §2.4. 시뮬레이터·공개 파형 결과의 재표집이며 ESP32는 단일 기록이라 CI 없음.</sub>
 
 ### 2.5 도판 2개 — `tools/make_figs.py`
 - `paper/fig_competitive.tex`(Fig. 2): 네 플랫폼의 $\rho(T)$ vs $T/b$ (최소점 $T=b$, $2-P_s/P_i$).

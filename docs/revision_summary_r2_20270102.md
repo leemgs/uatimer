@@ -19,6 +19,13 @@
 
 ### Browsing energy by policy after the baseline fix (W3, Table 5, modeled)
 
+![Horizontal bars: LR single-shot 10,013.5, LR + floor 4,020.2, LR re-arming 3,076.0, spin-down 2,834.3, UATimer 2,674.2 mJ](figures/r2_browsing.svg)
+
+<sub>Modeled simulator output, table below.</sub>
+
+
+<details><summary>Same chart as Mermaid</summary>
+
 ```mermaid
 xychart-beta
   title "Browsing energy, mJ (lower is better)"
@@ -26,6 +33,8 @@ xychart-beta
   y-axis "mJ" 0 --> 10500
   bar [10013.5, 4020.2, 3076.0, 2834.3, 2674.2]
 ```
+
+</details>
 
 | Policy (browsing) | Energy (mJ) | Delay (ms) | UATimer vs this policy |
 |---|---:|---:|---:|

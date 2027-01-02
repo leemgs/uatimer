@@ -32,6 +32,16 @@ r4의 최대 한계였던 “RTL은 합성 셀 수만, P&R·타이밍 없음”,
 | 데이터(신규) | — | `config/sim_public_nrf9151.cfg`, `traces/public/nrf9151_coap_block1.trace`, `data/public_traces/nrf9151_coap_block1_gaps.csv`, `data/public_traces/SOURCES.json` 항목 |
 | 산출물(신규) | — | `results/pnr_flow.json`, `pnr_timing.csv`, `table_pnr.tex`, `arm_qemu_verification.json`, `arm_memmap.csv`, `arm_stack_usage.csv`, `table_arm.tex`, `public_nrf9151_scalars.json`, `waveform_replay_nrf9151.csv/.json`, `table_waveform_replay_nrf9151.tex` |
 
+
+![분기 막대: oracle 대비 UATimer duty −0.02%, LR re-arming +2.36%, spin +3.04%, fixed 10 s +110.79%, UATimer balanced +198.02%, LR+floor +261.54%](figures/r5_nrf9151_replay.svg)
+
+<sub>위 표 “2차 파형 재생” 행. fixed T_be·sliding의 −0.02%는 같은 에너지 53,849.6 mJ에서 산출. 부정적 결과(balanced +198%)를 그대로 표시.</sub>
+
+
+![불릿: HX8K LC 16.5%, UP5K LC 24.0%, UP5K LUT4 17.4%, HX8K SB_IO 52.7%](figures/r5_fpga_util.svg)
+
+<sub>위 표 RTL 검증·UP5K 적합성 행. SB_IO 비율은 135/256에서 산출.</sub>
+
 ## 2. 환경 도구 (모두 ₩0, 오프라인, Debian trixie .deb를 워크스페이스에 추출)
 
 | 도구 | 버전 | 용도 | 비고 |

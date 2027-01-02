@@ -35,6 +35,11 @@ r2(=JSA 투고본)는 "264 B 타이머 정책 + 모델 시뮬레이션 + 정적 
 
 1. **ESP32 24 h Nordic PPK2 전류 트레이스** — Zenodo `10.5281/zenodo.25514918` (Ramadan, CC BY 4.0, DataCite 200). 10 ms 샘플 8,640,001행에서 **284개 실제 wake 간격**(303.3–303.9 s)과 **실측 플랫폼 스칼라**: $P_s$=24.8 µW, $P_i$(awake 창 평균)=51.4 mW, $E_{tr}$=1.72 µJ, $\tau_{tr}$=30 ms → $T_{be}$=30 ms. Eq. (7) 시뮬레이터 결과: baseline 4.416×10⁶ mJ 대비 **UATimer 2,138.7 mJ (−99.95%, oracle 2,132.5 대비 +0.29%)**; LR 재무장 +0.01%; fixed-$T_{be}$/슬라이딩/무상각 duty +20.45%; 라벨 없는 EWMA +40,777%.
 2. **Indoor LoRaWAN 업링크 수신 트레이스** — Zenodo `10.5281/zenodo.25089841` (Aarif et al., CC BY 4.0, DataCite 200). 50 세션, **43,051개 실제 수신 간격**(30 s 스케줄, p50 30.07 s, p90 36.5 s, 최대 596.9 s; 10.5%가 45 s 초과=손실). 모델 IoT 스칼라 사용(노드 전력 미측정). 결과: baseline 14.48×10⁶ mJ, oracle 9,849 mJ에 대해 **UATimer 10,154 mJ (+3.10%, −99.93% vs baseline)**; **LR 재무장 10,002 mJ (+1.56%)가 UATimer보다 우수**; fixed-$T_{be}$/슬라이딩 +8.45%; EWMA +128,756%.
+
+![묶음 막대: ESP32 UATimer +0.29%, LR +0.01%, fixed/sliding +20.45%; LoRaWAN UATimer +3.10%, LR +1.56%, fixed/sliding +8.45%](figures/r3_public_traces.svg)
+
+<sub>위 1·2항 수치(Eq. (7) 모델 반사실). LR 재무장이 LoRaWAN에서 더 낫다는 부정적 결과 포함.</sub>
+
 - 정직한 한계: ESP32의 에너지 수치는 실측이 아니라 Eqs. (1)/(7) 2-상태 모델의 반사실이며, LoRaWAN 노드는 전력 자체를 측정하지 않았다. **기기 전력 실측은 여전히 0** (§8 프로토콜 유지).
 
 ## 4. 강력한 온라인 베이스라인 + 메모리–회귀 파레토
@@ -43,6 +48,11 @@ r2(=JSA 투고본)는 "264 B 타이머 정책 + 모델 시뮬레이션 + 정적 
   - web: **sliding 2,642.7 mJ / 18.2 ms** vs UATimer 2,674.2 mJ / 24.5 ms → sliding이 에너지·지연 모두 우세(차 +31.5 mJ, +1.2%, $p_{\mathrm{Holm}}=0.51$ 무의미). **부정적 결과로 명시**.
   - AR/VR: sliding = fixed-$T_{be}$ 3,264.0 mJ / 3.65 ms, UATimer는 baseline 7,567.0 mJ / **0 ms**(inhibit).
   - sensing: **UATimer 4.9 mJ**, sliding/fixed-$T_{be}$ 6.0 mJ (−18.2%, $p_{\mathrm{Holm}}=0.0034$), LR 재무장 5.4 mJ (−9.7%, 0.0036), spin 66.7 mJ (−92.6%, 0.0033).
+
+![가로 막대: sensing 에너지 UATimer 4.9, LR 재무장 5.4, sliding/fixed 6.0, spin 66.7 mJ](figures/r3_sensing.svg)
+
+<sub>바로 위 sensing 항목.</sub>
+
 - **메모리–회귀 파레토** (`src/memory_regret.c`, `tools/memory_pareto.py`, `sim_memory_pareto.csv`): 후회=Eq. (7) 에너지의 clairvoyant oracle 초과분(% of oracle). 스위트: burst20(웹 캠페인 20), drift20(신규 20 시드, 4-regime 360 이벤트), lorawan50, esp32.
 
 | 정책(상태 B) | burst20 | drift20 | lorawan50 | esp32 |

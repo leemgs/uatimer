@@ -50,6 +50,11 @@ r3(`109c0d3`)를 MICPRO 기준으로 엄격 재심사(R1)한 결과 **핵심 정
 | sensing (20) | 98.42 | 99.20 | +0.785% |
 | lorawan50 (50) | 10,153.96 | 10,306.52 | +1.503% |
 | esp32 (1) | 2,138.71 | 2,132.75 | −0.279% |
+
+![분기 막대: web +0.052%, AR/VR 0%, sensing +0.785%, lorawan50 +1.503%, esp32 −0.279%](figures/r4_floor_alignment.svg)
+
+<sub>위 표의 변화 열.</sub>
+
 → 결론이 floor 관례에 의존하지 않음을 정량 증명(`results/floor_alignment_summary.csv`, `floor_alignment.json`).
 
 ### 2.3 모드 게이트 슬라이딩 윈도 하이브리드 (112 B) 구현·평가
@@ -61,6 +66,11 @@ r3(`109c0d3`)를 MICPRO 기준으로 엄격 재심사(R1)한 결과 **핵심 정
 | **UATimer+SW hybrid (112)** | **20.89** | **18.64** | **3.10** | **0.29** | **10.73** | **20.89** |
 | Histogram H=16 (32) | 19.96 | 21.38 | 8.45 | 20.45 | — | — |
 | Window W=8 (16) | 22.54 | 18.30 | 8.45 | 20.45 | — | — |
+
+![묶음 막대: drift20에서 core 346.94% vs 하이브리드 18.64%, lorawan50·esp32에서는 하이브리드가 core와 같은 3.10%·0.29%](figures/r4_hybrid.svg)
+
+<sub>위 표의 UATimer core · Window W=16 · 하이브리드 세 행.</sub>
+
 - drift20 모델 에너지 781,806.7 → 207,529.6 mJ(−73.5%), burst20 53,484.0 → 52,853.8 mJ(−1.18%).
 - 단일 suite Pareto에는 없음(hist16이 burst에서 0.9pp, win8이 drift에서 0.3pp 우세, 주기 suite는 80 B 코어가 동일 성능) — 정직하게 명시. 대신 두 비주기 suite 최고 추정기와 1pp 이내이면서 주기·latency 보장을 동시에 유지하는 유일한 정책.
 - `results/sim_memory_pareto.csv`, `sim_memory_runs.csv`, `paper/table_memory.tex` 갱신.
