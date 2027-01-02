@@ -363,7 +363,7 @@ Theorem~\ref{thm:memory}(a) is a resolution statement about the \emph{state} of 
 
 \subsection{Machine-checked verification of the theorems}
 \label{sec:verify_theory}
-Every step and numerical claim is checked by \path{tools/theory_verify.py} (SymPy 1.14.0 with NumPy; \path{results/theory_verification.json}). Table~\ref{tab:theorychecks} lists the twelve checks; all pass. They cover 20{,}000 random platforms for Theorem~\ref{thm:competitive}(b); identity~\eqref{eq:boundary} on 200 distributions, a symbolic exponential and the corrected direction on Pareto $\alpha=2$ ($I<0$ on $(b,\infty)$, $I(2b)=-b/4$, $C'$ sign change at $2b$); the inverse-hazard condition and both counterexamples to the old MRL statement; the curvature floor and spacing constant of Theorem~\ref{thm:memory}; 1{,}000 random output sets (sampled to $10b$, clipped at $2b$) for $S=2^{1},\dots,2^{5}$, all above the bound (minimum slack $9.8\times10^{-4}\,qb$); and a 400{,}000-sample Monte-Carlo check of the regret implication. On the 20 browsing traces the identity holds to $2.8\times10^{-14}$~mJ on the 171 floor-binding steps and predicts $A1-A0=2.453$~mJ per trace, equal to the replayed 2.453~mJ (full campaign: 2.46~mJ, Table~\ref{tab:ablation}).
+Every step and numerical claim is checked by \path{tools/theory_verify.py} (SymPy 1.14.0 with NumPy; \path{results/theory_verification.json}). Table~\ref{tab:theorychecks} lists the twelve checks; all pass. They cover 20{,}000 random platforms for Theorem~\ref{thm:competitive}(b); identity~\eqref{eq:boundary} on 200 distributions, a symbolic exponential and the corrected direction on Pareto $\alpha=2$ ($I<0$ on $(b,\infty)$, $I(2b)=-b/4$, $C'$ sign change at $2b$); the inverse-hazard condition and both counterexamples to the old MRL statement; the curvature floor and spacing constant of Theorem~\ref{thm:memory}; 1{,}000 random output sets (sampled to $10b$, clipped at $2b$) for $S\in\{2,4,\dots,32\}$, all above the bound (minimum slack $9.8\times10^{-4}\,qb$); and a 400{,}000-sample Monte-Carlo check of the regret implication. On the 20 browsing traces the identity holds to $2.8\times10^{-14}$~mJ on the 171 floor-binding steps and predicts $A1-A0=2.453$~mJ per trace, equal to the replayed 2.453~mJ (full campaign: 2.46~mJ, Table~\ref{tab:ablation}).
 
 \begin{table}[!htbp]
 \caption{Machine-checked theory verification (\texttt{tools/theory\_verify.py}; all 12 checks pass).}
@@ -384,7 +384,7 @@ T1d$''$ & two-point counterexample: $\mathrm{MRL}(f)=0.909b$, $C(f)=3.909$, $C(f
 T1e & identity on 20 browsing traces: 171 floor-binding steps & pass; 2.453 vs 2.453 mJ \\
 T2a-1 & $\min C_\alpha''(T)b/q$ over $\alpha\in[1.25,2]$, $T\in[b,2b]$ & $0.1314\ge1/8$ \\
 T2a-2 & constant $\tfrac12\cdot\tfrac18\cdot0.375^2$ vs $1/128$ & $0.008789\ge0.007813$ \\
-T2a-3 & 1{,}000 random output sets (clip at $2b$), $S=2,\dots,32$ & 1{,}000/1{,}000 above bound \\
+T2a-3 & 1{,}000 random output sets (clip at $2b$), $S\in\{2,4,\dots,32\}$ & 1{,}000/1{,}000 above bound \\
 T2a-4 & Monte-Carlo expected regret, $\alpha=2$, $S=4$, 400k i.i.d.\ samples & pass; regret $\ge$ excess \\
 T2b & Hoeffding/union-bound solution for $\varepsilon$ & pass (symbolic) \\
 \bottomrule
