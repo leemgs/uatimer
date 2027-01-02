@@ -12,12 +12,15 @@ workload), run through the production simulator and policy core:
      s in {0.25, 0.5, 1, 2, 4}. Shows how much a wrong platform scalar costs.
 
   2. results/sim_state_sensitivity.csv
-     Sensitivity to two modeled low-power parameters that were not swept before:
+     Sensitivity to three modeled low-power parameters:
        * wake latency tau_tr  x {0.25, 0.5, 1, 2, 4}
        * modeled per-transition "tail" energy e_tail = {0, 0.25, 0.5, 1, 2, 4} x E_tr
          (the e_tail term stands for radio-tail / post-resume energy after each
-         transition; it is a MODEL parameter, not a radio measurement).
-     In both sweeps T_be is recomputed from Eq. (1) so the configuration stays
+         transition; it is a MODEL parameter, not a radio measurement)
+       * suspend power P_s x {0.25, 0.5, 1, 2, 4}, the platform scalar on which
+         the saving depends through (P_i - P_s) (Section VII-A of the paper
+         gives the analytic sensitivity dE/dP_s = total slept time).
+     In every sweep T_be is recomputed from Eq. (1) so the configuration stays
      self-consistent, and the duty floor follows T_be.
 
 Every output is a MODELED simulation result: the traces are synthetic, the
@@ -46,6 +49,7 @@ RUNS = 20
 MISS_FACTORS = [0.25, 0.5, 1.0, 2.0, 4.0]
 TAU_FACTORS = [0.25, 0.5, 1.0, 2.0, 4.0]
 TAIL_FACTORS = [0.0, 0.25, 0.5, 1.0, 2.0, 4.0]
+PS_FACTORS = [0.25, 0.5, 1.0, 2.0, 4.0]
 CONDS = ["baseline", "fixed", "uatimer", "fixed_tbe", "oracle"]
 
 
@@ -144,6 +148,8 @@ def state_sensitivity(tmpdir):
         sweeps.append(("tau_tr", f, {"tau_tr_ms": f}))
     for f in TAIL_FACTORS:
         sweeps.append(("e_tail", f, {"e_tail_factor": f}))
+    for f in PS_FACTORS:
+        sweeps.append(("p_sleep", f, {"p_sleep_factor": f}))
     for wl in WORKLOADS:
         base = read_cfg(wl)
         for sweep, level, over in sweeps:
@@ -151,9 +157,12 @@ def state_sensitivity(tmpdir):
             if sweep == "tau_tr":
                 kv["tau_tr_ms"] = f"{float(base['tau_tr_ms']) * over['tau_tr_ms']:.4f}"
                 label = f"x{level:g}"
-            else:
+            elif sweep == "e_tail":
                 e_tail = float(base["e_tr_mj"]) * over["e_tail_factor"]
                 kv["e_tail_mj"] = f"{e_tail:.6f}"
+                label = f"x{level:g}"
+            else:  # p_sleep
+                kv["p_sleep_mw"] = f"{float(base['p_sleep_mw']) * over['p_sleep_factor']:.6f}"
                 label = f"x{level:g}"
             # self-consistent break-even from Eq. (1); the duty floor follows T_be
             kv["t_be"] = str(t_be_eq1(kv))

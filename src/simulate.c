@@ -30,7 +30,18 @@
  *   baseline     no policy-driven suspension inside the window (platform default)
  *   fixed        fixed timeout (--fixed-ms, 3000 ms mobile / 5000 ms IoT by default)
  *   fixed_tbe    fixed timeout equal to T_be (2-competitive static reference)
- *   lr           linear-regression predictor, suspend at once when pred >= T_be
+ *   lr           linear-regression predictor with re-arm: suspend at once when
+ *                pred >= T_be; after waking at the predicted deadline with no
+ *                event, ask the predictor again and re-enter sleep while the
+ *                prediction still clears T_be (every re-entry is a transition)
+ *   lr_oneshot   the earlier single-shot LR variant (one suspension of
+ *                min(gap, pred) per interval, no re-arm) -- kept so the effect
+ *                of the implementation asymmetry can be reported
+ *   lr_floor     linear-regression predictor used as an adaptive timeout with
+ *                the break-even floor: T_eff = clip(pred, T_be, T_max)
+ *   spin         adaptive spin-down: a timeout that adapts multiplicatively
+ *                (x0.9 after an interval cut short by the event, x1.1 after a
+ *                suspended interval that repaid), clamped to [T_be, T_max]
  *   uatimer      full UATimer (A3): modes + floor + inhibit, with the shipped
  *                context rule table (periodic sensing -> duty-cycled mode)
  *   no_amort     uatimer without the period-amortized floor (duty floor stays T_be)
@@ -242,9 +253,29 @@ static res_t run_baseline(const sim_cfg_t *c, const ua_ms_t *idle, int n)
 }
 
 /* Linear-regression predictor: fitted offline on the trace, then used to
- * decide whether to suspend at once (predictive shutdown). The device wakes at
- * the predicted time or on the next event, whichever comes first. */
-static res_t run_lr(const sim_cfg_t *c, const ua_ms_t *idle, int n)
+ * decide whether to suspend at once (predictive shutdown).
+ *
+ * variant = 0 (lr): re-arming predictive shutdown. If pred >= T_be the device
+ *   suspends at once for min(remaining, pred). When the predicted deadline
+ *   passes without an event the device wakes, asks the predictor again (no new
+ *   event has been observed, so the prediction is unchanged) and re-enters
+ *   sleep while it still clears T_be. Every entry is a transition and is
+ *   charged E_tr (plus E_tail) and tau_tr under the same Eq. (7) accounting as
+ *   every other policy; an interval d > pred therefore pays ceil(d/pred)
+ *   transitions instead of one.
+ * variant = 1 (lr_oneshot): the earlier implementation, one suspension of
+ *   min(gap, pred) per interval with no re-arm, kept for comparison only.
+ * variant = 2 (lr_floor): the same predictor used as an adaptive timeout with
+ *   the break-even floor, T_eff = clip(pred, T_be, T_max): the timer is armed
+ *   at T_eff and, if no event arrives, the device suspends until the next
+ *   event (identical accounting to fixed_tbe with an adaptive threshold).
+ */
+#define LR_REARM    0
+#define LR_ONESHOT  1
+#define LR_FLOOR    2
+
+static res_t run_lr_variant(const sim_cfg_t *c, const ua_ms_t *idle, int n,
+                            int variant)
 {
     res_t r;
     memset(&r, 0, sizeof(r));
@@ -258,28 +289,103 @@ static res_t run_lr(const sim_cfg_t *c, const ua_ms_t *idle, int n)
     for (int i = 0; i < n; i++) {
         double gap = (double)idle[i];
         double pred = lr_predict(&lr);
+
+        if (variant == LR_ONESHOT) {
+            r.events++;
+            r.idle_ms += gap;
+            if (pred >= (double)c->t_be) {
+                double slept = gap < pred ? gap : pred;
+                r.suspends++;
+                r.sleep_ms += slept;
+                r.awake_ms += gap - slept;
+                if (gap < true_t_be_ms(c)) r.unprofitable++;
+                if (g_sleep_n < MAX_EVENTS) g_sleep[g_sleep_n++] = slept;
+                r.energy_mj += c->p_sleep_mw * slept / 1000.0
+                             + trans_energy_mj(c)
+                             + c->p_idle_mw * (gap - slept) / 1000.0;
+                if (gap <= pred) {
+                    r.delayed++;
+                    r.delay_ms_sum += c->tau_tr_ms;
+                    r.delay_ms_sq  += c->tau_tr_ms * c->tau_tr_ms;
+                }
+            } else {
+                r.awake_ms += gap;
+                r.energy_mj += c->p_idle_mw * gap / 1000.0;
+            }
+            lr_observe(&lr, gap);
+            continue;
+        }
+
+        if (variant == LR_FLOOR) {
+            /* adaptive timeout: wait T_eff awake, then suspend until the event */
+            double thr = pred;
+            if (thr < (double)c->t_be) thr = (double)c->t_be;
+            if (thr > (double)c->t_max) thr = (double)c->t_max;
+            account(&r, c, gap, thr);
+            lr_observe(&lr, gap);
+            continue;
+        }
+
+        /* LR_REARM: chunked suspension while the prediction clears T_be */
+        double rem = gap;
         r.events++;
         r.idle_ms += gap;
-        if (pred >= (double)c->t_be) {
-            double slept = gap < pred ? gap : pred;
+        while (rem > 0.0 && pred >= (double)c->t_be) {
+            double slept = rem < pred ? rem : pred;
             r.suspends++;
             r.sleep_ms += slept;
-            r.awake_ms += gap - slept;
-            if (gap < true_t_be_ms(c)) r.unprofitable++;
+            r.awake_ms += rem - slept;      /* zero between two chunks */
             if (g_sleep_n < MAX_EVENTS) g_sleep[g_sleep_n++] = slept;
-            r.energy_mj += c->p_sleep_mw * slept / 1000.0
-                         + trans_energy_mj(c)
-                         + c->p_idle_mw * (gap - slept) / 1000.0;
-            if (gap <= pred) {
+            if (slept < true_t_be_ms(c)) r.unprofitable++;
+            r.energy_mj += trans_energy_mj(c) + c->p_sleep_mw * slept / 1000.0;
+            if (slept >= rem) {             /* the event arrived while suspended */
                 r.delayed++;
                 r.delay_ms_sum += c->tau_tr_ms;
                 r.delay_ms_sq  += c->tau_tr_ms * c->tau_tr_ms;
             }
-        } else {
-            r.awake_ms += gap;
-            r.energy_mj += c->p_idle_mw * gap / 1000.0;
+            rem -= slept;                   /* else: woke at pred, re-arm */
+        }
+        if (rem > 0.0) {                    /* stayed awake for the remainder */
+            r.awake_ms += rem;
+            r.energy_mj += c->p_idle_mw * rem / 1000.0;
         }
         lr_observe(&lr, gap);
+    }
+    return r;
+}
+
+static res_t run_lr(const sim_cfg_t *c, const ua_ms_t *idle, int n)
+{
+    return run_lr_variant(c, idle, n, LR_REARM);
+}
+
+/* Adaptive spin-down: a timeout that adapts multiplicatively. The threshold
+ * starts at T_be; after an interval that the timeout cut short (the event
+ * arrived during the awake wait, d <= T) the threshold shrinks by 0.9, and
+ * after a suspended interval that repaid (d > T) it grows by 1.1, always
+ * clamped to [T_be, T_max]. Waiting then suspending is the classic timeout
+ * accounting of Eq. (7). */
+static res_t run_spin(const sim_cfg_t *c, const ua_ms_t *idle, int n)
+{
+    res_t r;
+    memset(&r, 0, sizeof(r));
+    g_sleep_n = 0;
+    double thr = (double)c->t_be;
+    double tmax = (double)c->t_max;
+    for (int i = 0; i < n; i++) {
+        double d = (double)idle[i];
+        if (d <= thr) {
+            r.events++;
+            r.idle_ms += d;
+            r.awake_ms += d;
+            r.energy_mj += c->p_idle_mw * d / 1000.0;
+            thr *= 0.9;
+            if (thr < (double)c->t_be) thr = (double)c->t_be;
+        } else {
+            account(&r, c, d, thr);
+            thr *= 1.1;
+            if (thr > tmax) thr = tmax;
+        }
     }
     return r;
 }
@@ -540,6 +646,9 @@ int main(int argc, char **argv)
     if (WANT("fixed"))     { res_t r = run_fixed(&c, fixed_ms, idle, n);             emit("fixed", &r, c.tau_tr_ms); }
     if (WANT("fixed_tbe")) { res_t r = run_fixed(&c, (double)c.t_be, idle, n);       emit("fixed_tbe", &r, c.tau_tr_ms); }
     if (WANT("lr"))        { res_t r = run_lr(&c, idle, n);                          emit("lr", &r, c.tau_tr_ms); }
+    if (WANT("lr_oneshot")) { res_t r = run_lr_variant(&c, idle, n, LR_ONESHOT);    emit("lr_oneshot", &r, c.tau_tr_ms); }
+    if (WANT("lr_floor"))  { res_t r = run_lr_variant(&c, idle, n, LR_FLOOR);      emit("lr_floor", &r, c.tau_tr_ms); }
+    if (WANT("spin"))      { res_t r = run_spin(&c, idle, n);                       emit("spin", &r, c.tau_tr_ms); }
     if (WANT("uatimer"))   { res_t r = run_uatimer(&c, &ua_cfg, idle, mode, n, true); emit("uatimer", &r, c.tau_tr_ms); }
     if (WANT("no_amort"))  { ua_config_t na = ua_cfg; na.amort_k = 0;
                              res_t r = run_uatimer(&c, &na, idle, mode, n, true); emit("no_amort", &r, c.tau_tr_ms); }

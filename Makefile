@@ -66,9 +66,12 @@ simulate: $(BUILD)/uatimer_simulate
 	python3 tools/verify_amort_jitter.py
 	python3 tools/battery_projection.py
 
-# Layout gate: page limit, print area and column gutter of the built PDF.
+# Layout gate: page ceiling, print area and (two-column builds) column gutter of the built PDF.
+# The Elsevier elsarticle manuscript is a full-width single column, so --single-column is passed
+# and the page ceiling is a sanity bound rather than a journal limit (JSA assesses full length).
+PAPER_MAX_PAGES ?= 45
 layout:
-	python3 tools/check_pdf_layout.py paper/main.pdf
+	python3 tools/check_pdf_layout.py paper/main.pdf --single-column --max-pages $(PAPER_MAX_PAGES)
 
 # Real-time wall-clock replay of one trace through every policy (OS testbed).
 realtime: $(BUILD)/uatimer_realtime
@@ -108,7 +111,7 @@ jsa-extras: robustness adversarial core-analysis
 #      realtime runner, run_linux_os_baseline.sh, run_android_adb.sh),
 #  (3) verifier for the committed Linux OS testbed measurements,
 #  (4) verifier for the amortized-floor jitter-robustness sweep re-run,
-#  (5) existing C unit tests (20 checks) and PDF layout gate (8 pages).
+#  (5) existing C unit tests and the PDF layout gate (print area; single-column elsarticle).
 hw-test: $(BUILD)/uatimer_test $(BUILD)/uatimer_realtime $(BUILD)/uatimer_simulate
 	./$(BUILD)/uatimer_realtime traces/campaign/sensing_r01.trace config/sim_sensing.cfg \
 	  --time-scale 0.01 --max-events 6 --policy all \
@@ -117,7 +120,7 @@ hw-test: $(BUILD)/uatimer_test $(BUILD)/uatimer_realtime $(BUILD)/uatimer_simula
 	python3 tools/hw_bench/verify_os_testbed.py results/linux_os_testbed.csv
 	python3 tools/verify_amort_jitter.py
 	./$(BUILD)/uatimer_test
-	python3 tools/check_pdf_layout.py paper/main.pdf
+	python3 tools/check_pdf_layout.py paper/main.pdf --single-column --max-pages $(PAPER_MAX_PAGES)
 
 clean:
 	rm -rf $(BUILD)

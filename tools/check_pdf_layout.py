@@ -7,11 +7,12 @@ Checks, on every page of a PDF:
   * no object crosses the central gutter unless it is a spanning float or the
     centered title/author block (a block wider than half the text width, or one
     centered on the page, is exempt --- which is how IEEEtran places the title
-    and table*/figure*);
-  * the reported page count, so the eight-page limit is checked in the same run.
+    and table*/figure*); with --single-column (the Elsevier elsarticle preprint
+    is one full-width column) the gutter check is skipped;
+  * the reported page count, so the page limit is checked in the same run.
 
 Usage
-  python3 tools/check_pdf_layout.py [paper/main.pdf] [--max-pages 8]
+  python3 tools/check_pdf_layout.py [paper/main.pdf] [--max-pages N] [--single-column]
 Exit status 0 when every page passes, 1 otherwise, 2 when PyMuPDF is missing.
 
 SPDX-License-Identifier: Apache-2.0
@@ -35,6 +36,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("pdf", nargs="?", default="paper/main.pdf")
     ap.add_argument("--max-pages", type=int, default=8)
+    ap.add_argument("--single-column", action="store_true",
+                    help="full-width single-column layout (elsarticle preprint): skip the gutter checks")
     ap.add_argument("--gutter", type=float, default=None,
                     help="x of the column gutter; default = page width / 2")
     a = ap.parse_args()
@@ -57,7 +60,7 @@ def main():
             x0, y0, x1, y1 = dr["rect"]
             if x0 < LEFT or x1 > RIGHT or y0 < TOP or y1 > BOTTOM:
                 problems.append(f"p{pno}: drawing ({x0:.1f},{y0:.1f},{x1:.1f},{y1:.1f}) outside the print area")
-            if x0 < gutter < x1 and (x1 - x0) < 0.5 * (RIGHT - LEFT) \
+            if not a.single_column and x0 < gutter < x1 and (x1 - x0) < 0.5 * (RIGHT - LEFT) \
                     and abs((x0 + x1) / 2.0 - w / 2.0) > 10.0:
                 problems.append(f"p{pno}: single-column drawing crosses the gutter "
                                 f"({x0:.1f}..{x1:.1f})")
@@ -71,7 +74,7 @@ def main():
             x0, y0, x1, y1 = block["bbox"]
             wide = (x1 - x0) > 0.5 * (RIGHT - LEFT)
             centered = abs((x0 + x1) / 2.0 - w / 2.0) <= 10.0   # title / author block
-            if not (wide or centered) and x0 < gutter - 2 and x1 > gutter + 2:
+            if not a.single_column and not (wide or centered) and x0 < gutter - 2 and x1 > gutter + 2:
                 txt = " ".join(s["text"] for l in block.get("lines", []) for s in l["spans"])[:40]
                 problems.append(f"p{pno}: block {txt!r} crosses the gutter ({x0:.1f}..{x1:.1f})")
         print(f"page {pno}: {spans} spans, {len(page.get_drawings())} drawings")
@@ -85,7 +88,8 @@ def main():
             print("FAIL:", p)
         print(f"\n{len(problems)} layout problems")
         return 1
-    print("layout ok: every object inside the print area, no column crosses the gutter")
+    print("layout ok: every object inside the print area, no column crosses the gutter"
+          if not a.single_column else "layout ok: every object inside the print area (single column)")
     return 0
 
 

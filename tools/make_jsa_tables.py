@@ -47,10 +47,10 @@ def write(name, lines):
 def misspec():
     rows = read("sim_breakeven_misspec.csv")
     lines = [
-        r"\begin{tabular}{llrrrrrr}",
+        r"\begin{tabular}{llrrrrrrr}",
         r"\toprule",
-        r"Workload & $s$ & $T_{be}^{cfg}$/true & UATimer & Delay & Unprof. & Fixed $T_{be}$ & vs.\ base \\",
-        r" & & (ms) & (mJ) & (ms) & & (mJ) & (\%) \\",
+        r"Workload & $s$ & $T_{be}^{cfg}$/true & UATimer & Delay & Unprof. & Fixed $T_{be}$ & Delay & vs.\ base \\",
+        r" & & (ms) & (mJ) & (ms) & & (mJ) & (ms) & (\%) \\",
         r"\midrule",
     ]
     for wl in ("web", "arvr", "sensing"):
@@ -61,6 +61,7 @@ def misspec():
                 f"{WL[wl]} & {s} & {u['configured_t_be_ms']}/{u['true_t_be_ms']} & "
                 f"{fmt_e(u['energy_mj'])} & {float(u['mean_delay_ms']):.1f} & "
                 f"{float(u['unprofitable']):.1f} & {fmt_e(ft['energy_mj'])} & "
+                f"{float(ft['mean_delay_ms']):.1f} & "
                 f"{float(u['pct_vs_baseline']):+.1f} \\\\")
         if wl != "sensing":
             lines.append(r"\midrule")
@@ -97,6 +98,19 @@ def state_sens():
         cells = []
         for wl in ("web", "arvr", "sensing"):
             u = next(r for r in rows if r["sweep"] == "e_tail" and r["level"] == lv and r["workload"] == wl and r["condition"] == "uatimer")
+            cells.append(u)
+        lines.append(
+            f"{lv[1:]}$\\times$ & {cells[0]['t_be_ms']} & {fmt_e(cells[0]['energy_mj'])} & {float(cells[0]['mean_delay_ms']):.1f} & & "
+            f"{fmt_e(cells[1]['energy_mj'])} & {float(cells[1]['mean_delay_ms']):.1f} & {cells[2]['t_be_ms']} & "
+            f"{fmt_e(cells[2]['energy_mj'])} & {float(cells[2]['mean_delay_ms']):.2f} \\\\")
+    lines += [
+        r"\midrule",
+        r"\multicolumn{10}{l}{\emph{(c) Modeled suspend power $P_s$ swept, $T_{be}$ recomputed}}\\[1pt]",
+    ]
+    for lv in ("x0.25", "x0.5", "x1", "x2", "x4"):
+        cells = []
+        for wl in ("web", "arvr", "sensing"):
+            u = next(r for r in rows if r["sweep"] == "p_sleep" and r["level"] == lv and r["workload"] == wl and r["condition"] == "uatimer")
             cells.append(u)
         lines.append(
             f"{lv[1:]}$\\times$ & {cells[0]['t_be_ms']} & {fmt_e(cells[0]['energy_mj'])} & {float(cells[0]['mean_delay_ms']):.1f} & & "
@@ -160,11 +174,38 @@ def flags():
     write("table_jsa_flags.tex", lines)
 
 
+def context():
+    """Cost of a wrong context label (results/sim_mislabelled_context.csv)."""
+    rows = read("sim_mislabelled_context.csv")
+    lines = [
+        r"\begin{tabular}{llrrr}",
+        r"\toprule",
+        r"Workload & Wrong label & Energy (mJ) & Delay (ms) & Energy vs.\ UATimer \\",
+        r" & & & & (\%) \\",
+        r"\midrule",
+    ]
+    refs = []
+    for wl in ("web", "arvr", "sensing"):
+        r = next(x for x in rows if x["workload"] == wl)
+        pct = float(r["energy_pct_vs_uatimer"])
+        ratio = float(r["energy_ratio_vs_uatimer"])
+        vs = f"{pct:+.1f}" if abs(pct) <= 200 else f"$\\times${ratio:.0f}"
+        label = {"web": "duty-cycled", "arvr": "duty-cycled", "sensing": "balanced"}[wl]
+        lines.append(
+            f"{WL[wl]} & {label} & {fmt_e(r['energy_mj'])} & {float(r['mean_delay_ms']):.1f} & "
+            f"{vs} \\\\")
+        refs.append(f"{WL[wl]} {fmt_e(r['uatimer_energy_mj'])}~mJ at {float(r['uatimer_delay_ms']):.1f}~ms")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    write("table_jsa_context.tex", lines)
+    print("  UATimer reference:", "; ".join(refs))
+
+
 def main():
     misspec()
     state_sens()
     adversarial()
     flags()
+    context()
 
 
 if __name__ == "__main__":

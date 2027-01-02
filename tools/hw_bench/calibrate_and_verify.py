@@ -189,6 +189,10 @@ def compare_params(cfg, paper_col):
         hw_v = cfg_vals.get(key)
         if paper_v is None or hw_v is None:
             continue
+        if key in FLOOR_KEYS:
+            # Table 2 of the manuscript prints the *effective* mode floor the
+            # core applies, max(t_min, T_be); the config carries the raw value.
+            hw_v = max(hw_v, cfg_vals["t_be"])
         diff = hw_v - paper_v
         rel = diff / paper_v if paper_v != 0 else (0.0 if diff == 0 else float("inf"))
         changed = abs(rel) > 0.01 if paper_v != 0 else diff != 0

@@ -22,12 +22,12 @@
 - Break-even-bounded idle-timeout policy with monotone context mode scaling
 - Period-amortized floor sleeps on verified periods, revoked by one violation
 - Allocation-free, loop-free C core: 264-byte state, O(1) work per event
-- Modeled 780-run study: 76.7% idle-energy cut vs no suspension on browsing
+- Modeled 960-run study; EWMA accounts for the 76.7% browsing cut
 - Honest scope: no device power measured; hardware/radio protocol specified
 
 **Items to complete in Editorial Manager:**
 - Confirm single-anonymized review (authors visible) and the subscription/no-charge route.
-- Prior-publication disclosure: preliminary IEEE Embedded Systems Letters letter (G. Lim, IEEE ESL 18(6):646–649, 2026, doi:10.1109/LES.2025.3643620) and the extension list in `cover_letter_jsa.md`.
+- Prior-publication disclosure: preliminary IEEE Embedded Systems Letters letter (G. Lim, IEEE ESL 18(6):646–649, 2026, doi:10.1109/LES.2025.3643620). The item-by-item delta is inside the manuscript (Table 1, §1) and in `cover_letter_jsa.md`.
 - Data availability statement: points to https://github.com/leemgs/uatimer (Apache-2.0).
 - Competing interests: none. Funding: none.
 - Generative-AI declaration: in manuscript; mirror it in the portal if the form asks.

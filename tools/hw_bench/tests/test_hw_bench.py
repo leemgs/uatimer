@@ -304,10 +304,16 @@ class TestCalibrateAndVerify(unittest.TestCase):
         self.assertAlmostEqual(tbl["web"]["t_be"], 226, places=3)
         self.assertAlmostEqual(tbl["sensing"]["t_max_ms"], 60000, places=3)
         self.assertEqual(tbl["web"]["t_min_duty"], 226)
-        self.assertEqual(tbl["web"]["t_min_energy"], 50)
-        self.assertEqual(tbl["web"]["t_min_balanced"], 50)
-        self.assertEqual(tbl["web"]["t_min_latency"], 100)
+        # Table 2 prints the effective floor max(t_min, T_be), so on the mobile
+        # class all four floors clamp to T_be (226 ms web, 120 ms AR/VR).
+        self.assertEqual(tbl["web"]["t_min_energy"], 226)
+        self.assertEqual(tbl["web"]["t_min_balanced"], 226)
+        self.assertEqual(tbl["web"]["t_min_latency"], 226)
+        self.assertEqual(tbl["arvr"]["t_min_energy"], 120)
         self.assertEqual(tbl["sensing"]["t_min_duty"], 2)
+        self.assertEqual(tbl["sensing"]["t_min_energy"], 20)
+        self.assertEqual(tbl["sensing"]["t_min_balanced"], 20)
+        self.assertEqual(tbl["sensing"]["t_min_latency"], 100)
 
     def test_modelled_config_matches_paper(self):
         for wl in ("web", "arvr", "sensing"):

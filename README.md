@@ -36,15 +36,17 @@ actual low-power transition.
 | **Measured policy overhead (state, code size, ns per event)** | ✅ `tools/overhead.c`, `tools/elf_size.py`, `tools/measure_overhead.sh` → `paper/OVERHEAD.md` |
 | **Delay/sleep-duration distributions (model level, §VI-A)** | ✅ `src/simulate.c` → `results/sim_tail_delay.csv`, checked by `tools/verify_tail_delay.py` |
 | **Amortized-floor jitter robustness, 0–30 % (§VI-C)** | ✅ `tools/amort_jitter_sweep.py` → `results/sim_jitter_robustness.csv`, checked by `tools/verify_amort_jitter.py` |
-| **Break-even misspecification, wake-latency and modeled tail-energy sweeps (JSA revision)** | ✅ `tools/robustness_sweep.py` → `results/sim_breakeven_misspec.csv`, `results/sim_state_sensitivity.csv`; verified by `tools/verify_robustness.py` |
+| **Break-even misspecification, wake-latency, suspend-power ($P_s$) and modeled tail-energy sweeps (JSA revision)** | ✅ `tools/robustness_sweep.py` → `results/sim_breakeven_misspec.csv`, `results/sim_state_sensitivity.csv`; verified by `tools/verify_robustness.py` |
+| **Fair baselines: re-armed LR, LR + $T_{be}$ floor, adaptive spin-down (and the earlier single-shot LR)** | ✅ `src/simulate.c` (`lr`, `lr_floor`, `spin`, `lr_oneshot`), `tools/sim_campaign.py` → `results/sim_runs.csv`, Table 5 |
+| **Item-by-item delta to the preliminary letter [22]** | ✅ `paper/main.tex` §1, Table 1 (`tab:delta23`) |
 | **Adversarial / regime-shift trace suite (7 families × 20 seeds)** | ✅ `tools/adversarial_sweep.py` → `traces/adversarial/`, `results/sim_adversarial*.csv`; verified by `tools/verify_adversarial.py` |
 | **Compiler-flag sweep + loop-free static path verification** | ✅ `tools/core_analysis.py` → `results/core_flags.csv`, `results/core_static_paths.csv`, `results/core_static_functions.csv`; verified by `tools/verify_core_analysis.py` |
-| **JSA tables (misspecification, state, adversarial, flags)** | ✅ `tools/make_jsa_tables.py` → `paper/table_jsa_*.tex` |
+| **JSA tables (delta, misspecification, state, adversarial, flags, context)** | ✅ `tools/make_jsa_tables.py` → `paper/table_jsa_*.tex` |
 | **Provenance check on a power log (synthetic vs measured)** | ✅ `tools/check_log_provenance.py` |
 | **Real-time Linux OS testbed runner** (`timerfd`/`epoll`, `CLOCK_MONOTONIC`, `getrusage`, RAPL/cpuidle telemetry when present) | ✅ `src/realtime.c` → `build/uatimer_realtime` |
 | **Measured Linux OS testbed campaign** (3 workloads × 3 traces × 6 policies, wake-up jitter/residence/CPU/RSS vs. simulator) | ✅ `tools/hw_bench/run_linux_os_testbed.py` → `results/linux_os_testbed.csv`, verified by `tools/hw_bench/verify_os_testbed.py` |
 | **Hardware/OS experiment harness** (Linux cpuidle baseline, Android ADB replay, Monsoon/PPK2 scalar extraction, paper-table calibration diff) | ✅ `tools/hw_bench/` (`make hw-test`) |
-| **PDF layout check (page limit, print area, column gutter)** | ✅ `tools/check_pdf_layout.py` (PyMuPDF) |
+| **PDF layout check (print area, page ceiling, column gutter)** | ✅ `tools/check_pdf_layout.py` (PyMuPDF; `--single-column` for the elsarticle preprint) |
 | Unit tests for the paper's stated properties | ✅ `src/test_uatimer.c` |
 | Synthetic (modeled) power profiles used by the simulator | ✅ `data/synthetic_profiles/` |
 | Campaign driver → every table and figure of the paper | ✅ `tools/sim_campaign.py` |
